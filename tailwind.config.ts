@@ -6,12 +6,26 @@ const config: Config = {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  theme: {
+ theme: {
     extend: {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":
           "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      },
+      colors: {
+        orange: "#F58E47",
+        secondaryOrange: "#FFA263",
+        primaryGreen: "#00575D",
+        gray: '#E9E9E9',
+        white: '#FFFFFF'
+      },
+      backgroundColor: {
+        primaryOrange: "#F58E47",
+        secondaryOrange: "#FFA263",
+        primaryGreen: "#00575D",
+        white: '#FFFFFF',
+        gray: '#E9E9E9'
       },
     },
   },
