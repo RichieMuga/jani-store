@@ -45,7 +45,7 @@ export default function Navbar() {
         </div>
       </div>
       <div className="h-px bg-gray"/>
-      <div className="flex justify-center w-11/12 py-2">
+      <div className="flex justify-center py-2">
         <a href="/search" className="flex">
           <input
             type="text"
