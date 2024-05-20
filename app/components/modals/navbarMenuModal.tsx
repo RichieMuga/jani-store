@@ -16,14 +16,14 @@ export default function NavbarMenuModal(){
         dispatch({ type: 'TOGGLE_MODAL' });
     };
     return (
-        <section className="fixed mt-4 mx-4 z-10 w-11/12">
+        <section className="fixed mt-4 mx-4 insane-z-index w-11/12">
             <div className="bg-red-300 py-4 px-4 bg-gradient-to-b from-white to-gray">
                 <div className="flex justify-between items-center">
                     <a href="/"><Image src={Logo} alt="Jani logo" /></a>
                     <button onClick={toggleModal}><IoClose size={30} className="mt-1" /></button>
                 </div>
             </div>
-            <div className="overflow-auto scroll-smooth z-10 bg-white">
+            <div className="overflow-auto scroll-smooth insane-z-index bg-white">
                 <ModalLinks title="Categories" linkArray={topCategories} />
                 <ModalLinks title = "Account" linkArray={accountLinks} />
                 <ModalLinks title = "Credentials" linkArray={credentialLinks} />
