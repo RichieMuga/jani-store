@@ -7,6 +7,7 @@ import "react-multi-carousel/lib/styles.css";
 import { responsive,loopReviews } from "@/app/utils/carouselDimensions"
 import { products } from "@/app/utils/mockProducts"
 import { GreenBackgroundTitle } from "@/app/components/titles/greenBackground"
+import ProductCard from "@/app/components/cards/productCard"
 
 export default function TopDeals() {
   return (
@@ -17,33 +18,14 @@ export default function TopDeals() {
         {/* Carousel */}
         <Carousel responsive={responsive} slidesToSlide={2}>
           {products.map((product) => (
-            <div
-              key={product.id}
-              className="flex flex-col justify-center items-center py-4 px-6 m-2 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer"
-            >
-              <Image
-                src={product.image}
-                alt=""
-                className="h-36 w-36 object-contain"
-              />
-              <p className="link truncate mx-4">
-                {product.text.length >= 25
-                  ? product.text.slice(0, 20) + '...'
-                  : product.text}
-              </p>
-              <div>
-                {/* Step 2: display the actual stars while mapping from api */}
-                <section>{loopReviews(product.reviewStars)}</section>
-              </div>
-              
-              <div className="flex justify-between items-center w-full">
-                <div>
-                    <p className="text-black opacity-50 line-through">Ksh {product.priceFrom}</p>
-                    <p className="text-gray-900 font-semibold">Ksh {product.actualPrice}</p>
-                </div>
-                <HiOutlineHeart className="text-gray-500 hover:text-red-500" size={22} />
-              </div>
-            </div>
+            <ProductCard 
+              key={product.id} 
+              image={product.image} 
+              name={product.text} 
+              priceActual={product.actualPrice}
+              priceFrom={product.priceFrom}
+              rating={product.reviewStars}
+            />
           ))}
         </Carousel>
       </div>
