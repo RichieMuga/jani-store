@@ -23,7 +23,7 @@ export default function NavbarMenuModal(){
                     <button onClick={toggleModal}><IoClose size={30} className="mt-1" /></button>
                 </div>
             </div>
-            <div className="overflow-auto scroll-smooth insane-z-index bg-white">
+            <div className="scroll-smooth bg-white h-[60vh] overflow-y-auto">
                 <ModalLinks title="Categories" linkArray={topCategories} />
                 <ModalLinks title = "Account" linkArray={accountLinks} />
                 <ModalLinks title = "Credentials" linkArray={credentialLinks} />
