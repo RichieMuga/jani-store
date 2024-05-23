@@ -24,6 +24,9 @@ export default function Explore() {
           />
         ))}
       </Carousel>
+      <a href="/recommendations" className="ml-8 mt-4 mb-8 text-green-600 hover:underline cursor-pointer">
+        See More
+      </a>
     </section>
   );
 }
