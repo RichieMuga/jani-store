@@ -26,9 +26,7 @@ const config: Config = {
         primaryGreen: "#00575D",
         white: '#FFFFFF',
         gray: '#E9E9E9',
-        grayDark:"#75757A",
-        matteBlack: "#323232",
-        matteDarkBlue: "#232F3E"
+        grayDark:"#75757A"
       },
     },
   },
