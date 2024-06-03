@@ -1,0 +1,53 @@
+"use client";
+import Carousel from "react-multi-carousel";
+import "react-multi-carousel/lib/styles.css";
+import Image from "next/image";
+
+import { responsiveImages } from "@/app/utils/carouselDimensions";
+
+type ImageCarouselProps = {
+  images: any;
+};
+
+export default function ImageCarousel({ images }:ImageCarouselProps) {
+  return (
+    <div className="pb-2 relative">
+      <Carousel
+        additionalTransfrom={0}
+        arrows
+        autoPlaySpeed={3000}
+        centerMode={false}
+        className=""
+        containerClass="container"
+        dotListClass=""
+        draggable
+        focusOnSelect={false}
+        infinite
+        itemClass=""
+        keyBoardControl
+        minimumTouchDrag={80}
+        pauseOnHover
+        renderArrowsWhenDisabled={false}
+        renderButtonGroupOutside={false}
+        renderDotsOutside
+        responsive={responsiveImages}
+        rewind={false}
+        rewindWithAnimation={false}
+        rtl={false}
+        shouldResetAutoplay
+        showDots
+        sliderClass=""
+        slidesToSlide={1}
+        swipeable
+      >
+        {images.map(function(image, index) {
+          return (
+            <div className="flex justify-center">
+              <Image src={image} alt={`Image number ${index}`} />
+            </div>
+          );
+        })}
+      </Carousel>
+    </div>
+  );
+}
