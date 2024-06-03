@@ -46,16 +46,4 @@ body {
 
 .insane-z-index {
     z-index: 200000
-}
-
-.nws_btn {
-  background: var(--orange-theme);
-  width: 8em;
-  color: var(--font-white);
-  border: none;
-}
-.nws_btn:hover {
-  cursor: pointer;
-  background-color: #202c3a;
-  opacity: 0.7;
-}
+} 
