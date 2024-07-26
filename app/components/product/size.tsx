@@ -16,15 +16,17 @@ interface SizeWithSizes {
   [key: string]: string[];
 }
 
+type ProductSize = SizeWithDimensions | SizeWithSizes | string;
 
 export default function Capacity() {
   const renderSize = () => {
-    if (typeof product.size === 'string') {
-      return <p>{product.size}</p>;
+    const size = product.size as ProductSize;
+
+    if (typeof size === 'string') {
+      return <p>{size}</p>;
     }
 
-    if ('dimensions' in product.size) {
-      const size = product.size as SizeWithDimensions;
+    if (typeof size === 'object' && 'dimensions' in size) {
       return (
         <div className="my-4">
           <p>Dimensions: {`${size.dimensions.length} x ${size.dimensions.width} x ${size.dimensions.height}`}</p>
@@ -33,22 +35,26 @@ export default function Capacity() {
       );
     }
 
-    return (
-      <div className="flex gap-2 overflow-x-auto">
-        {Object.entries(product.size as SizeWithSizes).map(([sizeType, sizes]) => (
-          <div key={sizeType}>
-            <h4 className="font-medium">{sizeType.charAt(0).toUpperCase() + sizeType.slice(1)}:</h4>
-            <div className="flex gap-1 mt-1">
-              {sizes.map((size) => (
-                <button key={size} className="px-2 py-1 border rounded hover:bg-gray-100">
-                  {size}
-                </button>
-              ))}
+    if (typeof size === 'object') {
+      return (
+        <div className="flex gap-2 overflow-x-auto">
+          {Object.entries(size).map(([sizeType, sizes]) => (
+            <div key={sizeType}>
+              <h4 className="font-medium">{sizeType.charAt(0).toUpperCase() + sizeType.slice(1)}:</h4>
+              <div className="flex gap-1 mt-1">
+                {Array.isArray(sizes) && sizes.map((sizeItem) => (
+                  <button key={sizeItem} className="px-2 py-1 border rounded hover:bg-gray-100">
+                    {sizeItem}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-    );
+          ))}
+        </div>
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -59,7 +65,15 @@ export default function Capacity() {
       <HorizontalLine/>
       {product.display &&
         <div>
-          <h3 className="font-semibold">Display</h3>
+ Type error: Property 'dimensions' does not exist on type 'string'.
+   6 |     <section className="mt-4">
+   7 |       <h3 className="font-semibold">Size</h3>
+>  8 |       {product.size.dimensions ? (
+     |                     ^
+   9 |         // For laptops or items with dimensions
+  10 |         <div className="my-4">
+  11 |           <p>Dimensions: {`${product.size.dimensions.length} x ${product.size.dimensions.width} x ${product.size.dimensions.height}`}</p>
+Error: Command "npm run build" exited with 1         <h3 className="font-semibold">Display</h3>
           <p>{product.display}</p>
         </div>
       }
