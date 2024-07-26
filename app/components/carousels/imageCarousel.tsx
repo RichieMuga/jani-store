@@ -42,7 +42,7 @@ export default function ImageCarousel({ images }:ImageCarouselProps) {
       >
         {images.map(function(image, index) {
           return (
-            <div className="flex justify-center">
+            <div className="flex justify-center" key={index}>
               <Image src={image} alt={`Image number ${index}`} />
             </div>
           );
