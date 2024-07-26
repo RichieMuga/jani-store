@@ -6,7 +6,7 @@ import Image from "next/image";
 import { responsiveImages } from "@/app/utils/carouselDimensions";
 
 type ImageCarouselProps = {
-  images: any;
+  images: string[];
 };
 
 export default function ImageCarousel({ images }:ImageCarouselProps) {
@@ -40,7 +40,7 @@ export default function ImageCarousel({ images }:ImageCarouselProps) {
         slidesToSlide={1}
         swipeable
       >
-        {images.map(function(image, index) {
+        {images.map(function(image: string, index: number) {
           return (
             <div className="flex justify-center" key={index}>
               <Image src={image} alt={`Image number ${index}`} />
