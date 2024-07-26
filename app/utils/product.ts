@@ -27,7 +27,14 @@ export const product = {
       price: "$1200",
     },
   },
-  size: "",
+  size: {
+    dimensions: {
+      length: 12.8,
+      width: 9.2,
+      height: 0.7
+    },
+    weight: "3.27 lbs"
+  },
   display: "14",
   price: 30000,
   shippingDate: "14th Sep 2024",

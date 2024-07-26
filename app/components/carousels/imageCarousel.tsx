@@ -1,15 +1,15 @@
 "use client";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 
 import { responsiveImages } from "@/app/utils/carouselDimensions";
 
 type ImageCarouselProps = {
-  images: any;
+  images: StaticImageData[];
 };
 
-export default function ImageCarousel({ images }:ImageCarouselProps) {
+export default function ImageCarousel({ images }: ImageCarouselProps) {
   return (
     <div className="pb-2 relative">
       <Carousel
@@ -40,7 +40,7 @@ export default function ImageCarousel({ images }:ImageCarouselProps) {
         slidesToSlide={1}
         swipeable
       >
-        {images.map(function(image, index) {
+        {images.map(function(image: StaticImageData, index: number) {
           return (
             <div className="flex justify-center" key={index}>
               <Image src={image} alt={`Image number ${index}`} />
