@@ -24,7 +24,7 @@ export default function ProductCard({
       <a href={`products/${name}/${link}`} className="flex flex-col">
         <div className="flex flex-col items-center">
           <Image src={image} alt="" className="h-36 w-36 object-contain" />
-          <p className="link truncate mx-4 my-1">
+          <p className="link truncate mx-4 my-1 text-center">
             {name?.length >= 25 ? name.slice(0, 16) + "..." : name}
           </p>
           <div>
@@ -32,7 +32,7 @@ export default function ProductCard({
             <section className="my-1">{loopReviews(rating)}</section>
           </div>
         </div>
-        <div className="flex justify-between items-center w-full px-3">
+        <div className="flex justify-around items-center w-full px-1">
           <div>
             <p className="text-black opacity-50 line-through">
               Ksh {priceFrom}
