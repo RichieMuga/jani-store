@@ -34,7 +34,7 @@ export default function Capacity() {
       <div className="mt-4"/>
       <HorizontalLine/>
       {product.display &&
-        <div>
+        <div className="mt-4">
           <h3 className="font-semibold">Display</h3>
           <p>{product.display}</p>
         </div>

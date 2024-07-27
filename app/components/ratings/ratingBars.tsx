@@ -1,6 +1,6 @@
 import { RatingBarProps, RatingBar } from "@/app/components/ratings/ratingBar"
 
-interface RatingBarsProps {
+export interface RatingBarsProps {
   ratings: RatingBarProps[];
 }
 

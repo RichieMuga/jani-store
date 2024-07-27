@@ -6,27 +6,22 @@ type ProductCardProps = {
   name: string;
   rating: number;
   image: any;
-  key: number;
   priceFrom: number;
   priceActual: number;
-  link: string
+  link: string;
 };
 
 export default function ProductCard({
   name,
   rating,
   image,
-  key,
   priceFrom,
   priceActual,
-  link
+  link,
 }: ProductCardProps) {
   return (
-    <div
-      key={key}
-      className="flex flex-col justify-center items-center py-4 px-6 m-2 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer"
-    >
-      <a href={`products/${name}/${link}`} className="flex flex-col" >
+    <div className="flex flex-col justify-center items-center py-4 px-6 m-2 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer">
+      <a href={`products/${name}/${link}`} className="flex flex-col">
         <div className="flex flex-col items-center">
           <Image src={image} alt="" className="h-36 w-36 object-contain" />
           <p className="link truncate mx-4">
@@ -39,7 +34,9 @@ export default function ProductCard({
         </div>
         <div className="flex justify-between items-center w-full px-3">
           <div>
-            <p className="text-black opacity-50 line-through">Ksh {priceFrom}</p>
+            <p className="text-black opacity-50 line-through">
+              Ksh {priceFrom}
+            </p>
             <p className="text-gray-900 font-semibold">Ksh {priceActual}</p>
           </div>
           <HiOutlineHeart
