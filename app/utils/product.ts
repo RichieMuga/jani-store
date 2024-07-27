@@ -23,8 +23,8 @@ export const product = {
       price: 1000,
     },
     "16gb": {
-      isInStock: true,
-      price: "$1200",
+      isInStock: false,
+      price: 4500,
     },
   },
   size: {
@@ -55,34 +55,48 @@ export const product = {
     },
   ],
   whatsInBox: ["Power Adapter", "USB Cable", "Quick Start Guide"],
-  review: [
+  reviews: [
     {
+      id: 3,
       type: "Review",
       author: "John Doe",
       datePublished: "2024-01-01",
       description: "Great laptop for daily use!",
       reviewBody:
         "The EcoLite Pro is fantastic. It's fast, reliable, and looks great too.",
-      reviewRating: {
-        type: "Rating",
-        bestRating: "5",
-        ratingValue: "4.5",
-        worstRating: "1",
-      },
+      rating: 3,
     },
     {
+      id: 1,
       type: "Review",
       author: "Jane Smith",
       datePublished: "2024-02-15",
       description: "Impressive performance!",
       reviewBody:
         "This laptop exceeded my expectations. It handles everything I throw at it without breaking a sweat.",
-      reviewRating: {
-        type: "Rating",
-        bestRating: "5",
-        ratingValue: "5",
-        worstRating: "1",
-      },
+      rating: 5,
+    },
+  ],
+  ratings: [
+    {
+      rating: 5,
+      percentage: 65,
+    },
+    {
+      rating: 4,
+      percentage: 20,
+    },
+    {
+      rating: 3,
+      percentage: 10,
+    },
+    {
+      rating: 2,
+      percentage: 3,
+    },
+    {
+      rating: 1,
+      percentage: 2,
     },
   ],
 };

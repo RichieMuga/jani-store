@@ -8,7 +8,6 @@ export default function RecommendedForYou() {
       <GreenOutlineTitle title="Recommended for you" link="/recommendations" />
       <div className="grid sm:grid-cols-2 md:grid-cols-4 ">
         <ProductCard
-          key={0}
           name="Nike shoes"
           image={shoes}
           priceActual={2000}
@@ -17,7 +16,6 @@ export default function RecommendedForYou() {
           link="recommendations/2"
         />
         <ProductCard
-          key={0}
           name="Nike shoes"
           image={shoes}
           priceActual={2000}
@@ -26,7 +24,6 @@ export default function RecommendedForYou() {
           link="recommendations/3"
         />
         <ProductCard
-          key={0}
           name="Nike shoes"
           image={shoes}
           priceActual={2000}
@@ -35,7 +32,6 @@ export default function RecommendedForYou() {
           link="recommendations/4"
         />
         <ProductCard
-          key={0}
           name="Nike shoes"
           image={shoes}
           priceActual={2000}

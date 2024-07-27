@@ -21,6 +21,7 @@ const config: Config = {
         white: '#FFFFFF'
       },
       backgroundColor: {
+        primaryBlue: "#232F3E",
         primaryOrange: "#F58E47",
         secondaryOrange: "#FFA263",
         primaryGreen: "#00575D",
