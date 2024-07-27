@@ -24,12 +24,12 @@ export default function ProductCard({
       <a href={`products/${name}/${link}`} className="flex flex-col">
         <div className="flex flex-col items-center">
           <Image src={image} alt="" className="h-36 w-36 object-contain" />
-          <p className="link truncate mx-4">
-            {name?.length >= 25 ? name.slice(0, 20) + "..." : name}
+          <p className="link truncate mx-4 my-1">
+            {name?.length >= 25 ? name.slice(0, 16) + "..." : name}
           </p>
           <div>
             {/* Step 2: display the actual stars while mapping from api */}
-            <section>{loopReviews(rating)}</section>
+            <section className="my-1">{loopReviews(rating)}</section>
           </div>
         </div>
         <div className="flex justify-between items-center w-full px-3">

@@ -8,7 +8,7 @@ export interface ReviewCardProps{
 
 export default function ReviewCard({rating, name, review}:ReviewCardProps){
   return(
-    <section className="my-4 border-2 p-4 border-primaryGreen shadow-md">
+    <section className="my-4 p-4 shadow-md">
       <div className="flex justify-between">
         {/* Rating */}
         <div>{loopReviews(rating)}</div>
