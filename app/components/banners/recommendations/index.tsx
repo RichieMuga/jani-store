@@ -7,11 +7,15 @@ import { products } from "@/app/utils/mockProducts"
 import { GreenBackgroundTitle } from "@/app/components/titles/greenBackground"
 import ProductCard from "@/app/components/cards/productCard"
 
-export default function Recommendations() {
+interface ProductListProps{
+  title:string;
+}
+
+export default function Recommendations({title}:ProductListProps) {
   return (
     <section className="mt-4">
       {/* Title of the banner */}
-      <GreenBackgroundTitle title="Recommendations" link="/recommendations" />
+      <GreenBackgroundTitle title={title} link="/recommendations" />
       <div className="py-4 px-2">
         {/* Carousel */}
         <Carousel responsive={responsive} slidesToSlide={2}>

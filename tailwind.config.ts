@@ -6,7 +6,7 @@ const config: Config = {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
- theme: {
+  theme: {
     extend: {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
@@ -27,8 +27,8 @@ const config: Config = {
         primaryGreen: "#00575D",
         white: '#FFFFFF',
         gray: '#E9E9E9',
-        grayDark:"#75757A",
-        matteBlack:"#323232"
+        grayDark: "#75757A",
+        matteBlack: "#323232"
       },
     },
   },
