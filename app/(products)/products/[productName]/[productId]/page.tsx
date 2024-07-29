@@ -24,7 +24,7 @@ export default function ProductPage() {
       <Details details={product.productDescription} />
       <Features productFeatures={product.productFeatures} />
       <InTheBox items={product.whatsInBox} />
-      <Recommendations />
+      <Recommendations title="Recommendations" />
       <Rating ratings={product.ratings} />
       <div className="flex justify-between items-center">
         <ReviewDropdown /> <p className="underline text-primaryGreen">See more reviews</p>
