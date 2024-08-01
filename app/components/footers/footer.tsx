@@ -1,6 +1,7 @@
 "use client"
 
 import { BsTwitter, BsFacebook, BsInstagram } from "react-icons/bs";
+import { usePathname } from 'next/navigation';
 import { animateScroll as scroll } from 'react-scroll'
 import Image from "next/image";
 
@@ -13,11 +14,24 @@ import {
 import Logo from "@/public/whiteLogo.svg"
 
 export default function Footer() {
+
+  const pathname = usePathname();
+
   const handleBackTotop = () => {
     scroll.scrollToTop({
       smooth: true, // this value enables the smooth scrolling animation
     })
   }
+
+  // Paths where the footer should be hidden
+  const hideFooterPaths = ['/checkout', '/auth', '/signup'];
+  const shouldHideFooter = hideFooterPaths.some(path => pathname.startsWith(path));
+
+  if (shouldHideFooter) {
+    return null;
+  }
+
+
   return (
     <div className="bg-matteBlack border-t-2 border-orange text-white">
       <button
