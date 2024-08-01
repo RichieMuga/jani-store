@@ -18,7 +18,9 @@ const config: Config = {
         secondaryOrange: "#FFA263",
         primaryGreen: "#00575D",
         gray: '#E9E9E9',
-        white: '#FFFFFF'
+        white: '#FFFFFF',
+        red: '#EA4335',
+        secondaryBlue: "#1877F2"
       },
       backgroundColor: {
         primaryBlue: "#232F3E",
@@ -28,7 +30,8 @@ const config: Config = {
         white: '#FFFFFF',
         gray: '#E9E9E9',
         grayDark: "#75757A",
-        matteBlack: "#323232"
+        matteBlack: "#323232",
+        secondaryBlue: "#1877F2"
       },
     },
   },
