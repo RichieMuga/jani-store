@@ -21,8 +21,16 @@ export default function Navbar() {
     dispatch({ type: "TOGGLE_MODAL" });
   }
 
+  // Paths where the navbar should be hidden
+  const hideNavbarPaths = ['/checkout', '/signup', '/auth'];
+  const shouldHideNavbar = hideNavbarPaths.some(path => pathname.startsWith(path));
+
   // Check if the current path starts with '/cart'
   const shouldShowSearchBar = !pathname.startsWith('/cart');
+
+  if (shouldHideNavbar) {
+    return null;
+  }
 
   return (
     <nav className="shadow-md flex flex-col justify-between w-full">
