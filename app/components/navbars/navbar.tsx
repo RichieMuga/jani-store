@@ -22,7 +22,7 @@ export default function Navbar() {
   }
 
   // Paths where the navbar should be hidden
-  const hideNavbarPaths = ['/checkout', '/signup', '/auth'];
+  const hideNavbarPaths = ['/checkout', '/signup', '/auth', '/payment'];
   const shouldHideNavbar = hideNavbarPaths.some(path => pathname.startsWith(path));
 
   // Check if the current path starts with '/cart'

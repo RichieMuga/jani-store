@@ -20,7 +20,9 @@ const config: Config = {
         gray: '#E9E9E9',
         white: '#FFFFFF',
         red: '#EA4335',
-        secondaryBlue: "#1877F2"
+        secondaryBlue: "#1877F2",
+        darkGray: "#5B5B5B",
+        linkBlue: "#254AA5"
       },
       backgroundColor: {
         primaryBlue: "#232F3E",

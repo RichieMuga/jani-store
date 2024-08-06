@@ -24,7 +24,7 @@ export default function Footer() {
   }
 
   // Paths where the footer should be hidden
-  const hideFooterPaths = ['/checkout', '/auth', '/signup'];
+  const hideFooterPaths = ['/checkout', '/auth', '/signup','/payment'];
   const shouldHideFooter = hideFooterPaths.some(path => pathname.startsWith(path));
 
   if (shouldHideFooter) {
