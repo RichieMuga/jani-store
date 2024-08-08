@@ -3,7 +3,7 @@ import { RatingBarsProps } from "../ratings/ratingBars"
 
 export default function Rating({ratings}: RatingBarsProps) {
   return (
-    <section>
+    <section className="text-sm md:text-md">
       <RatingBars ratings={ratings} />
     </section>
   )

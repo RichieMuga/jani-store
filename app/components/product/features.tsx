@@ -9,7 +9,7 @@ interface ProductTableProps {
 }
 export default function ProductFeatures({ productFeatures }: ProductTableProps) {
   return (
-  <section className="my-6">
+  <section className="my-6 text-sm md:text-md">
   <h4 className="font-semibold" >Product Features</h4>
   <div className="flex justify-center items-center my-4">
       <table className="bg-[#5B5B5B] text-white border-collapse w-4/5 max-w-2xl">

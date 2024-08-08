@@ -46,4 +46,13 @@ body {
 
 .insane-z-index {
     z-index: 200000
-} 
+}
+
+.carousel-container {
+  overflow: hidden; /* Ensure no unwanted overflow */
+}
+
+.carousel-item {
+  padding-right: 8px; /* Adjust padding to control spacing between items */
+}
+

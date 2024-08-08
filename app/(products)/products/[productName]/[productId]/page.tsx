@@ -14,7 +14,7 @@ import ReviewCard from "@/app/components/cards/productReviewCard"
 
 export default function ProductPage() {
   return (
-    <section className="px-6">
+    <section className="px-6 text-sm md:text-md">
       <Colors />
       <HorizontalLine />
       <Capacity />
@@ -27,7 +27,7 @@ export default function ProductPage() {
       <Recommendations title="Recommendations" />
       <Rating ratings={product.ratings} />
       <div className="flex justify-between items-center">
-        <ReviewDropdown /> <p className="underline text-primaryGreen">See more reviews</p>
+        <ReviewDropdown /> <p className="underline text-primaryGreen text-sm md:text-md">See more reviews</p>
       </div>
       {product.reviews.map((review) => (
         <ReviewCard key={review.id} name={review.author} review={review.reviewBody} rating={review.rating} />
