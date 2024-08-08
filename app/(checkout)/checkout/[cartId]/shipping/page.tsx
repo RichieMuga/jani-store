@@ -10,6 +10,7 @@ export default function CheckoutCart() {
         activeCreditCardStrokeFill={0}
         activeHeightPaymentToReview="2px"
         activeHeightPackageToPayment="2px"
+        logo_image={true}
       />
       <ShippingForm />
     </div>
