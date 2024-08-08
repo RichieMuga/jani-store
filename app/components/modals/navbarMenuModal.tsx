@@ -10,25 +10,27 @@ import { ModalContext } from "@/app/context/modalContext/modalContext";
 import { topCategories, accountLinks, credentialLinks } from "@/app/utils/navbarLinks";
 import { ModalLinks } from "./modalLinks";
 
-export default function NavbarMenuModal(){
-    const { dispatch } = useContext(ModalContext);
-    const toggleModal = () => {
-        dispatch({ type: 'TOGGLE_MODAL' });
-    };
-    return (
-        <section className="fixed mt-4 mx-4 insane-z-index w-11/12">
-            <div className="bg-red-300 py-4 px-4 bg-gradient-to-b from-white to-gray">
-                <div className="flex justify-between items-center">
-                    <a href="/"><Image src={Logo} alt="Jani logo" /></a>
-                    <button onClick={toggleModal}><IoClose size={30} className="mt-1" /></button>
-                </div>
-            </div>
-            <div className="scroll-smooth bg-white h-[60vh] overflow-y-auto">
-                <ModalLinks title="Categories" linkArray={topCategories} />
-                <ModalLinks title = "Account" linkArray={accountLinks} />
-                <ModalLinks title = "Credentials" linkArray={credentialLinks} />
-                <a href="/feedback" className="mx-4 text-primaryGreen my-6 text-xl">Feedback</a>
-            </div>
-        </section>
-    );
+export default function NavbarMenuModal() {
+  const { dispatch } = useContext(ModalContext);
+  const toggleModal = () => {
+    dispatch({ type: 'TOGGLE_MODAL' });
+  };
+  return (
+    <section className="flex justify-center shadow-md">
+      <div className="fixed mt-4 mx-4 insane-z-index w-11/12">
+        <div className="bg-red-300 py-4 px-4 bg-gradient-to-b from-white to-gray">
+          <div className="flex justify-between items-center">
+            <a href="/"><Image src={Logo} alt="Jani logo" /></a>
+            <button onClick={toggleModal}><IoClose size={30} className="mt-1" /></button>
+          </div>
+        </div>
+        <div className="scroll-smooth bg-white h-[100vh] overflow-y-auto">
+          <ModalLinks title="Categories" linkArray={topCategories} />
+          <ModalLinks title="Account" linkArray={accountLinks} />
+          <ModalLinks title="Credentials" linkArray={credentialLinks} />
+          <a href="/feedback" className="mx-4 text-primaryGreen my-6 text-xl">Feedback</a>
+        </div>
+      </div>
+    </section>
+  );
 };
