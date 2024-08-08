@@ -85,7 +85,7 @@ export default function() {
                   <td className="px-4 py-2">
                     <h3 className="font-medium text-lg">
                       HP ELITEBOOK 840 G5 INTEL CORE i7|8TH GEN|16GB RAM|256GB
-                      SSD|14"|DOS|TOUCH
+                      SSD|14&quot;|DOS|TOUCH
                     </h3>
                     <div className="flex items-center text-sm">
                       <p className="text-darkGray mr-2">Quantity:</p>
@@ -145,7 +145,7 @@ export default function() {
           </div>
           <div className="flex flex-col gap-4 items-center">
             <p className="font-medium p-4 text-left">
-              We’ll be sending a shipping confirmation email when the item is
+              We&apos;ll be sending a shipping confirmation email when the item is
               shipped successfully. Meanwhile feel free to track your order with
               the button below.
             </p>
