@@ -22,6 +22,7 @@ export default function PaymentPage() {
         activeCreditCardStrokeFill={1}
         activeHeightPaymentToReview={"2px"}
         activeHeightPackageToPayment={"4px"}
+        logo_image={true}
       />
       <div className="max-w-xl mx-auto p-4 bg-white rounded-sm shadow-md border-1 border-gray">
         <h3 className="text-2xl font-semibold mb-4">Payment</h3>
