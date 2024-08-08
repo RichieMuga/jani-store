@@ -7,11 +7,9 @@ export type ModalLinksProps = {
         path: string;
         icon?: React.ReactNode;
     }[];
-    individualLink?: string;
-    individualLinkName?: string;
 };
 
-export const ModalLinks: React.FC <ModalLinksProps> = ({title,linkArray,individualLink,individualLinkName}) => (
+export const ModalLinks: React.FC <ModalLinksProps> = ({title,linkArray}) => (
     <div className="mx-4 my-6 text-xl">
         <h1 className="font-semibold">{title}</h1>
         <div className="h-px hover:underline"/>
