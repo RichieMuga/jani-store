@@ -21,8 +21,8 @@ export default function Cart({ arrival, soldBy, shipsFrom }: CartProps) {
   const formattedDeliveryDate = format(deliveryDate, "do MMM yyyy");
 
   return (
-    <section>
-      <div className="flex gap-4 mt-4 justify-center">
+    <section className="text-sm md:text-md">
+      <div className="flex gap-4 mt-4 justify-center text-sm md:text-md">
         <FaLocationDot color="#F58E47" size="40"/>
         <div className="md:mt-2">
           <span className="text-primaryOrange">Shipping Time:</span> Expect your order to arrive on <span className="font-semibold">{formattedDeliveryDate}</span>.

@@ -20,7 +20,7 @@ export default function ReviewDropdown() {
       <button
         id="dropdownDefaultButton"
         onClick={toggleDropdown}
-        className="text-black border-2 border-black bg-white hover:bg-primaryGreen hover:text-white font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center"
+        className="text-black border-2 border-black bg-white hover:bg-primaryGreen hover:text-white font-medium rounded-lg text-xs px-5 py-2.5 text-center md:text-md inline-flex items-center"
         type="button"
       >
         {selectedCategory} {/* Display selected category */}
