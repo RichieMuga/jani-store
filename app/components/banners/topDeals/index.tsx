@@ -23,7 +23,6 @@ export default function TopDeals() {
                 name={product.text}
                 priceActual={product.actualPrice}
                 priceFrom={product.priceFrom}
-                rating={product.reviewStars}
                 link={product.id}
               />
             )
