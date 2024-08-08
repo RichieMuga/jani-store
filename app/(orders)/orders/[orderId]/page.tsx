@@ -145,9 +145,9 @@ export default function() {
           </div>
           <div className="flex flex-col gap-4 items-center">
             <p className="font-medium p-4 text-left">
-              We&apos;ll be sending a shipping confirmation email when the item is
-              shipped successfully. Meanwhile feel free to track your order with
-              the button below.
+              We&apos;ll be sending a shipping confirmation email when the item
+              is shipped successfully. Meanwhile feel free to track your order
+              with the button below.
             </p>
             <GreenBtn btnText="Track your order" />
           </div>
