@@ -3,7 +3,7 @@ import Image from "next/image";
 import NavbarSteps from "@/app/components/navbars/steps-navabar";
 import GreenBtn from "@/app/components/buttons/greenBtn";
 
-export default function() {
+export default function OrderDetails() {
   return (
     <>
       <NavbarSteps
