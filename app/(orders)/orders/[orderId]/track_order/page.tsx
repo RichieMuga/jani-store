@@ -40,7 +40,7 @@ export default function TrackOrder() {
       </div>
       <div className="flex flex-col mx-4 my-8">
         <h4 className="font-semibold">Need Help?</h4>
-        <p>If you have any questions or concerns about your order, please don't hesitate to reach out to our <span className="text-linkBlue">customer support team.</span></p>
+        <p>If you have any questions or concerns about your order, please don&apos;t hesitate to reach out to our <span className="text-linkBlue">customer support team.</span></p>
       </div>
     </section>
   );
