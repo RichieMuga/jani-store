@@ -10,7 +10,7 @@ export default function OrderTracking({ currentStep }: OrderTrackingProps) {
     { title: "Order Placed", description: "Your order has been placed and is currently being prepared for shipment." },
     { title: "Shipped", description: "Your order has been picked up by our shipping partner and is now scheduled for its upcoming journey to you." },
     { title: "In Transit", description: "Your package has been scanned into the shipping network and is now on the move!" },
-    { title: "Delivered", description: "Hooray, your order has been successfully delivered! We hope you&apos;re thrilled with your purchase." }
+    { title: "Delivered", description: "Hooray, your order has been successfully delivered! We hope you're thrilled with your purchase." }
   ];
 
   return (
