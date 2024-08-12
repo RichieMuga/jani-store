@@ -33,7 +33,7 @@ export default function Footer() {
 
 
   return (
-    <div className="bg-matteBlack border-t-2 border-orange text-white">
+    <div className="bg-matteBlack border-t-2 border-orange text-white text-sm md:text-md">
       <button
         onClick={handleBackTotop}
         className="w-full h-10 bg-primaryBlue text-font-white border-t border-primaryOrange"
