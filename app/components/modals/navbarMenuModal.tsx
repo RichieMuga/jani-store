@@ -16,7 +16,7 @@ export default function NavbarMenuModal() {
     dispatch({ type: 'TOGGLE_MODAL' });
   };
   return (
-    <section className="flex justify-center shadow-md">
+    <section className="flex justify-center shadow-md text-sm md:text-md">
       <div className="fixed mt-4 mx-4 insane-z-index w-11/12">
         <div className="bg-red-300 py-4 px-4 bg-gradient-to-b from-white to-gray">
           <div className="flex justify-between items-center">
