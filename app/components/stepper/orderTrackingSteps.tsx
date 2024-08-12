@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import Step from "@/app/components/stepper/step"
 
 interface OrderTrackingProps {
