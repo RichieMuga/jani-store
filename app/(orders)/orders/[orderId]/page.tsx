@@ -15,7 +15,7 @@ export default function OrderDetails() {
         logo_image={false}
       />
       <div className="flex justify-center">
-        <div className="border border-primaryGreen px-4 py-4 mx-2 my-6 max-w-5xl mx-auto">
+        <div className="border border-primaryGreen px-4 py-4 my-6 max-w-5xl mx-auto">
           <div className="flex flex-col gap-4">
             <Image
               src="/jani_logo_no_name.svg"
@@ -24,7 +24,7 @@ export default function OrderDetails() {
               width={29}
             />
             <h4 className="font-semibold text-2xl">Your order is confirmed!</h4>
-            <div className="flex flex gap-2 flex-col">
+            <div className="flex gap-2 flex-col">
               <h5 className="font-semibold text-lg">Thank you Richie.</h5>
               <p>
                 For shopping with jani store. Your order has been confirmed and
@@ -43,13 +43,13 @@ export default function OrderDetails() {
                   <td className="px-4 py-2">07/08/2024</td>
                 </tr>
                 <tr className="border-b-0">
-                  <td className="px-4 py-2 font-medium font-semibold text-darkGray">
+                  <td className="px-4 py-2 font-medium text-darkGray">
                     Order Number:
                   </td>
                   <td className="px-4 py-2">124567890</td>
                 </tr>
                 <tr className="border-b-0">
-                  <td className="px-4 py-2 font-medium font-semibold text-darkGray">
+                  <td className="px-4 py-2 font-medium text-darkGray">
                     Payment:
                   </td>
                   <td className="px-4 py-2">
@@ -62,7 +62,7 @@ export default function OrderDetails() {
                   </td>
                 </tr>
                 <tr className="border-b-0">
-                  <td className="px-4 py-2 font-medium font-semibold text-darkGray">
+                  <td className="px-4 py-2 font-medium text-darkGray">
                     Shipping Address:
                   </td>
                   <td className="px-4 py-2">Nairobi, Kenya</td>
