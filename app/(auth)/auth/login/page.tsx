@@ -3,7 +3,6 @@ import Link from "next/link";
 import { FaFacebook } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 
-import Logo from "@/public/jani_logo.svg";
 import NameInputGreen from "@/app/components/input/form-NameInput-GreenBG";
 import OrangeBtn from "@/app/components/buttons/orangeBtn";
 import GreenBtn from "@/app/components/buttons/greenBtn";
@@ -13,7 +12,7 @@ export default function Login() {
   return (
     <section className="flex justify-center flex-col">
       <div className="flex justify-center mt-6">
-        <Image src={Logo} alt="Jani Store" />
+        <Image src="/jani_logo.svg" alt="Jani Store" />
       </div>
       <div className="flex justify-center mt-6">
         <div className="py-4 px-2 bg-primaryGreen flex justify-center mx-4 border-md shadow-md w-11/12 md:w-8/12">
