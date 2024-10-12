@@ -1,3 +1,5 @@
+"use client"
+
 import { product } from "@/app/utils/product"
 import Colors from "@/app/components/product/colors"
 import Capacity from "@/app/components/product/capacity"
