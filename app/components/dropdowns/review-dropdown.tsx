@@ -1,29 +1,42 @@
-// components/ReviewDropdown.tsx
-'use client';
+import React from 'react';
+import { useAppSelector, useAppDispatch } from '@/app/lib/hooks/hook';
+import { toggleDropdown, setCategory } from '@/app/lib/features/dropdowns/reviewsSlice';
 
-import React, { useContext } from 'react';
-import { DropdownContext } from '@/app/context/dropdownContext/dropdownContext';
+interface Category {
+  name: string;
+  href: string;
+}
+
+interface ReviewState {
+  isOpen: boolean;
+  reviewCategories: Category[];
+  selectedCategory: string;
+}
+
+interface RootState {
+  review: ReviewState;
+}
 
 export default function ReviewDropdown() {
-  const { state, dispatch } = useContext(DropdownContext);
-  const { isOpen, reviewCategories, selectedCategory } = state; // Destructure selectedCategory
+  const { isOpen, reviewCategories, selectedCategory } = useAppSelector(
+    (state: RootState) => state.review
+  );
+  const dispatch = useAppDispatch();
 
-  const toggleDropdown = () => dispatch({ type: 'TOGGLE_DROPDOWN' });
-  const closeDropdown = () => dispatch({ type: 'CLOSE_DROPDOWN' });
-
-  const selectCategory = (category: string) => {
-    dispatch({ type: 'SET_CATEGORY', payload: category });
+  const handleCategoryClick = (categoryName: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    dispatch(setCategory(categoryName));
   };
 
   return (
     <div className="relative inline-block text-left my-4">
       <button
         id="dropdownDefaultButton"
-        onClick={toggleDropdown}
+        onClick={() => dispatch(toggleDropdown())}
         className="text-black border-2 border-black bg-white hover:bg-primaryGreen hover:text-white font-medium rounded-lg text-xs px-5 py-2.5 text-center md:text-md inline-flex items-center"
         type="button"
       >
-        {selectedCategory} {/* Display selected category */}
+        {selectedCategory}
         <svg
           className="w-2.5 h-2.5 ms-3"
           aria-hidden="true"
@@ -40,7 +53,6 @@ export default function ReviewDropdown() {
           />
         </svg>
       </button>
-
       {isOpen && (
         <div className="absolute right-0 z-10 mt-2 bg-white divide-y divide-gray-100 rounded-lg shadow w-44">
           <ul className="py-2 text-sm text-gray-700" aria-labelledby="dropdownDefaultButton">
@@ -49,7 +61,7 @@ export default function ReviewDropdown() {
                 <a
                   href={category.href}
                   className="block px-4 py-2 hover:bg-gray-100"
-                  onClick={() => selectCategory(category.name)} // Set selected category
+                  onClick={handleCategoryClick(category.name)}
                 >
                   {category.name}
                 </a>
@@ -61,4 +73,3 @@ export default function ReviewDropdown() {
     </div>
   );
 }
-
