@@ -1,0 +1,27 @@
+import { configureStore } from '@reduxjs/toolkit'
+
+import mobileModalSlice from '@/app/lib/features/modals/mobileModalSlice';
+import accountSlice from '@/app/lib/features/dropdowns/accountsSlice';
+import reviewSlice from '@/app/lib/features/dropdowns/reviewsSlice';
+import categoryFilterSlice from '@/app/lib/features/dropdowns/categoryFilterSlice';
+import helpDropdownSlice from '@/app/lib/features/dropdowns/helpSlice';
+
+export const makeStore = () => {
+  return configureStore({
+    reducer: {
+    // modals
+    mobileModal: mobileModalSlice,
+    // dropdwons
+    account: accountSlice,
+    review: reviewSlice,
+    category: categoryFilterSlice,
+    help: helpDropdownSlice
+    },
+  })
+}
+
+// Infer the type of makeStore
+export type AppStore = ReturnType<typeof makeStore>
+// Infer the `RootState` and `AppDispatch` types from the store itself
+export type RootState = ReturnType<AppStore['getState']>
+export type AppDispatch = AppStore['dispatch']
