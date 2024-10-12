@@ -1,25 +1,26 @@
-"use client"
+"use client";
 
-import { useContext } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { usePathname } from 'next/navigation';
 import Image from "next/image";
 import { IoMenu } from "react-icons/io5";
-import { usePathname } from 'next/navigation';
+import { FaRegUser } from "react-icons/fa";
+import { MdKeyboardArrowRight, MdOutlineShoppingCart } from "react-icons/md";
 
 import Logo from "@/public/jani_logo.svg";
 import NavbarMenuModal from "@/app/components/modals/navbarMenuModal";
-import { ModalContext } from "@/app/context/modalContext/modalContext";
-import { FaRegUser } from "react-icons/fa";
-import { MdKeyboardArrowRight } from "react-icons/md";
-import { MdOutlineShoppingCart } from "react-icons/md";
-import SearchBar from "@/app/components/search/searchBar"
+import SearchBar from "@/app/components/search/searchBar";
+import { RootState } from "@/app/lib/store"; // Import RootState type
+import { toggleModal } from "@/app/lib/features/modals/mobileModalSlice"; // Import the toggleModal action
 
 export default function Navbar() {
-  const { state, dispatch } = useContext(ModalContext);
+  const dispatch = useDispatch();
+  const isModalOpen = useSelector((state: RootState) => state.mobileModal.isModalOpen); // Get modal state from Redux
   const pathname = usePathname();
 
-  const toggleModal = () => {
-    dispatch({ type: "TOGGLE_MODAL" });
-  }
+  const handleToggleModal = () => {
+    dispatch(toggleModal()); // Dispatch the toggle action to open/close the modal
+  };
 
   // Paths where the navbar should be hidden
   const hideNavbarPaths = ['/checkout', '/signup', '/auth', '/payment'];
@@ -34,11 +35,11 @@ export default function Navbar() {
 
   return (
     <nav className="shadow-md flex flex-col justify-between w-full">
-      {state.isModalOpen && <NavbarMenuModal />}
+      {isModalOpen && <NavbarMenuModal />}
       <div className="flex justify-around items-center">
         <div className="flex py-5">
           <div className="flex gap-4">
-            <button onClick={toggleModal}>
+            <button onClick={handleToggleModal}>
               <IoMenu size={30} />
             </button>
             <Image src={Logo} alt="jani_logo" />
@@ -61,3 +62,4 @@ export default function Navbar() {
     </nav>
   );
 }
+
