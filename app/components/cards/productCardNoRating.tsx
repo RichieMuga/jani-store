@@ -6,11 +6,10 @@ type ProductCardProps ={
     key: number;
 }
 
-export default function ProductCard({name, image, key}: ProductCardProps) {
+export default function ProductCard({name, image}: ProductCardProps) {
     return (
         <div>
              <div
-              key={key}
               className="flex flex-col justify-center items-center py-2 px-2 m-2 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer"
             >
               <Image
