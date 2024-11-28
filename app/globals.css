@@ -56,3 +56,14 @@ body {
   padding-right: 8px; /* Adjust padding to control spacing between items */
 }
 
+.product-grid {
+  display: grid;
+  grid-template-columns: 100px 1.25fr 2fr 1fr;
+  margin: 1em 2em;
+}
+
+.image-list{
+  display:flex;
+  flex-direction:column;
+  gap:.25em;
+}
