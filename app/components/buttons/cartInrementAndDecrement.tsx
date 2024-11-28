@@ -1,12 +1,18 @@
-"use state"
-import React, { useState } from 'react';
+"use client"
+
 import { FaMinus, FaPlus } from 'react-icons/fa';
+import { useAppSelector, useAppDispatch } from '@/app/lib/hooks/hook';
+import { 
+  incrementQuantity, 
+  decrementQuantity 
+} from '@/app/lib/features/buttons/cartSlice';
 
 export default function CartQuantityCounter() {
-  const [quantity, setQuantity] = useState(1);
+  const quantity = useAppSelector((state) => state.cart.quantity);
+  const dispatch = useAppDispatch();
 
-  const increment = () => setQuantity(prev => prev + 1);
-  const decrement = () => setQuantity(prev => prev - 1);
+  const increment = () => dispatch(incrementQuantity());
+  const decrement = () => dispatch(decrementQuantity());
 
   return (
     <div className="max-w-xs">
