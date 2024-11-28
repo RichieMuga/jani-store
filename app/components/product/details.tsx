@@ -18,7 +18,7 @@ export default function ProductDetails({ details }: ProductDetailsProps) {
   return (
     <section className="flex flex-col justify-between mt-4 text-sm md:text-md">
       <h4 className="font-semibold">Product Details</h4>
-      <p className="mt-2">
+      <p className="mt-2 md:text-md text-base">
         {isReadMore ? details : truncatedDetails}
         {details.length > maxLength && (
           <button
