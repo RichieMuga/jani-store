@@ -5,6 +5,8 @@ import accountSlice from '@/app/lib/features/dropdowns/accountsSlice';
 import reviewSlice from '@/app/lib/features/dropdowns/reviewsSlice';
 import categoryFilterSlice from '@/app/lib/features/dropdowns/categoryFilterSlice';
 import helpDropdownSlice from '@/app/lib/features/dropdowns/helpSlice';
+import cartSlice from '@/app/lib/features/buttons/cartSlice';
+import quantitySlice from '@/app/lib/features/dropdowns/quantitySlice';
 
 export const makeStore = () => {
   return configureStore({
@@ -15,7 +17,10 @@ export const makeStore = () => {
     account: accountSlice,
     review: reviewSlice,
     category: categoryFilterSlice,
-    help: helpDropdownSlice
+    help: helpDropdownSlice,
+    quantity: quantitySlice, 
+    // buttons
+    cart: cartSlice
     },
   })
 }
