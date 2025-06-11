@@ -1,10 +1,11 @@
-"use client"
-
+"use client";
 import { useDispatch, useSelector } from 'react-redux'
 import { toggleDropdown } from '@/app/lib/features/dropdowns/accountsSlice'
 import { FaAngleDown, FaUser, FaShoppingBag, FaEnvelope, FaHeart, FaTicketAlt, FaSignOutAlt } from "react-icons/fa"
 import { IconType } from 'react-icons'
 import { FaRegUser } from "react-icons/fa";
+
+import type { JSX } from "react";
 
 interface AccountOption {
   name: string;

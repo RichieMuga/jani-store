@@ -1,9 +1,10 @@
-"use client"
-
+"use client";
 import { FaAngleDown } from "react-icons/fa";
 import { useAppDispatch, useAppSelector } from '@/app/lib/hooks/hook';
 import { toggleDropdown } from '@/app/lib/features/dropdowns/helpSlice';
 import { IoMdHelpCircleOutline } from "react-icons/io";
+
+import type { JSX } from "react";
 
 interface HelpOption {
   name: string;
