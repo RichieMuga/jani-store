@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.0.2",
-    "@reduxjs/toolkit": "^2.2.8",
+    "@reduxjs/toolkit": "^2.8.2",
     "@tanstack/react-query": "^5.61.5",
     "date-fns": "^3.6.0",
     "next": "15.3.3",
@@ -39,6 +39,34 @@
     "typescript": "^5"
   },
   "overrides": {
+    "@radix-ui/react-slot": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "@radix-ui/react-compose-refs": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "react-paystack": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "react-redux": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "react-scroll": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "react-multi-carousel": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
+    "swiper": {
+      "react": "$react",
+      "react-dom": "$react-dom"
+    },
     "@types/react": "19.1.7",
     "@types/react-dom": "19.1.6"
   }
