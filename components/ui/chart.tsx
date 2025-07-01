@@ -64,7 +64,8 @@ ChartContainer.displayName = "ChartContainer";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(
-    ([_, config]) => config.theme || config.color,
+    ([_, itemConfig]) =>
+      ("theme" in itemConfig && itemConfig.theme) || itemConfig.color,
   );
 
   if (!colorConfig.length) {
@@ -80,13 +81,15 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
               `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
-  .map(([key, itemConfig]) => {
-    const color =
-      itemConfig.theme?.[theme as keyof typeof THEMES] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
-  })
-  .filter(Boolean)
-  .join("\n")}
+                .map(([key, itemConfig]) => {
+                  const color =
+                    "theme" in itemConfig && itemConfig.theme
+                      ? itemConfig.theme[theme as keyof typeof THEMES]
+                      : itemConfig.color;
+                  return color ? `  --color-${key}: ${color};` : null;
+                })
+                .filter(Boolean)
+                .join("\n")}
 }
 `,
           )
@@ -320,8 +323,8 @@ function getPayloadConfigFromPayload(
 
   const payloadPayload =
     "payload" in payload &&
-    typeof payload.payload === "object" &&
-    payload.payload !== null
+      typeof payload.payload === "object" &&
+      payload.payload !== null
       ? payload.payload
       : undefined;
 
