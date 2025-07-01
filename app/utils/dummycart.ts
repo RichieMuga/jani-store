@@ -1,4 +1,4 @@
-import { CartItem } from '@/app/(cart)/cart/[cartId]/page'
+import { CartItem } from '@/app/(public)/(cart)/cart/[cartId]/page'
 
 export const dummyCart: CartItem[] = [
   {
