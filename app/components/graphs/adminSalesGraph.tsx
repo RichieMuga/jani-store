@@ -1,5 +1,4 @@
 "use client";
-
 import {
   Line,
   LineChart,
@@ -7,12 +6,11 @@ import {
   XAxis,
   YAxis,
   ResponsiveContainer,
+  Tooltip,
+  TooltipProps,
 } from "recharts";
-import {
-  ChartContainer,
-} from "@/components/ui/chart";
+import { ChartContainer } from "@/components/ui/chart";
 import { TrendingUp } from "lucide-react";
-import { Tooltip } from "recharts";
 
 // Dummy sales data for the last 3 months
 // Each entry represents daily sales over the past 90 days
@@ -25,7 +23,6 @@ const salesData = [
   { date: "2024-10-20", sales: 13900 },
   { date: "2024-10-25", sales: 15200 },
   { date: "2024-10-31", sales: 14800 },
-
   // November 2024 - Steady growth with some fluctuation
   { date: "2024-11-05", sales: 16100 },
   { date: "2024-11-10", sales: 15800 },
@@ -33,7 +30,6 @@ const salesData = [
   { date: "2024-11-20", sales: 16900 },
   { date: "2024-11-25", sales: 18500 },
   { date: "2024-11-30", sales: 17800 },
-
   // December 2024 - Strong upward trend
   { date: "2024-12-05", sales: 19200 },
   { date: "2024-12-10", sales: 18900 },
@@ -49,6 +45,42 @@ const chartConfig = {
     label: "Sales (KES)",
     color: "hsl(var(--chart-1))", // Uses the default chart color from shadcn theme
   },
+};
+
+// Custom tooltip component with proper typing
+interface CustomTooltipProps extends TooltipProps<number, string> {
+  active?: boolean;
+  payload?: Array<{
+    value: number;
+    name: string;
+    color: string;
+    dataKey: string;
+  }>;
+  label?: string;
+}
+
+const CustomTooltip: React.FC<CustomTooltipProps> = ({
+  active,
+  payload,
+  label,
+}) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
+        <p className="text-sm font-medium text-gray-900">
+          {new Date(label as string).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}
+        </p>
+        <p className="text-sm text-gray-600">
+          Sales: {Number(payload[0].value).toLocaleString()} KES
+        </p>
+      </div>
+    );
+  }
+  return null;
 };
 
 export default function SalesChart() {
@@ -87,7 +119,6 @@ export default function SalesChart() {
           </div>
         </div>
       </div>
-
       {/* Chart content area */}
       <div className="sm:p-2">
         {/* Chart container with responsive sizing */}
@@ -111,7 +142,6 @@ export default function SalesChart() {
                 className="stroke-gray-200"
                 vertical={false}
               />
-
               {/* X-axis showing dates */}
               <XAxis
                 dataKey="date"
@@ -129,7 +159,6 @@ export default function SalesChart() {
                 }}
                 className="text-xs fill-gray-500"
               />
-
               {/* Y-axis showing sales values */}
               <YAxis
                 tickLine={false}
@@ -138,23 +167,8 @@ export default function SalesChart() {
                 tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
                 className="text-xs fill-gray-500"
               />
-
-              {/* Tooltip that appears on hover */}
-              <Tooltip
-                cursor={false}
-                labelFormatter={(value) =>
-                  new Date(value as string).toLocaleDateString("en-US", {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })
-                }
-                formatter={(value) => [
-                  `${Number(value).toLocaleString()} KES`,
-                  "Sales",
-                ]}
-              />
-
+              {/* Custom tooltip that appears on hover */}
+              <CustomTooltip />
               {/* The actual line chart */}
               <Line
                 dataKey="sales"
@@ -170,7 +184,6 @@ export default function SalesChart() {
             </LineChart>
           </ResponsiveContainer>
         </ChartContainer>
-
         {/* Additional trend information */}
         <div className="flex w-full items-start gap-2 text-sm mt-4">
           <div className="grid gap-2">
