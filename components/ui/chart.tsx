@@ -88,15 +88,15 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
               `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
-                .map(([key, itemConfig]) => {
-                  const color =
-                    "theme" in itemConfig && itemConfig.theme
-                      ? itemConfig.theme[theme as keyof typeof THEMES]
-                      : itemConfig.color;
-                  return color ? `  --color-${key}: ${color};` : null;
-                })
-                .filter(Boolean)
-                .join("\n")}
+  .map(([key, itemConfig]) => {
+    const color =
+      "theme" in itemConfig && itemConfig.theme
+        ? itemConfig.theme[theme as keyof typeof THEMES]
+        : itemConfig.color;
+    return color ? `  --color-${key}: ${color};` : null;
+  })
+  .filter(Boolean)
+  .join("\n")}
 }
 `,
           )
@@ -106,19 +106,29 @@ ${colorConfig
   );
 };
 
-const ChartTooltip = React.forwardRef<
-  HTMLDivElement,
-  TooltipProps<any, any> & {
-    hideLabel?: boolean;
-    hideIndicator?: boolean;
-    indicator?: "line" | "dot" | "dashed";
-    nameKey?: string;
-    labelKey?: string;
-    labelClassName?: string;
-    formatter?: any;
-    labelFormatter?: any;
-  }
->(
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    value: any;
+    name: string;
+    color: string;
+    dataKey: string;
+    payload: any;
+  }>;
+  label?: any;
+  hideLabel?: boolean;
+  hideIndicator?: boolean;
+  indicator?: "line" | "dot" | "dashed";
+  nameKey?: string;
+  labelKey?: string;
+  labelClassName?: string;
+  className?: string;
+  formatter?: any;
+  labelFormatter?: any;
+  color?: string;
+}
+
+const ChartTooltip = React.forwardRef<HTMLDivElement, ChartTooltipProps>(
   (
     {
       active,
@@ -262,15 +272,19 @@ const ChartTooltip = React.forwardRef<
 );
 ChartTooltip.displayName = "ChartTooltip";
 
-const ChartLegend = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentProps<"div"> & {
-    hideIcon?: boolean;
-    payload?: LegendProps["payload"];
-    verticalAlign?: LegendProps["verticalAlign"];
-    nameKey?: string;
-  }
->(
+interface ChartLegendProps {
+  className?: string;
+  hideIcon?: boolean;
+  payload?: Array<{
+    value: string;
+    color: string;
+    dataKey: string;
+  }>;
+  verticalAlign?: "top" | "bottom";
+  nameKey?: string;
+}
+
+const ChartLegend = React.forwardRef<HTMLDivElement, ChartLegendProps>(
   (
     { className, hideIcon = false, payload, verticalAlign = "bottom", nameKey },
     ref,
@@ -333,8 +347,8 @@ function getPayloadConfigFromPayload(
 
   const payloadPayload =
     "payload" in payload &&
-      typeof payload.payload === "object" &&
-      payload.payload !== null
+    typeof payload.payload === "object" &&
+    payload.payload !== null
       ? payload.payload
       : undefined;
 
