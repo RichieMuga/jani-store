@@ -22,7 +22,7 @@ export default function NavbarMenuModal() {
   if (!isModalOpen) return null; // Render nothing if the modal is not open
 
   return (
-    <section className="flex justify-center shadow-md text-sm md:text-md">
+    <section className="fixed inset-0 z-50 flex justify-center items-start bg-black/40 text-sm md:text-md">
       <div className="fixed mt-4 mx-4 insane-z-index w-11/12">
         <div className="bg-red-300 py-4 px-4 bg-gradient-to-b from-white to-gray">
           <div className="flex justify-between items-center">
