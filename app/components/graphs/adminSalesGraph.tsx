@@ -10,10 +10,9 @@ import {
 } from "recharts";
 import {
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
 } from "@/components/ui/chart";
 import { TrendingUp } from "lucide-react";
+import { Tooltip } from "recharts";
 
 // Dummy sales data for the last 3 months
 // Each entry represents daily sales over the past 90 days
@@ -141,24 +140,19 @@ export default function SalesChart() {
               />
 
               {/* Tooltip that appears on hover */}
-              <ChartTooltip
+              <Tooltip
                 cursor={false}
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(value) => {
-                      // Format the date in the tooltip
-                      return new Date(value).toLocaleDateString("en-US", {
-                        month: "long",
-                        day: "numeric",
-                        year: "numeric",
-                      });
-                    }}
-                    formatter={(value) => [
-                      `${Number(value).toLocaleString()} KES`,
-                      "Sales",
-                    ]}
-                  />
+                labelFormatter={(value) =>
+                  new Date(value as string).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })
                 }
+                formatter={(value) => [
+                  `${Number(value).toLocaleString()} KES`,
+                  "Sales",
+                ]}
               />
 
               {/* The actual line chart */}
