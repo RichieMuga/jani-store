@@ -1,7 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Bar, BarChart, ResponsiveContainer } from "recharts";
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  Tooltip,
+  TooltipProps,
+  LegendProps,
+} from "recharts";
 
 import { cn } from "@/lib/utils";
 
@@ -101,12 +108,15 @@ ${colorConfig
 
 const ChartTooltip = React.forwardRef<
   HTMLDivElement,
-  React.ComponentProps<typeof Tooltip> & {
+  TooltipProps<any, any> & {
     hideLabel?: boolean;
     hideIndicator?: boolean;
     indicator?: "line" | "dot" | "dashed";
     nameKey?: string;
     labelKey?: string;
+    labelClassName?: string;
+    formatter?: any;
+    labelFormatter?: any;
   }
 >(
   (
