@@ -3,9 +3,6 @@ import { Poppins } from "next/font/google";
 
 import StoreProvider from '@/app/lib/StoreProvider'
 import "@/app/globals.css";
-import Navbar from "@/app/components/navbars/navbar";
-import Footer from "@/app/components/footers/footer"
-import WebNavbar from "@/app/components/navbars/webNavbar";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ['400', '600', '700'] });
 
@@ -23,14 +20,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={poppins.className}>
         <StoreProvider>
-          <div className="lg:hidden">
-            <Navbar />
-          </div>
-          <div className="hidden lg:block">
-            <WebNavbar />
-          </div>
           {children}
-          <Footer />
         </StoreProvider>
       </body>
     </html>
