@@ -1,4 +1,10 @@
+"use client";
+
 import { IoMdArrowDropdown } from "react-icons/io";
+import { useDispatch } from "react-redux";
+
+import { toggleFilterModal } from "@/app/lib/features/modals/filterModalSlice";
+import FilterOrderModal from "@/app/components/modals/filterOrderModal";
 
 type SearchFilterComponentProps = {
   placeholder: string;
@@ -7,13 +13,22 @@ type SearchFilterComponentProps = {
 export default function SearchFilterComponent({
   placeholder,
 }: SearchFilterComponentProps) {
+  const dispatch = useDispatch();
+
+  const handleFilterModal = () => {
+    dispatch(toggleFilterModal());
+  };
+
   return (
     <>
       {/* Search component with filter modal*/}
       <div className="h-px bg-gray" />
       <div className="flex justify-center py-2 text-m">
         <div className="flex">
-          <button className="bg-primaryOrange flex items-center justify-center gap-1 px-2 py-1 rounded-md">
+          <button
+            className="bg-primaryOrange flex items-center justify-center gap-1 px-2 py-1 rounded-md"
+            onClick={handleFilterModal}
+          >
             <IoMdArrowDropdown />
             <span className="text-sm">Filter</span>
           </button>
@@ -26,6 +41,9 @@ export default function SearchFilterComponent({
             Search
           </button>
         </div>
+
+        {/* Filter Modal */}
+        <FilterOrderModal />
       </div>
     </>
   );
