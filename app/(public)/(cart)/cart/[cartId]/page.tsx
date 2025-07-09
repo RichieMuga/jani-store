@@ -1,5 +1,5 @@
 "use client"
-import HorizontalLine from "@/app/components/ui/horizontal-line";
+import HorizontalLine from "@/app/components/custom/horizontal-line";
 import CartCard from "@/app/components/cards/cartCard";
 import { dummyCart } from "@/app/utils/dummycart";
 import Recommendations from "@/app/components/banners/recommendations";
