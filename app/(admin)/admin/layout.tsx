@@ -1,4 +1,3 @@
-import Navbar from "@/app/components/navbars/dashboard-mobile";
 import Footer from "@/app/components/footers/footer-admin"
 
 export default function AdminLayout({
@@ -8,8 +7,7 @@ export default function AdminLayout({
 }>) {
   return (
     <>
-      <Navbar name="Dashboard" />
-      <div className="px-4">{children}</div>
+      <div>{children}</div>
       <Footer/>
     </>
   );
