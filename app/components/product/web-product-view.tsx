@@ -8,7 +8,7 @@ import ProductHeading from "@/app/components/product/product-heading";
 import Price from "@/app/components/product/price";
 import ProductDetails from "@/app/components/product/details";
 import Colors from "@/app/components/product/colors";
-import HorizontalLine from "@/app/components/ui/horizontal-line";
+import HorizontalLine from "@/app/components/custom/horizontal-line";
 import Size from "@/app/components/product/size";
 import Features from "@/app/components/product/features";
 import InTheBox from "@/app/components/product/inthebox";

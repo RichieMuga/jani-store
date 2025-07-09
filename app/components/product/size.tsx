@@ -1,5 +1,5 @@
 import { product } from "@/app/utils/product"
-import HorizontalLine from "@/app/components/ui/horizontal-line"
+import HorizontalLine from "@/app/components/custom/horizontal-line"
 
 export default function Capacity() {
   return (
