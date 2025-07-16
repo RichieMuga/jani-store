@@ -2,16 +2,19 @@
 
 import { IoMdArrowDropdown } from "react-icons/io";
 import { useDispatch } from "react-redux";
+import { ReactNode } from "react";
 
 import { toggleFilterModal } from "@/app/lib/features/modals/filterModalSlice";
 import FilterOrderModal from "@/app/components/modals/filterOrderModal";
 
 type SearchFilterComponentProps = {
   placeholder: string;
+  filterModal: ReactNode;
 };
 
 export default function SearchFilterComponent({
   placeholder,
+  filterModal,
 }: SearchFilterComponentProps) {
   const dispatch = useDispatch();
 
@@ -43,7 +46,7 @@ export default function SearchFilterComponent({
         </div>
 
         {/* Filter Modal */}
-        <FilterOrderModal />
+        {filterModal}
       </div>
     </>
   );
