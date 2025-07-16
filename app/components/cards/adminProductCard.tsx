@@ -38,10 +38,10 @@ export function ProductAdminCard({ product }: ProductAdminCardProps) {
   };
 
   return (
-    <Card className="w-full max-w-xs bg-darkGray text-white rounded-lg overflow-hidden shadow-lg">
+    <Card className="w-full my-4 bg-white text-black rounded-sm border border-primaryGreen overflow-hidden shadow-lg">
       <CardHeader className="relative p-0">
         <Image
-          src={product.imageUrl || "/placeholder.svg"}
+          src={product.imageUrl || "/hp 1.jpg"}
           alt={product.name}
           width={300}
           height={200}
@@ -56,35 +56,55 @@ export function ProductAdminCard({ product }: ProductAdminCardProps) {
         </button>
       </CardHeader>
       <CardContent className="p-4 grid gap-2 text-sm">
-        <div className="grid grid-cols-2 gap-1">
-          <span className="font-semibold">Product name:</span>
-          <span>{product.name}</span>
-          <span className="font-semibold">Category:</span>
-          <span>{product.category}</span>
-          <span className="font-semibold">Size:</span>
-          <span>{product.size}</span>
-          <span className="font-semibold">Color:</span>
-          <span>{product.color}</span>
-          <span className="font-semibold">Capacity:</span>
-          <span>{product.capacity}</span>
-          <span className="font-semibold">Price:</span>
-          <span>KES {product.price}</span>
-          <span className="font-semibold">Units available:</span>
-          <span>{product.unitsAvailable}</span>
-          <span className="font-semibold">Digital:</span>
-          <span>{product.digital ? "Yes" : "No"}</span>
-          <span className="font-semibold">Whats in box:</span>
-          <span>{product.whatsInBox}</span>
-          <span className="font-semibold">SKU:</span>
-          <span>{product.sku}</span>
+        <div className="flex flex-col space-y-1">
+          <div className="flex justify-between">
+            <span className="font-semibold">Product name:</span>
+            <span>{product.name}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Category:</span>
+            <span>{product.category}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Size:</span>
+            <span>{product.size}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Color:</span>
+            <span>{product.color}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Capacity:</span>
+            <span>{product.capacity}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Price:</span>
+            <span>KES {product.price}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Units available:</span>
+            <span>{product.unitsAvailable}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Digital:</span>
+            <span>{product.digital ? "Yes" : "No"}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">Whats in box:</span>
+            <span>{product.whatsInBox}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="font-semibold">SKU:</span>
+            <span>{product.sku}</span>
+          </div>
         </div>
       </CardContent>
-      <CardFooter className="flex justify-between p-4 pt-0">
-        <button className="px-4 py-2 bg-primaryGreen text-white rounded-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-primaryGreen">
+      <CardFooter className="flex justify-between p-4 text-sm pt-0">
+        <button className="px-4 py-2 bg-primaryGreen text-white rounded-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-primaryGreen">
           <FaEye className="inline-block mr-2" />
           View
         </button>
-        <button className="px-4 py-2 border border-primaryGreen text-primaryGreen rounded-md hover:bg-primaryGreen hover:text-white focus:outline-none focus:ring-2 focus:ring-primaryGreen">
+        <button className="px-4 py-2 border border-primaryGreen text-primaryGreen rounded-sm hover:bg-primaryGreen hover:text-white focus:outline-none focus:ring-2 focus:ring-primaryGreen">
           <FaRegEdit className="inline-block mr-2" />
           Edit
         </button>
