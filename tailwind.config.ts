@@ -62,6 +62,7 @@ const config: Config = {
   			orange: '#F58E47',
   			secondaryOrange: '#FFA263',
   			primaryGreen: '#00575D',
+        secondaryDarkGreen: '#00575D',
   			gray: '#E9E9E9',
   			white: '#FFFFFF',
   			red: '#EA4335',
