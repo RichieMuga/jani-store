@@ -33,7 +33,7 @@ export function DeleteConfirmationModal({
             <FaTimes className="h-6 w-6" />
           </button>
           <div className="w-24 h-24 rounded-full bg-red-100 flex items-center justify-center mb-4">
-            <FaTrashAlt className="h-12 w-12 text-red-500" />
+            <FaTrashAlt className="h-12 w-12 text-red-500" color="#EB001B" />
           </div>
           <DialogTitle className="text-xl font-bold text-gray-900">
             Confirm Deletion
@@ -45,13 +45,13 @@ export function DeleteConfirmationModal({
         <div className="flex justify-center gap-4 mt-6">
           <button
             onClick={() => onOpenChange(false)}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+            className="px-6 py-2 border border-primaryGreen text-primaryGreen rounded-md hover:bg-secondaryDarkGreen focus:outline-none focus:ring-2 focus:ring-gray-200"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-6 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
+            className="px-6 py-2 bg-red text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400"
           >
             Confirm
           </button>
