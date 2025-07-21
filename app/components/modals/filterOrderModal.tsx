@@ -28,6 +28,7 @@ export default function FilterOrderModal() {
     handleClose(); // Close modal after applying
   };
 
+
   return (
     <div>
       {/* Overlay */}
@@ -85,5 +86,6 @@ export default function FilterOrderModal() {
         </div>
       </div>
     </div>
-  );
+  )
 }
+
