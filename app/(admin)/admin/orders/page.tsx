@@ -2,12 +2,16 @@ import SearchFilterComponent from "@/app/components/search/searchFilter";
 import OrderTab from "@/app/components/tabs/orderTab";
 import AdminOrderDetailsCard from "@/app/components/cards/adminOrderDetailsCard";
 import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
+import FilterOrderModal from "@/app/components/modals/filterOrderModal";
 
 export default function OrderPage() {
   return (
     <section>
       <div>
-        <SearchFilterComponent placeholder="Enter order number" />
+        <SearchFilterComponent
+          placeholder="Enter order number"
+          filterModal={<FilterOrderModal />}
+        />
       </div>
       <div>
         <OrderTab />

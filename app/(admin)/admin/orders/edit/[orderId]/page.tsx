@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { FiSave, FiX, FiMenu, FiUser } from "react-icons/fi";
-import { FormField } from "@/app/components/forms/form-field";
-import { OrderEditCard } from "@/app/components/cards/orderEditCard";
+import { FiSave, FiX } from "react-icons/fi";
+
+import { FormField } from "@/app/components/forms/formField";
+import { OrderEditCard } from "@/app/components/cards/orderEditAdminCard";
 
 export default function OrderEdit() {
   const [deliveryNote, setDeliveryNote] = useState("Leave at the doorstep");
