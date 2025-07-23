@@ -8,6 +8,7 @@ import helpDropdownSlice from "@/app/lib/features/dropdowns/helpSlice";
 import cartSlice from "@/app/lib/features/buttons/cartSlice";
 import quantitySlice from "@/app/lib/features/dropdowns/quantitySlice";
 import filterModalSlice from "@/app/lib/features/modals/filterModalSlice";
+import inventoryModal from "@/app/lib/features/modals/inventoryModal";
 
 export const makeStore = () => {
   return configureStore({
@@ -15,6 +16,7 @@ export const makeStore = () => {
       // modals
       mobileModal: mobileModalSlice,
       filterModal: filterModalSlice,
+      inventoryModal: inventoryModal,
       // dropdwons
       account: accountSlice,
       review: reviewSlice,
