@@ -22,7 +22,7 @@ import {
 } from "react-icons/fa";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "@/app/lib/store";
-import { closeCategoryModal} from "@/app/lib/features/modals/categoryModalSlice";
+import { closeCategoryModal } from "@/app/lib/features/modals/categoryModalSlice";
 
 export default function CategoryModals() {
   const dispatch = useDispatch();
@@ -169,7 +169,7 @@ export default function CategoryModals() {
                     ) : (
                       <FaCircle className="h-4 w-4 text-gray-400 mr-2" />
                     )}
-                    Move items to "Uncategorized"
+                    Move items to &quot;Uncategorized&quot;
                   </Label>
                 </div>
                 <div className="flex items-center gap-2">
