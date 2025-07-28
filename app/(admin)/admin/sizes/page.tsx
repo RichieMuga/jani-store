@@ -67,23 +67,6 @@ function SizesPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-4 py-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Menu className="h-6 w-6" />
-            <div className="flex items-center gap-2">
-              <Tag className="h-6 w-6 text-teal-600" />
-              <span className="text-xl font-semibold">Sizes</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Richie</span>
-            <User className="h-6 w-6" />
-          </div>
-        </div>
-      </header>
-
       <div className="p-4 max-w-6xl mx-auto">
         {/* Stats Card */}
         <div className="bg-white p-6 rounded-lg border border-gray-200 mb-6">
@@ -118,12 +101,6 @@ function SizesPageContent() {
 
         {/* Pagination */}
         <PaginationAdmin />
-
-        {/* Footer */}
-        <footer className="mt-8 pt-4 border-t border-gray-200 flex items-center justify-between text-sm text-gray-500">
-          <span>janitechnologies ©</span>
-          <span>v1.0.0</span>
-        </footer>
       </div>
 
       <SizeModal />
