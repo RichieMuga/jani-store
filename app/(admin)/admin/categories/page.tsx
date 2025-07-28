@@ -10,6 +10,7 @@ import {
   openAddModal,
   type Category,
 } from "@/app/lib/features/modals/categoryModalSlice";
+import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
 
 const DUMMY_CATEGORIES: Category[] = [
   {
@@ -92,6 +93,7 @@ export default function HomePage() {
 
       {/* Modals */}
       <CategoryModals />
+      <PaginationAdmin />
     </div>
   );
 }
