@@ -19,7 +19,7 @@ export default function AdminStatsCard({
   percentage,
 }: AdminCardProps) {
   return (
-    <div className="border py-2 px-4 border-primaryGreen flex flex-col justify-between gap-8 my-6">
+    <div className="border py-2 px-4 border-primaryGreen flex flex-col justify-between gap-8 my-6 shadow-md">
       {/*Title and more button*/}
       <div className="flex flex-row justify-between">
         <div className="flex text-lg">

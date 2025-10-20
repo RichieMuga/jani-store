@@ -1,4 +1,10 @@
-import Footer from "@/app/components/footers/footer-admin"
+import type { Metadata } from "next";
+import Footer from "@/app/components/footers/footer-admin";
+
+export const metadata: Metadata = {
+  title: "Admin | Jani Store",
+  description: "Admin dashboard for Jani Store",
+};
 
 export default function AdminLayout({
   children,
@@ -6,9 +12,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      <div>{children}</div>
-      <Footer/>
-    </>
+    <div className="min-h-screen flex flex-col mt-4">
+      <main className="flex-grow">{children}</main>
+      <Footer />
+    </div>
   );
 }
