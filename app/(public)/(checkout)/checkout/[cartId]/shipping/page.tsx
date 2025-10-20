@@ -1,5 +1,5 @@
 import StepsNavbar from "@/app/components/navbars/steps-navabar";
-import ShippingForm from "@/app/components/forms/shipping-form";
+import ShippingForm from "@/app/components/forms/user-shipping-form";
 
 export default function CheckoutCart() {
   return (
