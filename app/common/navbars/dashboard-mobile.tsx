@@ -72,7 +72,7 @@ export default function Navbar({ name }: NavbarProps) {
       label: "Customers",
       icon: <FaUsers size={20} />,
       subItems: [
-        { label: "Customer List", href: "/customers" },
+        { label: "Customer List", href: "admin/customers" },
         { label: "Reviews / Feedback", href: "/customers/reviews" }
       ]
     },
