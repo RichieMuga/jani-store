@@ -1,4 +1,4 @@
-import Navbar from "@/app/components/navbars/dashboard-mobile";
+import Navbar from "@/app/common/navbars/dashboard-mobile";
 
 export default function DashboardLayout({
   children,

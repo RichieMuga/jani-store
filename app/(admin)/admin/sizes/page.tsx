@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Provider, useDispatch } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { Plus, Tag, Menu, User } from "lucide-react";
-import SizeCard from "@/app/components/cards/sizeAdminCard";
-import SizeModal from "@/app/components/modals/sizeModal";
+import SizeCard from "@/app/common/cards/sizeAdminCard";
+import SizeModal from "@/app/common/modals/sizeModal";
 import sizeModalReducer, {
   openAddModal,
   type Size,
 } from "@/app/lib/features/modals/sizeModalSlice";
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store
 const store = configureStore({

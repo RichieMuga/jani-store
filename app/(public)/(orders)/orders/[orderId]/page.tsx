@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-import NavbarSteps from "@/app/components/navbars/steps-navabar";
-import GreenBtn from "@/app/components/buttons/greenBtn";
+import NavbarSteps from "@/app/common/navbars/steps-navabar";
+import GreenBtn from "@/app/common/buttons/greenBtn";
 
 export default function OrderDetails() {
   return (

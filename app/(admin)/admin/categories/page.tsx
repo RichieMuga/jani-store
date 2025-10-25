@@ -2,15 +2,15 @@
 
 import { cn } from "@/lib/utils";
 
-import CategoryCard from "@/app/components/cards/categoryAdminCard";
-import CategoryModals from "@/app/components/modals/categoryModal";
+import CategoryCard from "@/app/common/cards/categoryAdminCard";
+import CategoryModals from "@/app/common/modals/categoryModal";
 import { FaTag, FaPlus } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import {
   openAddModal,
   type Category,
 } from "@/app/lib/features/modals/categoryModalSlice";
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 const DUMMY_CATEGORIES: Category[] = [
   {

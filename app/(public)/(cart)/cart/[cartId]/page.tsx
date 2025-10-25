@@ -1,9 +1,9 @@
 "use client"
-import HorizontalLine from "@/app/components/custom/horizontal-line";
-import CartCard from "@/app/components/cards/cartCard";
+import HorizontalLine from "@/app/common/custom/horizontal-line";
+import CartCard from "@/app/common/cards/cartCard";
 import { dummyCart } from "@/app/utils/dummycart";
-import Recommendations from "@/app/components/banners/recommendations";
-import OrangeBtn from "@/app/components/buttons/orangeBtn";
+import Recommendations from "@/app/common/banners/recommendations";
+import OrangeBtn from "@/app/common/buttons/orangeBtn";
 
 
 export interface CartItem {

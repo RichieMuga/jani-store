@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Footer from "@/app/components/footers/footer-admin";
+import Footer from "@/app/common/footers/footer-admin";
 
 export const metadata: Metadata = {
   title: "Admin | Jani Store",

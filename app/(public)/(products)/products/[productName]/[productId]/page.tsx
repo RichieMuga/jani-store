@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
-import WebViewProductPage from "@/app/components/product/web-product-view";
-import MobileProductView from "@/app/components/product/mobile-product-view";
+import WebViewProductPage from "@/app/common/product/web-product-view";
+import MobileProductView from "@/app/common/product/mobile-product-view";
 
 export default async function ProductPage() {
   const userAgent = headers().get('user-agent') || "";

@@ -1,7 +1,7 @@
 import { IoMdArrowRoundForward } from "react-icons/io";
-import Recommendations from "@/app/components/banners/recommendations";
+import Recommendations from "@/app/common/banners/recommendations";
 
-import OrderTracking from "@/app/components/stepper/orderTrackingSteps";
+import OrderTracking from "@/app/common/stepper/orderTrackingSteps";
 
 export default function TrackOrder() {
   return (

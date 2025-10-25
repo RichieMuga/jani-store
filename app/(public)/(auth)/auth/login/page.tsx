@@ -3,10 +3,10 @@ import Link from "next/link";
 import { FaFacebook } from "react-icons/fa6";
 import { FcGoogle } from "react-icons/fc";
 
-import NameInputGreen from "@/app/components/input/form-NameInput-GreenBG";
-import OrangeBtn from "@/app/components/buttons/orangeBtn";
-import GreenBtn from "@/app/components/buttons/greenBtn";
-import IconAndBtn from "@/app/components/buttons/IconAndBtn";
+import NameInputGreen from "@/app/common/input/form-NameInput-GreenBG";
+import OrangeBtn from "@/app/common/buttons/orangeBtn";
+import GreenBtn from "@/app/common/buttons/greenBtn";
+import IconAndBtn from "@/app/common/buttons/IconAndBtn";
 
 export default function Login() {
   return (

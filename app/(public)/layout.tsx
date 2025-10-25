@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Navbar from "@/app/components/navbars/navbar";
-import Footer from "@/app/components/footers/footer"
-import WebNavbar from "@/app/components/navbars/webNavbar";
+import Navbar from "@/app/common/navbars/navbar";
+import Footer from "@/app/common/footers/footer"
+import WebNavbar from "@/app/common/navbars/webNavbar";
 
 export const metadata: Metadata = {
   title: "Home | Jani store",

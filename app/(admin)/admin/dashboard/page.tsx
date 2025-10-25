@@ -3,8 +3,8 @@ import { FaUsers } from "react-icons/fa";
 import { FaRegMoneyBillAlt } from "react-icons/fa";
 import { GoPackage } from "react-icons/go";
 
-import AdminStatsCard from "@/app/components/cards/adminStatisticsCard";
-import AdminSalesGraph from "@/app/components/graphs/adminSalesGraph";
+import AdminStatsCard from "@/app/common/cards/adminStatisticsCard";
+import AdminSalesGraph from "@/app/common/graphs/adminSalesGraph";
 
 export default function DashboardPage() {
   return (
