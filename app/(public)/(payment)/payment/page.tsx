@@ -5,10 +5,10 @@ import { IoCardOutline } from "react-icons/io5";
 import { LuSmartphone } from "react-icons/lu";
 import Image from "next/image"
 
-import NavbarSteps from "@/app/components/navbars/steps-navabar";
-import CreditDebitPayment from "@/app/components/payment/credit-debit";
-import Mpesa from "@/app/components/payment/mpesa";
-import CheckoutSummaryCard from "@/app/components/footers/checkout-sticky-footer";
+import NavbarSteps from "@/app/common/navbars/steps-navabar";
+import CreditDebitPayment from "@/app/common/payment/credit-debit";
+import Mpesa from "@/app/common/payment/mpesa";
+import CheckoutSummaryCard from "@/app/common/footers/checkout-sticky-footer";
 
 export default function PaymentPage() {
   const [paymentMethod, setPaymentMethod] = useState<"credit" | "mpesa">(

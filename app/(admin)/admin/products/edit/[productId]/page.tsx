@@ -6,7 +6,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { FiMenu, FiChevronRight, FiUser, FiUpload, FiX } from "react-icons/fi";
 
-import { FormField } from "@/app/components/forms/form-field";
+import { FormField } from "@/app/common/forms/form-field";
 
 export default function ProductEditAdminPage() {
   const [productName, setProductName] = useState("Sapins milk");

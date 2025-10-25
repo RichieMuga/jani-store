@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { FiSave, FiX } from "react-icons/fi";
 
-import { FormField } from "@/app/components/forms/formField";
-import { OrderEditCard } from "@/app/components/cards/orderEditAdminCard";
+import { FormField } from "@/app/common/forms/formField";
+import { OrderEditCard } from "@/app/common/cards/orderEditAdminCard";
 
 export default function OrderEdit() {
   const [deliveryNote, setDeliveryNote] = useState("Leave at the doorstep");

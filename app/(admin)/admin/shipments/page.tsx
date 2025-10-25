@@ -3,13 +3,13 @@
 import { useState, useMemo } from "react"
 import { useDispatch } from "react-redux"
 import { openCreateModal } from "@/app/lib/features/modals/shipmentModalSlice"
-import StatsCards from "@/app/components/cards/adminShipmentStatsCard"
-import ShipmentList from "@/app/components/cards/AdminShipmentCardDetails"
-import CreateShipmentModal from "@/app/components/modals/adminCreateShipmentsModal"
-import EditShipmentModal from "@/app/components/modals/adminEditShipmentsModal"
+import StatsCards from "@/app/common/cards/adminShipmentStatsCard"
+import ShipmentList from "@/app/common/cards/AdminShipmentCardDetails"
+import CreateShipmentModal from "@/app/common/modals/adminCreateShipmentsModal"
+import EditShipmentModal from "@/app/common/modals/adminEditShipmentsModal"
 import { dummyShipments } from "@/app/lib/mockData/shipment-dummy-data"
 import { FiSearch } from "react-icons/fi"
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin"
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 
 export default function Dashboard() {
   const dispatch = useDispatch()

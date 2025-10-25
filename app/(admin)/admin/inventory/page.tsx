@@ -8,8 +8,8 @@ import {
 } from "react-icons/fi";
 import InventoryCard, {
   type InventoryCardProps,
-} from "@/app/components/cards/inventoryAdminCard";
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
+} from "@/app/common/cards/inventoryAdminCard";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 export default function InventoryPage() {
   const products: InventoryCardProps[] = [

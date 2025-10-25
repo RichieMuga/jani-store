@@ -1,8 +1,8 @@
-import SearchFilterComponent from "@/app/components/search/searchFilter";
-import OrderTab from "@/app/components/tabs/orderTab";
-import AdminOrderDetailsCard from "@/app/components/cards/adminOrderDetailsCard";
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
-import FilterOrderModal from "@/app/components/modals/filterOrderModal";
+import SearchFilterComponent from "@/app/common/search/searchFilter";
+import OrderTab from "@/app/common/tabs/orderTab";
+import AdminOrderDetailsCard from "@/app/common/cards/adminOrderDetailsCard";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+import FilterOrderModal from "@/app/common/modals/filterOrderModal";
 
 export default function OrderPage() {
   return (

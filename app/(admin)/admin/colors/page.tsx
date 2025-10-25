@@ -5,13 +5,13 @@ import { Provider, useDispatch } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { Plus, Palette, Menu, User } from "lucide-react";
 
-import ColorCard from "@/app/components/cards/colorAdminCard";
-import ColorModal from "@/app/components/modals/colorModal";
+import ColorCard from "@/app/common/cards/colorAdminCard";
+import ColorModal from "@/app/common/modals/colorModal";
 import colorModalReducer, {
   openAddModal,
   type Color,
 } from "@/app/lib/features/modals/colorModalSlice";
-import PaginationAdmin from "@/app/components/pagination/paginationAdmin";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store
 const store = configureStore({
