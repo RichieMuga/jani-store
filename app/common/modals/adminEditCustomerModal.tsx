@@ -47,7 +47,7 @@ export function EditCustomerModal() {
         <DialogHeader>
           <DialogTitle>Edit Customer</DialogTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Update the customer's information below. Required fields are marked with *, and critical fields like email
+            Update the customer&apos;s information below. Required fields are marked with *, and critical fields like email
             and financial data are read-only.
           </p>
         </DialogHeader>

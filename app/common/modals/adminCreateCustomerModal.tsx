@@ -45,7 +45,7 @@ export function AddCustomerModal() {
         <DialogHeader>
           <DialogTitle>Add new customer</DialogTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Enter the customer's information below. All fields are required.
+            Enter the customer&apos;s information below. All fields are required.
           </p>
         </DialogHeader>
 
