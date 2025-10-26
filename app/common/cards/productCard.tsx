@@ -1,14 +1,22 @@
-import Image from "next/image";
-import { HiOutlineHeart } from "react-icons/hi";
+"use client"
+
+import Image, { StaticImageData } from "next/image"
+import { Heart } from "lucide-react"
+import { useState } from "react"
+import Link from "next/link"
 
 type ProductCardProps = {
-  name: string;
-  image: any;
-  priceFrom: number;
-  priceActual: number;
-  id: string;
-  category: string;
-};
+  name: string
+  image: string | StaticImageData
+  priceFrom: number
+  priceActual: number
+  id: string
+  category: string
+  brand?: string
+  rating?: number
+  reviewCount?: number
+  inStock?: boolean
+}
 
 export default function ProductCard({
   name,
@@ -17,29 +25,106 @@ export default function ProductCard({
   priceActual,
   category,
   id,
+  brand,
+  rating = 4.5,
+  reviewCount = 0,
+  inStock = true,
 }: ProductCardProps) {
+  const [isWishlisted, setIsWishlisted] = useState(false)
+  const discount = Math.round(((priceFrom - priceActual) / priceFrom) * 100)
+
   return (
-    <div className="flex flex-col justify-center items-center py-4 px-4 mx-1 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer">
-      <a href={`products/${category}/${id}`} className="flex flex-col">
-        <div className="flex flex-col items-center">
-          <Image src={image} alt="" className="h-36 w-36 object-contain" />
-          <p className="link truncate mx-4 my-1 text-center text-xs md:text-sm px-2">
-            {name?.length >= 25 ? name.slice(0, 22) + "..." : name}
-          </p>
-        </div>
-        <div className="flex justify-around items-center w-full px-1">
-          <div>
-            <p className="text-black opacity-50 line-through text-xs md:text-sm">
-              Ksh {priceFrom}
-            </p>
-            <p className="text-gray-900 font-semibold text-xs md:text-sm">Ksh {priceActual}</p>
-          </div>
-          <HiOutlineHeart
-            className="text-gray-500 hover:text-red-500"
-            size={22}
+    <Link href={`/products/${category}/${id}`}>
+      <div className="group flex flex-col h-full mx-4 border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primaryGreen">
+        {/* Image Container */}
+        <div className="relative w-full aspect-square bg-muted overflow-hidden">
+          <Image
+            src={image || "/placeholder.svg"}
+            alt={name}
+            fill
+            className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
           />
+
+          {/* Discount Badge */}
+          {discount > 0 && (
+            <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-md text-xs font-semibold">
+              -{discount}%
+            </div>
+          )}
+
+          {/* Stock Status */}
+          {!inStock && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <span className="text-white font-semibold">Out of Stock</span>
+            </div>
+          )}
+
+          {/* Wishlist Button */}
+          <button
+            onClick={(e) => {
+              e.preventDefault()
+              setIsWishlisted(!isWishlisted)
+            }}
+            className="absolute top-3 left-3 p-2 rounded-full bg-white/90 hover:bg-white transition-colors duration-200 shadow-md"
+            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          >
+            <Heart
+              size={20}
+              className={`transition-colors duration-200 ${
+                isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"
+              }`}
+            />
+          </button>
         </div>
-      </a>
-    </div>
-  );
+
+        {/* Content Container */}
+        <div className="flex flex-col flex-1 p-4 gap-3">
+          {/* Brand */}
+          {brand && <p className="text-xs text-primary/70 uppercase tracking-wide">{brand}</p>}
+
+          {/* Product Name */}
+          <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
+            {name}
+          </h3>
+
+          {/* Rating */}
+          {reviewCount > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                {[...Array(5)].map((_, i) => (
+                  <span key={i} className={`text-xs ${i < Math.floor(rating) ? "text-yellow-400" : "text-gray-300"}`}>
+                    ★
+                  </span>
+                ))}
+              </div>
+              <span className="text-xs text-muted-foreground">({reviewCount})</span>
+            </div>
+          )}
+
+          {/* Spacer */}
+          <div className="flex-1" />
+
+          {/* Price Section */}
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-medium text-foreground">Ksh {priceActual.toLocaleString()}</span>
+            {priceFrom > priceActual && (
+              <span className="text-sm text-muted-foreground line-through">Ksh {priceFrom.toLocaleString()}</span>
+            )}
+          </div>
+
+          {/* Add to Cart Button */}
+          <button
+            onClick={(e) => {
+              e.preventDefault()
+              // Add to cart logic here
+            }}
+            disabled={!inStock}
+            className="w-full mt-2 py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {inStock ? "Add to Cart" : "Out of Stock"}
+          </button>
+        </div>
+      </div>
+    </Link>
+  )
 }
