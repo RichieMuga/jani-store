@@ -229,7 +229,6 @@ export default function CategoryPage() {
       <div className="space-y-3">
         <div className="flex items-center space-x-2">
           <Checkbox
-            className="bg-primaryGreen"
             id="in-stock"
             checked={filters.inStock}
             onCheckedChange={(checked) => handleFilterChange("inStock", checked)}
@@ -247,7 +246,6 @@ export default function CategoryPage() {
           {brands.map((brand) => (
             <div key={brand} className="flex items-center space-x-2">
               <Checkbox
-                className="bg-primaryGreen"
                 id={`brand-${brand}`}
                 checked={filters.brands.includes(brand)}
                 onCheckedChange={() => toggleArrayFilter("brands", brand)}
@@ -266,7 +264,6 @@ export default function CategoryPage() {
           {stores.map((store) => (
             <div key={store} className="flex items-center space-x-2">
               <Checkbox
-                className="bg-primaryGreen"
                 id={`store-${store}`}
                 checked={filters.stores.includes(store)}
                 onCheckedChange={() => toggleArrayFilter("stores", store)}
@@ -303,7 +300,6 @@ export default function CategoryPage() {
           {colorOptions.map((color) => (
             <div key={color.name} className="flex items-center space-x-2">
               <Checkbox
-                className="bg-primaryGreen"
                 id={`color-${color.name}`}
                 checked={filters.colors.includes(color.name)}
                 onCheckedChange={() => toggleArrayFilter("colors", color.name)}
@@ -326,7 +322,6 @@ export default function CategoryPage() {
           {features.map((feature) => (
             <div key={feature} className="flex items-center space-x-2">
               <Checkbox
-                className="bg-primaryGreen"
                 id={`feature-${feature}`}
                 checked={filters.features.includes(feature)}
                 onCheckedChange={() => toggleArrayFilter("features", feature)}
