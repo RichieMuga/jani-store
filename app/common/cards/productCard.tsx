@@ -119,7 +119,7 @@ export default function ProductCard({
               // Add to cart logic here
             }}
             disabled={!inStock}
-            className="w-full mt-2 py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full mt-2 py-2 px-3 bg-primaryGreen text-primary-foreground rounded-md text-sm font-medium hover:bg-secondaryGreen transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {inStock ? "Add to Cart" : "Out of Stock"}
           </button>
