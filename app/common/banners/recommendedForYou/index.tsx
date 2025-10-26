@@ -1,4 +1,4 @@
-import ProductCard from "@/app/common/cards/productCard";
+import ProductCard from "@/app/common/cards/recommendationsCard";
 import shoes from "@/public/shoes.png";
 import { GreenOutlineTitle } from "@/app/common/titles/greenOutline";
 
