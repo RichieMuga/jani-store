@@ -6,7 +6,8 @@ type ProductCardProps = {
   image: any;
   priceFrom: number;
   priceActual: number;
-  link: string;
+  id: string;
+  category: string;
 };
 
 export default function ProductCard({
@@ -14,11 +15,12 @@ export default function ProductCard({
   image,
   priceFrom,
   priceActual,
-  link,
+  category,
+  id,
 }: ProductCardProps) {
   return (
     <div className="flex flex-col justify-center items-center py-4 px-4 mx-1 border border-gray rounded-md shadow-lg hover:shadow-2xl cursor-pointer">
-      <a href={`products/${name}/${link}`} className="flex flex-col">
+      <a href={`products/${category}/${id}`} className="flex flex-col">
         <div className="flex flex-col items-center">
           <Image src={image} alt="" className="h-36 w-36 object-contain" />
           <p className="link truncate mx-4 my-1 text-center text-xs md:text-sm px-2">
