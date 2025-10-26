@@ -31,7 +31,7 @@ export function DeletePromoModal() {
 
           <div className="text-center">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              Are you sure yoo sure you want to delete promo {selectedPromo?.name}'s name?
+              Are you sure yoo sure you want to delete promo {selectedPromo?.name}&apos;s name?
             </h2>
           </div>
 
