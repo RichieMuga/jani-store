@@ -14,6 +14,7 @@ import sizeModalSlice from "@/app/lib/features/modals/sizeModalSlice";
 import shipmentModalSlice from "@/app/lib/features/modals/shipmentModalSlice"
 import customerModalSlice from "@/app/lib/features/modals/customerModalSlice"
 import promoModalSlice from "@/app/lib/features/modals/promoModalSlice"
+import refundModalSlice from "@/app/lib/features/modals/rerfundsModalSlice"
 
 export const makeStore = () => {
   return configureStore({
@@ -27,6 +28,7 @@ export const makeStore = () => {
       shipments: shipmentModalSlice,
       customerModal: customerModalSlice,
       promoModals: promoModalSlice,
+      refundModals: refundModalSlice,
       // dropdwons
       account: accountSlice,
       review: reviewSlice,
