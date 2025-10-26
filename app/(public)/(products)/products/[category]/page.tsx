@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { SlidersHorizontal, X, Heart, ChevronLeft, ChevronRight, ChevronDown, Home } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import SearchBarComponent from "@/app/common/search/searchBar"
 
 const products = [
   {
@@ -223,13 +222,14 @@ export default function CategoryPage() {
           onValueChange={(value) => handleFilterChange("priceRange", value as [number, number])}
           max={5000}
           step={100}
-          className="w-full"
+          className="w-full bg-primaryGreen"
         />
       </div>
 
       <div className="space-y-3">
         <div className="flex items-center space-x-2">
           <Checkbox
+            className="bg-primaryGreen"
             id="in-stock"
             checked={filters.inStock}
             onCheckedChange={(checked) => handleFilterChange("inStock", checked)}
@@ -247,6 +247,7 @@ export default function CategoryPage() {
           {brands.map((brand) => (
             <div key={brand} className="flex items-center space-x-2">
               <Checkbox
+                className="bg-primaryGreen"
                 id={`brand-${brand}`}
                 checked={filters.brands.includes(brand)}
                 onCheckedChange={() => toggleArrayFilter("brands", brand)}
@@ -265,6 +266,7 @@ export default function CategoryPage() {
           {stores.map((store) => (
             <div key={store} className="flex items-center space-x-2">
               <Checkbox
+                className="bg-primaryGreen"
                 id={`store-${store}`}
                 checked={filters.stores.includes(store)}
                 onCheckedChange={() => toggleArrayFilter("stores", store)}
@@ -301,6 +303,7 @@ export default function CategoryPage() {
           {colorOptions.map((color) => (
             <div key={color.name} className="flex items-center space-x-2">
               <Checkbox
+                className="bg-primaryGreen"
                 id={`color-${color.name}`}
                 checked={filters.colors.includes(color.name)}
                 onCheckedChange={() => toggleArrayFilter("colors", color.name)}
@@ -323,6 +326,7 @@ export default function CategoryPage() {
           {features.map((feature) => (
             <div key={feature} className="flex items-center space-x-2">
               <Checkbox
+                className="bg-primaryGreen"
                 id={`feature-${feature}`}
                 checked={filters.features.includes(feature)}
                 onCheckedChange={() => toggleArrayFilter("features", feature)}
@@ -397,15 +401,10 @@ export default function CategoryPage() {
           <span className="text-foreground font-medium">Sports Shoes</span>
         </div>
 
-        <div className="mb-6 bg-primary text-primary-foreground rounded-lg p-6">
+        <div className="mb-6 bg-primaryGreen text-white rounded-lg p-6">
           <h1 className="text-3xl font-bold text-balance mb-2">Sports Shoes</h1>
-          <p className="text-primary-foreground/90">Discover our collection of premium athletic footwear</p>
+          <p className="text-white">Discover our collection of premium athletic footwear</p>
         </div>
-
-        <div className="mb-6 md:hidden">
-          <SearchBarComponent/>
-        </div>
-
         {/* Mobile Filter Button & Active Filters */}
         <div className="mb-6 space-y-4">
           <div className="flex items-center justify-between">
@@ -427,7 +426,7 @@ export default function CategoryPage() {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
+              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto bg-secondaryOrange text-white">
                 <SheetHeader className="mb-6">
                   <SheetTitle>Filters</SheetTitle>
                 </SheetHeader>
