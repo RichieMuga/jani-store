@@ -63,7 +63,7 @@ export default function OnboardingPage() {
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Welcome to Your Store</h1>
           <h2 className="text-3xl font-bold text-gray-900">Dashboard</h2>
-          <p className="text-gray-600 text-sm mt-2">Let's set up your store in just a few steps</p>
+          <p className="text-gray-600 text-sm mt-2">Let&apos;s set up your store in just a few steps</p>
         </div>
 
         {/* Stepper */}

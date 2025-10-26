@@ -29,7 +29,7 @@ export function StepThree({ formData, onUpdateFormData, onBack, onComplete }: St
           rows={6}
           isActive={true}
         />
-        <p className="text-xs text-gray-500">This will be displayed on your store's about page</p>
+        <p className="text-xs text-gray-500">This will be displayed on your store&apos;s about page</p>
       </div>
 
       <div className="flex justify-between pt-6 border-t border-gray-200">
