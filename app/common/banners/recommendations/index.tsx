@@ -27,7 +27,8 @@ export default function Recommendations({title}:ProductListProps) {
                 name={product.text}
                 priceActual={product.actualPrice}
                 priceFrom={product.priceFrom}
-                link={product.id}
+                id={product.id}
+                category={product.category}
               />
             )
           })}

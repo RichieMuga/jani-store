@@ -17,16 +17,16 @@ import fashion from '@/public/products/biegeDress-removebg-preview.png'
 import electronics from '@/public/products/electronics-removebg-preview.png'
 
 export const products = [
-    { id: "1", image:laptop, text: "HP ELITEBOOK 840 G5 INTEL CORE i7", priceFrom: 180, actualPrice: 160, reviewStars: 4 },
-    { id: "2", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 2 },
-    { id: "3", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
-    { id: "4", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 1 },
-    { id: "5", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
-    { id: "6", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 4 },
-    { id: "7", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 0 },
-    { id: "8", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
-    { id: "9", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
-    { id: "10", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 1 },
+    { id: "1", category:"electronics", image:laptop, text: "HP ELITEBOOK 840 G5 INTEL CORE i7", priceFrom: 180, actualPrice: 160, reviewStars: 4 },
+    { id: "2", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 2 },
+    { id: "3", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
+    { id: "4", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 1 },
+    { id: "5", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
+    { id: "6", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 4 },
+    { id: "7", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 0 },
+    { id: "8", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
+    { id: "9", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 3 },
+    { id: "10", category:"drinks", image, text: "Smirnoff Smirnoff Ice Black Can - 330ml - Pack Of 6", priceFrom: 180, actualPrice: 160, reviewStars: 1 },
 
 
 

@@ -6,6 +6,7 @@ import hp4 from "@/public/hp4.jpg";
 export const product = {
   id: 1,
   name: "HP ELITEBOOK 840 G5 INTEL CORE i7|8TH GEN|16GB RAM|256GB SSD|14 | DOS | TOUCH",
+  category: "electronics",
   images: [hp, hp2, hp3, hp4],
   soldBy: "Jani Enteprises",
   shipsFrom: "Nairobi CBD",
