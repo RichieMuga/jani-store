@@ -421,7 +421,7 @@ export default function CategoryPage() {
                   )}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto text-white">
+              <SheetContent side="bottom" className="h-[85vh] overflow-y-auto">
                 <SheetHeader className="mb-6">
                   <SheetTitle>Filters</SheetTitle>
                 </SheetHeader>
