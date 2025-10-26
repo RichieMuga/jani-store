@@ -5,7 +5,7 @@ import "react-multi-carousel/lib/styles.css";
 import { responsive } from "@/app/utils/carouselDimensions"
 import { products } from "@/app/utils/mockProducts"
 import { GreenBackgroundTitle } from "@/app/common/titles/greenBackground"
-import ProductCard from "@/app/common/cards/productCard"
+import ProductCard from "@/app/common/cards/recommendationsCard"
 
 export default function Recommendations() {
   return (

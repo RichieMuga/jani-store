@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -402,16 +403,7 @@ export default function CategoryPage() {
         </div>
 
         <div className="mb-6 md:hidden">
-          <div className="flex gap-2">
-            <input
-              type="search"
-              placeholder="Search shoes..."
-              className="flex-1 px-4 py-2 text-sm border border-r-0 rounded-l-md focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            <button className="px-4 py-2 bg-accent hover:bg-accent/90 text-accent-foreground rounded-r-md text-sm font-medium">
-              Search
-            </button>
-          </div>
+          <SearchBarComponent/>
         </div>
 
         {/* Mobile Filter Button & Active Filters */}
@@ -516,7 +508,7 @@ export default function CategoryPage() {
 
                   {/* Product Image */}
                   <div className="aspect-square overflow-hidden bg-muted">
-                    <img
+                    <Image
                       src={product.image || "/placeholder.svg"}
                       alt={product.name}
                       className="h-full w-full object-cover transition-transform group-hover:scale-105"
