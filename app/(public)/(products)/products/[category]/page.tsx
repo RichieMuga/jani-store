@@ -408,7 +408,7 @@ export default function CategoryPage() {
             {/* Mobile Filter Button */}
             <Sheet open={isFilterOpen} onOpenChange={setIsFilterOpen}>
               <SheetTrigger asChild>
-                <Button size="sm" className="lg:hidden bg-accent bg-secondaryOrange hover:bg-accent/90 text-accent-foreground">
+                <Button size="sm" className="lg:hidden bg-accent text-white bg-secondaryOrange hover:bg-accent/90 text-accent-foreground">
                   <SlidersHorizontal className="mr-2 h-4 w-4" />
                   Filters
                   {activeFilterCount > 0 && (
