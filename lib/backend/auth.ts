@@ -15,7 +15,9 @@ type AfterSignUpContext = {
 };
 
 const prisma = new PrismaClient();
-const resend = new Resend(process.env.RESEND_API_KEY);
+
+// Remove this line:
+// const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
@@ -44,7 +46,7 @@ export const auth = betterAuth({
       image: "image",
     },
     additionalFields: {
-      password: { 
+      password: {
         type: "string",
         required: false,
         returned: false,
@@ -126,6 +128,9 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     async sendResetPassword({ user, url }) {
+      // Initialize Resend only when needed
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      
       try {
         await resend.emails.send({
           from: "Nyumbani <no-reply@nyumbani.com>",
@@ -174,6 +179,7 @@ export const auth = betterAuth({
           `,
         });
       } catch (error) {
+        console.error("Failed to send reset email:", error);
         throw new Error("Failed to send reset email");
       }
     },
