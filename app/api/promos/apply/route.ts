@@ -9,7 +9,7 @@ const applyPromoSchema = z.object({
 });
 
 // POST /api/promos/apply - Apply promo to order and track usage
-export async function POSTApply(req: NextRequest) {
+export async function POST(req: NextRequest) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
 
