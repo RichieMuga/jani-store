@@ -23,7 +23,6 @@ export async function GET(
       include: {
         _count: {
           select: {
-            products: true,
             productSizeMapping: true,
           },
         },
@@ -110,7 +109,6 @@ export async function DELETE(
       include: {
         _count: {
           select: {
-            products: true,
             productSizeMapping: true,
           },
         },
@@ -126,14 +124,12 @@ export async function DELETE(
 
     // Check if size is in use
     if (
-      existingSize._count.products > 0 ||
       existingSize._count.productSizeMapping > 0
     ) {
       return NextResponse.json(
         {
           error: "Cannot delete size that is associated with products",
           details: {
-            productsCount: existingSize._count.products,
             mappingsCount: existingSize._count.productSizeMapping,
           },
         },

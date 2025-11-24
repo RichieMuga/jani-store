@@ -28,7 +28,6 @@ export async function GET(req: NextRequest) {
         include: {
           _count: {
             select: {
-              products: true,
               productColorMapping: true,
             },
           },
