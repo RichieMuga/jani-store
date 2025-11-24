@@ -23,6 +23,20 @@ enum PaymentStatus {
   FAILED
 }
 
+enum PromoType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  BUY_X_GET_Y
+  FREE_SHIPPING
+}
+
+enum PromoStatus {
+  ACTIVE
+  INACTIVE
+  EXPIRED
+  SCHEDULED
+}
+
 // =====================================
 // MODELS
 // =====================================
@@ -32,7 +46,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql" // or "mysql", "sqlite", etc.
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -83,43 +97,44 @@ model VerificationToken {
 }
 
 model Verification {
-  id              String   @id @default(cuid())
-  userId          String   @unique
-  isVerified      Boolean  @default(false)
-  verificationCode String? @unique
-  expiresAt       DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  isVerified       Boolean   @default(false)
+  verificationCode String?   @unique
+  expiresAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
-  id               String    @id @default(cuid())
-  email            String    @unique
-  phone_number     String?   @unique
-  password         String?
-  emailVerified    Boolean   @default(false)
-  name             String?
-  image            String?
-  firstName        String?
-  lastName         String?
-  profileImage     String?
-  role             UserRole  @default(USER)
-  kyc              String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  seller           Boolean   @default(false)
+  id                String    @id @default(cuid())
+  email             String    @unique
+  phone_number      String?   @unique
+  password          String?
+  emailVerified     Boolean   @default(false)
+  name              String?
+  image             String?
+  firstName         String?
+  lastName          String?
+  profileImage      String?
+  role              UserRole  @default(USER)
+  kyc               String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  seller            Boolean   @default(false)
 
-  accounts         Account[]
-  sessions         Session[]
-  verification     Verification?
-  stores           Store[]
-  orders           Order[]
-  wishlist         Wishlist[]
-  cart             Cart[]
+  accounts          Account[]
+  sessions          Session[]
+  verification      Verification?
+  stores            Store[]
+  orders            Order[]
+  wishlist          Wishlist[]
+  cart              Cart[]
   shippingAddresses ShippingAddress[]
-  payments         Payment[]
+  payments          Payment[]
+  usedPromos        UserPromoUsage[]
 
   @@index([email])
 }
@@ -136,40 +151,38 @@ model Store {
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   products Product[]
+  promos   Promo[]
 
   @@index([userId])
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  storeId       String
-  productName   String
-  price         Decimal  @db.Decimal(10, 2)
-  colorId       String?
-  brandId       String?
-  sizeId        String?
-  wishlistId    String?
-  categoryId    String
-  description   String?  @db.Text
-  capacityId    String?
-  isDigital     Boolean  @default(false)
-  SKU           String?  @unique
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  storeId               String
+  productName           String
+  price                 Decimal  @db.Decimal(10, 2)
+  categoryId            String
+  description           String?  @db.Text
+  isDigital             Boolean  @default(false)
+  SKU                   String?  @unique
+  stockQuantity         Int      @default(0)
+  lowStockThreshold     Int      @default(10)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
-  store               Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  color               Color?                 @relation(fields: [colorId], references: [id])
-  brand               Brand?                 @relation(fields: [brandId], references: [id])
-  size                Size?                  @relation(fields: [sizeId], references: [id])
-  category            Category               @relation(fields: [categoryId], references: [id])
-  productStoreMapping ProductStoreMapping[]
-  productColorMapping ProductColorMapping[]
-  productSizeMapping  ProductSizeMapping[]
+  store                 Store                   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category              Category                @relation(fields: [categoryId], references: [id])
+  brand                 Brand?                  @relation(fields: [brandId], references: [id])
+  brandId               String?
+  productStoreMapping   ProductStoreMapping[]
+  productColorMapping   ProductColorMapping[]
+  productSizeMapping    ProductSizeMapping[]
   productFeatureMapping ProductFeatureMapping[]
-  images              Image[]
-  orderItems          OrderItem[]
-  cartItems           CartItem[]
-  wishlist            Wishlist[]
+  images                Image[]
+  orderItems            OrderItem[]
+  cartItems             CartItem[]
+  wishlist              Wishlist[]
+  promoProducts         PromoProduct[]
 
   @@index([storeId])
   @@index([categoryId])
@@ -189,13 +202,12 @@ model ProductStoreMapping {
 }
 
 model ProductColorMapping {
-  id              String   @id @default(cuid())
-  productColorId  String
-  productId       String
-  colorId         String
-  unitsAvailable  Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default(cuid())
+  productId      String
+  colorId        String
+  unitsAvailable Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   color   Color   @relation(fields: [colorId], references: [id])
@@ -205,7 +217,6 @@ model ProductColorMapping {
 
 model ProductSizeMapping {
   id             String   @id @default(cuid())
-  productSizeId  String
   productId      String
   sizeId         String
   unitsAvailable Int      @default(0)
@@ -219,13 +230,12 @@ model ProductSizeMapping {
 }
 
 model ProductFeatureMapping {
-  id          String   @id @default(cuid())
-  featureId   String
-  productId   String
-  featureName String
+  id           String   @id @default(cuid())
+  productId    String
+  featureName  String
   featureValue String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -233,38 +243,37 @@ model ProductFeatureMapping {
 }
 
 model Color {
-  id        String   @id @default(cuid())
-  colorName String
-  colorHex  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                  String   @id @default(cuid())
+  colorName           String
+  colorHex            String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  products            Product[]
   productColorMapping ProductColorMapping[]
 }
 
 model Size {
-  id          String   @id @default(cuid())
-  sizeName    String
-  productType String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                 String   @id @default(cuid())
+  sizeName           String
+  productType        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  products           Product[]
   productSizeMapping ProductSizeMapping[]
 }
 
 model Category {
-  id          String   @id @default(cuid())
-  categoryId  String   @unique
-  name        String
-  description String?  @db.Text
-  slug        String?  @unique
+  id               String   @id @default(cuid())
+  categoryId       String   @unique
+  name             String
+  description      String?  @db.Text
+  slug             String?  @unique
   parentCategoryId String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  products Product[]
+  products        Product[]
+  promoCategories PromoCategory[]
 }
 
 model Brand {
@@ -281,14 +290,14 @@ model Brand {
 }
 
 model Image {
-  id        String   @id @default(cuid())
-  productId String
-  imageUrl  String
-  caption   String?
-  orderIndex Int     @default(0)
-  isCover   Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(cuid())
+  productId  String
+  imageUrl   String
+  caption    String?
+  orderIndex Int      @default(0)
+  isCover    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -296,11 +305,11 @@ model Image {
 }
 
 model Wishlist {
-  id         String   @id @default(cuid())
-  userId     String
-  productId  String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -337,27 +346,30 @@ model CartItem {
 }
 
 model Order {
-  id               String      @id @default(cuid())
-  userId           String
-  orderDate        DateTime    @default(now())
+  id                String      @id @default(cuid())
+  userId            String
+  orderDate         DateTime    @default(now())
   shippingAddressId String?
-  productId        String?
-  quantity         Int         @default(1)
-  shippedId        String?
-  unitPrice        Decimal     @db.Decimal(10, 2)
-  totalPrice       Decimal     @db.Decimal(10, 2)
-  orderStatus      OrderStatus @default(PENDING)
-  paymentId        String?
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  subtotal          Decimal     @db.Decimal(10, 2)
+  shippingCost      Decimal     @default(0) @db.Decimal(10, 2)
+  tax               Decimal     @default(0) @db.Decimal(10, 2)
+  discountAmount    Decimal     @default(0) @db.Decimal(10, 2)
+  totalPrice        Decimal     @db.Decimal(10, 2)
+  orderStatus       OrderStatus @default(PENDING)
+  paymentId         String?
+  promoId           String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
-  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  shippingAddress  ShippingAddress?  @relation(fields: [shippingAddressId], references: [id])
-  payment          Payment?          @relation(fields: [paymentId], references: [id])
-  orderItems       OrderItem[]
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shippingAddress ShippingAddress? @relation(fields: [shippingAddressId], references: [id])
+  payment         Payment?         @relation(fields: [paymentId], references: [id])
+  promo           Promo?           @relation(fields: [promoId], references: [id])
+  orderItems      OrderItem[]
 
   @@index([userId])
   @@index([shippingAddressId])
+  @@index([promoId])
 }
 
 model OrderItem {
@@ -379,17 +391,16 @@ model OrderItem {
 }
 
 model ShippingAddress {
-  id                      String   @id @default(cuid())
-  shippingId              String   @unique
-  orderId                 String?
-  userId                  String
-  phoneNumber             String
-  city                    String
-  region                  String
-  houseNumber             String
-  additionalInformation   String?  @db.Text
-  createdAt               DateTime @default(now())
-  updatedAt               DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  shippingId            String   @unique
+  userId                String
+  phoneNumber           String
+  city                  String
+  region                String
+  houseNumber           String
+  additionalInformation String?  @db.Text
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   orders Order[]
@@ -398,24 +409,104 @@ model ShippingAddress {
 }
 
 model Payment {
-  id              String        @id @default(cuid())
-  paymentId       String        @unique
-  orderId         String?
-  userId          String
-  paymentMethod   String        // "card", "mobile_money", etc.
-  amountPaid      Decimal       @db.Decimal(10, 2)
-  currency        String        @default("USD")
-  paymentStatus   PaymentStatus @default(PENDING)
-  transactionId   String?
-  paymentDate     DateTime      @default(now())
-  isPaymentDone   Boolean       @default(false)
-  paymentGateway  String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  paymentId      String        @unique
+  userId         String
+  paymentMethod  String
+  amountPaid     Decimal       @db.Decimal(10, 2)
+  currency       String        @default("USD")
+  paymentStatus  PaymentStatus @default(PENDING)
+  transactionId  String?
+  paymentDate    DateTime      @default(now())
+  isPaymentDone  Boolean       @default(false)
+  paymentGateway String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   orders Order[]
 
   @@index([paymentId])
   @@index([userId])
+}
+
+// =====================================
+// PROMO MODELS
+// =====================================
+
+model Promo {
+  id                String      @id @default(cuid())
+  promoCode         String      @unique
+  promoName         String
+  description       String?     @db.Text
+  promoType         PromoType
+  discountValue     Decimal     @db.Decimal(10, 2) // percentage or fixed amount
+  minimumPurchase   Decimal     @default(0) @db.Decimal(10, 2)
+  maxDiscountAmount Decimal?    @db.Decimal(10, 2) // cap for percentage discounts
+  startDate         DateTime
+  endDate           DateTime
+  usageLimit        Int?        // total number of times promo can be used
+  usageCount        Int         @default(0)
+  perUserLimit      Int         @default(1) // how many times each user can use it
+  status            PromoStatus @default(SCHEDULED)
+  storeId           String?     // if null, applies to all stores
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  store          Store?            @relation(fields: [storeId], references: [id])
+  promoProducts  PromoProduct[]
+  promoCategories PromoCategory[]
+  orders         Order[]
+  userUsage      UserPromoUsage[]
+
+  @@index([promoCode])
+  @@index([storeId])
+  @@index([startDate, endDate])
+}
+
+model PromoProduct {
+  id        String   @id @default(cuid())
+  promoId   String
+  productId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  promo   Promo   @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([promoId, productId])
+  @@index([promoId])
+  @@index([productId])
+}
+
+model PromoCategory {
+  id         String   @id @default(cuid())
+  promoId    String
+  categoryId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  promo    Promo    @relation(fields: [promoId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([promoId, categoryId])
+  @@index([promoId])
+  @@index([categoryId])
+}
+
+model UserPromoUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  promoId   String
+  usedCount Int      @default(1)
+  lastUsed  DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promo Promo @relation(fields: [promoId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, promoId])
+  @@index([userId])
+  @@index([promoId])
 }
