@@ -23,7 +23,6 @@ export async function GET(
       include: {
         _count: {
           select: {
-            products: true,
             productColorMapping: true,
           },
         },
@@ -110,7 +109,6 @@ export async function DELETE(
       include: {
         _count: {
           select: {
-            products: true,
             productColorMapping: true,
           },
         },
@@ -126,14 +124,12 @@ export async function DELETE(
 
     // Check if color is in use
     if (
-      existingColor._count.products > 0 ||
       existingColor._count.productColorMapping > 0
     ) {
       return NextResponse.json(
         {
           error: "Cannot delete color that is associated with products",
           details: {
-            productsCount: existingColor._count.products,
             mappingsCount: existingColor._count.productColorMapping,
           },
         },
