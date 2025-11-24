@@ -25,7 +25,7 @@ const createPromoSchema = z.object({
 );
 
 // GET /api/promos/[id] - Get specific promo
-export async function GETById(
+export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
