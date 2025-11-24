@@ -12,7 +12,7 @@ const validatePromoSchema = z.object({
 });
 
 // POST /api/promos/validate - Validate and calculate promo discount
-export async function POSTValidate(req: NextRequest) {
+export async function POST(req: NextRequest) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
 
