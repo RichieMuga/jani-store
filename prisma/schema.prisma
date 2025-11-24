@@ -234,7 +234,6 @@ model ProductFeatureMapping {
 
 model Color {
   id        String   @id @default(cuid())
-  colorId   String   @unique
   colorName String
   colorHex  String?
   createdAt DateTime @default(now())
