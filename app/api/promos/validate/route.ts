@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (promo.promoCategories.length > 0 && categoryIds) {
-      const validCategories = promo.promoCategories.some((pc: typeof promo.promoProducts[0]) =>
+      const validCategories = promo.promoCategories.some((pc) =>
         categoryIds.includes(pc.categoryId)
       );
       if (!validCategories) {
