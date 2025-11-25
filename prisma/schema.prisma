@@ -271,9 +271,14 @@ model Category {
   parentCategoryId String?
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
-
+  
+  // Relations
   products        Product[]
   promoCategories PromoCategory[]
+  
+  // Self-referential relations for nested categories
+  parent          Category?  @relation("CategoryToCategory", fields: [parentCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children        Category[] @relation("CategoryToCategory")
 }
 
 model Brand {
