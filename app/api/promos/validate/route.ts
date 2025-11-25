@@ -1,3 +1,4 @@
+// app/api/promos/validate/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { requireAuth } from "@/lib/backend/auth-middleware";
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
 
     // Check product/category restrictions
     if (promo.promoProducts.length > 0 && productIds) {
-      const validProducts = promo.promoProducts.some((pp) =>
+      const validProducts = promo.promoProducts.some((pp: typeof promo.promoProducts[0]) =>
         productIds.includes(pp.productId)
       );
       if (!validProducts) {
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (promo.promoCategories.length > 0 && categoryIds) {
-      const validCategories = promo.promoCategories.some((pc) =>
+      const validCategories = promo.promoCategories.some((pc: typeof promo.promoProducts[0]) =>
         categoryIds.includes(pc.categoryId)
       );
       if (!validCategories) {
