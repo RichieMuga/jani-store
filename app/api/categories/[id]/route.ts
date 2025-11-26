@@ -39,7 +39,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            categoryId: true,
             slug: true,
           },
         },
@@ -60,7 +59,6 @@ export async function GET(
           children: {
             select: {
               id: true,
-              categoryId: true,
               name: true,
               slug: true,
               _count: {
@@ -119,7 +117,7 @@ export async function PATCH(
     // Check if new categoryId conflicts (if being updated)
     if (validated.categoryId && validated.categoryId !== existing.categoryId) {
       const categoryIdExists = await prisma.category.findUnique({
-        where: { categoryId: validated.categoryId },
+        where: { id: validated.categoryId },
       });
 
       if (categoryIdExists) {
@@ -202,7 +200,6 @@ export async function PATCH(
           select: {
             id: true,
             name: true,
-            categoryId: true,
           },
         },
       },
