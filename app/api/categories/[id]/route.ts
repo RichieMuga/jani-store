@@ -5,7 +5,6 @@ import { z } from "zod";
 
 // Validation schema for updates (all fields optional for PATCH)
 const updateCategorySchema = z.object({
-  categoryId: z.string().min(1, "Category ID is required").optional(),
   name: z.string().min(1, "Category name is required").optional(),
   description: z.string().optional().nullable(),
   slug: z.string().optional().nullable(),
@@ -39,7 +38,6 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            categoryId: true,
             slug: true,
           },
         },
@@ -60,7 +58,6 @@ export async function GET(
           children: {
             select: {
               id: true,
-              categoryId: true,
               name: true,
               slug: true,
               _count: {
@@ -114,20 +111,6 @@ export async function PATCH(
         { error: "Category not found" },
         { status: 404 }
       );
-    }
-
-    // Check if new categoryId conflicts (if being updated)
-    if (validated.categoryId && validated.categoryId !== existing.categoryId) {
-      const categoryIdExists = await prisma.category.findUnique({
-        where: { categoryId: validated.categoryId },
-      });
-
-      if (categoryIdExists) {
-        return NextResponse.json(
-          { error: "Category ID already exists" },
-          { status: 409 }
-        );
-      }
     }
 
     // Check if new slug conflicts (if being updated)
@@ -202,7 +185,6 @@ export async function PATCH(
           select: {
             id: true,
             name: true,
-            categoryId: true,
           },
         },
       },

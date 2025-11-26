@@ -264,7 +264,6 @@ model Size {
 
 model Category {
   id               String   @id @default(cuid())
-  categoryId       String   @unique
   name             String
   description      String?  @db.Text
   slug             String?  @unique

@@ -8,7 +8,6 @@ import { z } from "zod";
 const updateProductSchema = z.object({
   productName: z.string().min(1).optional(),
   price: z.number().positive().optional(),
-  categoryId: z.string().min(1).optional(),
   description: z.string().optional(),
   isDigital: z.boolean().optional(),
   SKU: z.string().optional(),
@@ -44,7 +43,6 @@ export async function GET(
         category: {
           select: {
             id: true,
-            categoryId: true,
             name: true,
             slug: true,
             description: true,
