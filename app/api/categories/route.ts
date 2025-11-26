@@ -3,9 +3,8 @@ import { prisma } from "@/lib/backend/prisma";
 import { requireAuth, requireRole } from "@/lib/backend/auth-middleware";
 import { z } from "zod";
 
-// Validation schema
+// Validation schema (removed categoryId since it's auto-generated)
 const createCategorySchema = z.object({
-  categoryId: z.string().min(1, "Category ID is required"),
   name: z.string().min(1, "Category name is required"),
   description: z.string().optional().nullable(),
   slug: z.string().optional().nullable(),
@@ -57,7 +56,6 @@ export async function GET(req: NextRequest) {
             children: {
               select: {
                 id: true,
-                categoryId: true,
                 name: true,
                 slug: true,
               },
@@ -95,18 +93,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const validated = createCategorySchema.parse(body);
-
-    // Check if categoryId already exists
-    const existing = await prisma.category.findUnique({
-      where: { categoryId: validated.categoryId },
-    });
-
-    if (existing) {
-      return NextResponse.json(
-        { error: "Category ID already exists" },
-        { status: 409 }
-      );
-    }
 
     // Check if slug already exists (if provided)
     if (validated.slug) {
@@ -149,7 +135,6 @@ export async function POST(req: NextRequest) {
           select: {
             id: true,
             name: true,
-            categoryId: true,
           },
         } : undefined,
       },
