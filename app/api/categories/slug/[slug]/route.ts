@@ -26,14 +26,12 @@ export async function GET(
           select: {
             id: true,
             name: true,
-            categoryId: true,
             slug: true,
           },
         },
         children: {
           select: {
             id: true,
-            categoryId: true,
             name: true,
             slug: true,
             _count: {
