@@ -15,12 +15,28 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+  PAID
 }
 
 enum PaymentStatus {
   PENDING
+  PROCESSING
   COMPLETED
   FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MPESA
+  CREDIT_CARD
+  DEBIT_CARD
+  PAYSTACK
+}
+
+enum PaymentGateway {
+  DARAJA
+  PAYSTACK
 }
 
 enum PromoType {
@@ -360,16 +376,16 @@ model Order {
   discountAmount    Decimal     @default(0) @db.Decimal(10, 2)
   totalPrice        Decimal     @db.Decimal(10, 2)
   orderStatus       OrderStatus @default(PENDING)
-  paymentId         String?
   promoId           String?
+  paidAt            DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
   user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   shippingAddress ShippingAddress? @relation(fields: [shippingAddressId], references: [id])
-  payment         Payment?         @relation(fields: [paymentId], references: [id])
   promo           Promo?           @relation(fields: [promoId], references: [id])
   orderItems      OrderItem[]
+  payments        Payment[]
 
   @@index([userId])
   @@index([shippingAddressId])
@@ -413,25 +429,158 @@ model ShippingAddress {
 }
 
 model Payment {
-  id             String        @id @default(cuid())
-  paymentId      String        @unique
+  id             String         @id @default(cuid())
+  paymentId      String         @unique @default(cuid())
   userId         String
-  paymentMethod  String
-  amountPaid     Decimal       @db.Decimal(10, 2)
-  currency       String        @default("USD")
-  paymentStatus  PaymentStatus @default(PENDING)
-  transactionId  String?
-  paymentDate    DateTime      @default(now())
-  isPaymentDone  Boolean       @default(false)
-  paymentGateway String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orders Order[]
-
+  orderId        String?
+  
+  // Payment Details
+  amount         Decimal        @db.Decimal(10, 2)
+  currency       String         @default("KES")
+  paymentMethod  PaymentMethod
+  paymentGateway PaymentGateway
+  paymentStatus  PaymentStatus  @default(PENDING)
+  
+  // Gateway Transaction Reference
+  gatewayTransactionId String?  @unique
+  gatewayReference     String?
+  
+  // M-Pesa (Daraja) Specific Fields
+  mpesaDetails   MpesaPayment?
+  
+  // Paystack Specific Fields
+  paystackDetails PaystackPayment?
+  
+  // Metadata
+  description    String?        @db.Text
+  metadata       Json?
+  
+  // Timestamps
+  paymentDate    DateTime       @default(now())
+  completedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  deletedAt      DateTime?
+  
+  // Relations
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order          Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  refunds        Refund[]
+  
   @@index([paymentId])
   @@index([userId])
+  @@index([orderId])
+  @@index([gatewayTransactionId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+model MpesaPayment {
+  id                  String    @id @default(cuid())
+  paymentId           String    @unique
+  
+  // STK Push Request Details
+  merchantRequestId   String?
+  checkoutRequestId   String?   @unique
+  
+  // Customer Details
+  phoneNumber         String
+  accountReference    String?
+  transactionDesc     String?
+  
+  // Payment Mode
+  paymentMode         String    @default("stk_push")
+  
+  // Response Details
+  resultCode          Int?
+  resultDesc          String?   @db.Text
+  mpesaReceiptNumber  String?   @unique
+  transactionDate     DateTime?
+  
+  // Balance and Charges
+  transactionAmount   Decimal?  @db.Decimal(10, 2)
+  mpesaCharges        Decimal?  @db.Decimal(10, 2)
+  
+  // Organization Details
+  originatorConversationId String?
+  conversationId           String?
+  
+  // Timestamps
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // Relations
+  payment             Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  
+  @@index([merchantRequestId])
+  @@index([checkoutRequestId])
+  @@index([mpesaReceiptNumber])
+  @@index([phoneNumber])
+  @@map("mpesa_payments")
+}
+
+model PaystackPayment {
+  id                  String    @id @default(cuid())
+  paymentId           String    @unique
+  
+  // Paystack Transaction Details
+  paystackReference   String    @unique
+  accessCode          String?
+  authorizationUrl    String?   @db.Text
+  
+  // Card Details
+  cardType            String?
+  cardLast4           String?
+  cardBin             String?
+  cardBank            String?
+  cardCountry         String?
+  
+  // Authorization Details
+  authorizationCode   String?
+  reusable            Boolean   @default(false)
+  
+  // Transaction Details
+  transactionId       String?   @unique
+  paidAt              DateTime?
+  channel             String?
+  
+  // Fees and Charges
+  fees                Decimal?  @db.Decimal(10, 2)
+  feesBreakdown       Json?
+  
+  // IP and Location
+  ipAddress           String?
+  
+  // Timestamps
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // Relations
+  payment             Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  
+  @@index([paystackReference])
+  @@index([transactionId])
+  @@map("paystack_payments")
+}
+
+model Refund {
+  id                String        @id @default(cuid())
+  paymentId         String
+  refundAmount      Decimal       @db.Decimal(10, 2)
+  refundReason      String?       @db.Text
+  refundStatus      PaymentStatus @default(PENDING)
+  gatewayRefundId   String?       @unique
+  refundDate        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  
+  // Relations
+  payment           Payment       @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  
+  @@index([paymentId])
+  @@index([gatewayRefundId])
+  @@map("refunds")
 }
 
 // =====================================
@@ -444,16 +593,16 @@ model Promo {
   promoName         String
   description       String?     @db.Text
   promoType         PromoType
-  discountValue     Decimal     @db.Decimal(10, 2) // percentage or fixed amount
+  discountValue     Decimal     @db.Decimal(10, 2)
   minimumPurchase   Decimal     @default(0) @db.Decimal(10, 2)
-  maxDiscountAmount Decimal?    @db.Decimal(10, 2) // cap for percentage discounts
+  maxDiscountAmount Decimal?    @db.Decimal(10, 2)
   startDate         DateTime
   endDate           DateTime
-  usageLimit        Int?        // total number of times promo can be used
+  usageLimit        Int?
   usageCount        Int         @default(0)
-  perUserLimit      Int         @default(1) // how many times each user can use it
+  perUserLimit      Int         @default(1)
   status            PromoStatus @default(SCHEDULED)
-  storeId           String?     // if null, applies to all stores
+  storeId           String?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
