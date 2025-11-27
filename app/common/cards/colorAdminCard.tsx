@@ -2,7 +2,7 @@
 
 import { MoreVertical } from "lucide-react"
 import { useDispatch } from "react-redux"
-import { openEditModal, openDeleteModal, type Color } from "@/app/lib/features/modals/colorModalSlice"
+import { openEditModal, openDeleteModal, type Color } from "@/lib/frontend/features/modals/colorModalSlice"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface ColorCardProps {

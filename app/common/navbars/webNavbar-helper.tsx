@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { MdMenu } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
-import { toggleModal } from "@/app/lib/features/modals/mobileModalSlice"; // Import the action
-import { RootState } from "@/app/lib/store"; // Import RootState type
+import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice"; // Import the action
+import { RootState } from "@/lib/frontend/store"; // Import RootState type
 import { menuLinks } from "@/app/utils/webNavbar-helper-links"; // Import menuLinks
 import Sidebar from "@/app/common/sidebars/sidebar"; // Import the Sidebar component
 

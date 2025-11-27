@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { MoreVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Customer } from "@/app/lib/mockData/customer-dummy-data"
+import type { Customer } from "@/lib/frontend/mockData/customer-dummy-data"
 import Link from "next/link"
 
 interface CustomerCardProps {

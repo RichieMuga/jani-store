@@ -4,7 +4,7 @@ import { IoMdArrowDropdown } from "react-icons/io";
 import { useDispatch } from "react-redux";
 import { ReactNode } from "react";
 
-import { toggleFilterModal } from "@/app/lib/features/modals/filterModalSlice";
+import { toggleFilterModal } from "@/lib/frontend/features/modals/filterModalSlice";
 import FilterOrderModal from "@/app/common/modals/filterOrderModal";
 
 type SearchFilterComponentProps = {

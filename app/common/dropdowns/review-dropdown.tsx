@@ -1,6 +1,6 @@
 import React from 'react';
-import { useAppSelector, useAppDispatch } from '@/app/lib/hooks/hook';
-import { toggleDropdown, setCategory } from '@/app/lib/features/dropdowns/reviewsSlice';
+import { useAppSelector, useAppDispatch } from '@/lib/frontend/hooks/hook';
+import { toggleDropdown, setCategory } from '@/lib/frontend/features/dropdowns/reviewsSlice';
 
 interface Category {
   name: string;

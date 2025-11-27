@@ -10,8 +10,8 @@ import { MdKeyboardArrowRight, MdOutlineShoppingCart } from "react-icons/md";
 import Logo from "@/public/jani_logo.svg";
 import NavbarMenuModal from "@/app/common/modals/navbarMenuModal";
 import SearchBar from "@/app/common/search/searchBar";
-import { RootState } from "@/app/lib/store"; // Import RootState type
-import { toggleModal } from "@/app/lib/features/modals/mobileModalSlice"; // Import the toggleModal action
+import { RootState } from "@/lib/frontend/store"; // Import RootState type
+import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice"; // Import the toggleModal action
 
 export default function Navbar() {
   const dispatch = useDispatch();

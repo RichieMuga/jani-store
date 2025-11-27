@@ -9,7 +9,7 @@ import SizeModal from "@/app/common/modals/sizeModal";
 import sizeModalReducer, {
   openAddModal,
   type Size,
-} from "@/app/lib/features/modals/sizeModalSlice";
+} from "@/lib/frontend/features/modals/sizeModalSlice";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store

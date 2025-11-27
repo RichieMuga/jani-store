@@ -1,11 +1,11 @@
 "use client"
 
 import { FaMinus, FaPlus } from 'react-icons/fa';
-import { useAppSelector, useAppDispatch } from '@/app/lib/hooks/hook';
+import { useAppSelector, useAppDispatch } from '@/lib/frontend/hooks/hook';
 import { 
   incrementQuantity, 
   decrementQuantity 
-} from '@/app/lib/features/buttons/cartSlice';
+} from '@/lib/frontend/features/buttons/cartSlice';
 
 export default function CartQuantityCounter() {
   const quantity = useAppSelector((state) => state.cart.quantity);

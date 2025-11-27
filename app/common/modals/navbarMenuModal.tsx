@@ -6,8 +6,8 @@ import Link from "next/link"
 import { IoClose } from "react-icons/io5";
 
 import Logo from "@/public/jani_logo.svg";
-import { RootState } from "@/app/lib/store"; 
-import { toggleModal } from "@/app/lib/features/modals/mobileModalSlice";
+import { RootState } from "@/lib/frontend/store"; 
+import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice";
 import { topCategories, accountLinks, credentialLinks } from "@/app/utils/navbarLinks";
 import { ModalLinks } from "@/app/common/modals/modalLinks";
 

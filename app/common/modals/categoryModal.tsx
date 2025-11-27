@@ -21,8 +21,8 @@ import {
   FaDotCircle,
 } from "react-icons/fa";
 import { useSelector, useDispatch } from "react-redux";
-import type { RootState } from "@/app/lib/store";
-import { closeCategoryModal } from "@/app/lib/features/modals/categoryModalSlice";
+import type { RootState } from "@/lib/frontend/store";
+import { closeCategoryModal } from "@/lib/frontend/features/modals/categoryModalSlice";
 
 export default function CategoryModals() {
   const dispatch = useDispatch();
