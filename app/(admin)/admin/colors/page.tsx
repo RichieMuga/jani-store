@@ -10,7 +10,7 @@ import ColorModal from "@/app/common/modals/colorModal";
 import colorModalReducer, {
   openAddModal,
   type Color,
-} from "@/app/lib/features/modals/colorModalSlice";
+} from "@/lib/frontend/features/modals/colorModalSlice";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store

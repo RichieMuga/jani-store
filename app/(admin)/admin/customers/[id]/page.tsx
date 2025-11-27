@@ -2,11 +2,11 @@
 
 import { useParams, useRouter } from "next/navigation"
 import { useDispatch } from "react-redux"
-import { openEditCustomerModal } from "@/app/lib/features/modals/customerModalSlice"
+import { openEditCustomerModal } from "@/lib/frontend/features/modals/customerModalSlice"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { mockCustomers } from "@/app/lib/mockData/customer-dummy-data"
+import { mockCustomers } from "@/lib/frontend/mockData/customer-dummy-data"
 import { ArrowLeft, Mail, Phone, MapPin, ShoppingBag, DollarSign, Calendar, Users } from "lucide-react"
 
 export default function CustomerDetailsPage() {

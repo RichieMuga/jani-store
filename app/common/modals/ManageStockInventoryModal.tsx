@@ -14,11 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { RootState } from "@/app/lib/store";
+import type { RootState } from "@/lib/frontend/store";
 import {
   toggleInventoryModal,
   setActiveTab,
-} from "@/app/lib/features/modals/inventoryModal";
+} from "@/lib/frontend/features/modals/inventoryModal";
 
 export default function ManageStockModal() {
   const dispatch = useDispatch();

@@ -1,8 +1,8 @@
 "use client"
 
 import { useDispatch } from "react-redux"
-import { openEditModal } from "@/app/lib/features/modals/shipmentModalSlice"
-import type { Shipment } from "@/app/lib/mockData/shipment-dummy-data"
+import { openEditModal } from "@/lib/frontend/features/modals/shipmentModalSlice"
+import type { Shipment } from "@/lib/frontend/mockData/shipment-dummy-data"
 import { Card } from "@/components/ui/card"
 import { FiMapPin, FiPhone, FiMail, FiBox, FiCalendar, FiMoreVertical } from "react-icons/fi"
 

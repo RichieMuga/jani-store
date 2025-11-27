@@ -3,15 +3,15 @@
 import type React from "react"
 
 import { useDispatch, useSelector } from "react-redux"
-import { closeEditCustomerModal } from "@/app/lib/features/modals/customerModalSlice"
-import type { RootState } from "@/app/lib/store"
+import { closeEditCustomerModal } from "@/lib/frontend/features/modals/customerModalSlice"
+import type { RootState } from "@/lib/frontend/store"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useState } from "react"
-import { mockCustomers } from "@/app/lib/mockData/customer-dummy-data"
+import { mockCustomers } from "@/lib/frontend/mockData/customer-dummy-data"
 
 export function EditCustomerModal() {
   const dispatch = useDispatch()

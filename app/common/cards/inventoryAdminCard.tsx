@@ -4,7 +4,7 @@ import Image from "next/image";
 import { FiEye, FiMinus, FiPlus, FiMoreVertical } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 
-import { toggleInventoryModal } from "@/app/lib/features/modals/inventoryModal";
+import { toggleInventoryModal } from "@/lib/frontend/features/modals/inventoryModal";
 import ManageStockModal from "@/app/common/modals/ManageStockInventoryModal";
 
 export interface InventoryCardProps {

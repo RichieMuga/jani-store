@@ -9,7 +9,7 @@ import { useDispatch } from "react-redux";
 import {
   openAddModal,
   type Category,
-} from "@/app/lib/features/modals/categoryModalSlice";
+} from "@/lib/frontend/features/modals/categoryModalSlice";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 const DUMMY_CATEGORIES: Category[] = [

@@ -5,7 +5,7 @@ import type React from "react";
 import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { X } from "lucide-react";
-import { closeColorModal } from "@/app/lib/features/modals/colorModalSlice";
+import { closeColorModal } from "@/lib/frontend/features/modals/colorModalSlice";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 interface RootState {

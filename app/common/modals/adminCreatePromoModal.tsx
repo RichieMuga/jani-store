@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { X } from "lucide-react"
-import { useAppDispatch,useAppSelector } from "@/app/lib/hooks/hook"
-import { closeCreateModal } from "@/app/lib/features/modals/promoModalSlice"
+import { useAppDispatch,useAppSelector } from "@/lib/frontend/hooks/hook"
+import { closeCreateModal } from "@/lib/frontend/features/modals/promoModalSlice"
 
 export function CreatePromoModal() {
   const dispatch = useAppDispatch()

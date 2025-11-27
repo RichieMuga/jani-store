@@ -2,8 +2,8 @@
 
 import { FaAngleDown } from "react-icons/fa";
 import { categories } from "@/app/utils/web-filter-categories";
-import { useAppDispatch, useAppSelector } from '@/app/lib/hooks/hook';
-import { toggleDropdown, setCategory } from '@/app/lib/features/dropdowns/categoryFilterSlice';
+import { useAppDispatch, useAppSelector } from '@/lib/frontend/hooks/hook';
+import { toggleDropdown, setCategory } from '@/lib/frontend/features/dropdowns/categoryFilterSlice';
 
 export default function CategoryFilter(): JSX.Element {
   const dispatch = useAppDispatch();

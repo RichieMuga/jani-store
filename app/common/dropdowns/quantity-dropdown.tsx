@@ -2,8 +2,8 @@
 
 import { FaAngleUp, FaAngleDown } from "react-icons/fa";
 
-import { useAppSelector, useAppDispatch } from '@/app/lib/hooks/hook';
-import { toggleDropdown, setQuantity } from '@/app/lib/features/dropdowns/quantitySlice';
+import { useAppSelector, useAppDispatch } from '@/lib/frontend/hooks/hook';
+import { toggleDropdown, setQuantity } from '@/lib/frontend/features/dropdowns/quantitySlice';
 
 export default function QuantityDropdown() {
   const { quantity, isOpen } = useAppSelector((state) => state.quantity);

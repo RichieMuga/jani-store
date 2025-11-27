@@ -3,8 +3,8 @@
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Trash2, X } from "lucide-react"
-import { useAppDispatch, useAppSelector} from "@/app/lib/hooks/hook"
-import { closeDeleteModal } from "@/app/lib/features/modals/promoModalSlice"
+import { useAppDispatch, useAppSelector} from "@/lib/frontend/hooks/hook"
+import { closeDeleteModal } from "@/lib/frontend/features/modals/promoModalSlice"
 
 export function DeletePromoModal() {
   const dispatch = useAppDispatch()

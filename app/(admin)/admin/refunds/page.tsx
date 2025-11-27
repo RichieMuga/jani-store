@@ -2,7 +2,7 @@ import { StatCard } from "@/app/common/cards/statsCard"
 import { RefundCard } from "@/app/common/cards/adminRefundsDetailsCards"
 import { EditRefundModal } from "@/app/common/modals/adminEditRefundModal"
 import { DeleteRefundModal } from "@/app/common/modals/adminRefundDeleteModal"
-import { mockRefunds, refundStats } from "@/app/lib/mockData/refund-dummy-data"
+import { mockRefunds, refundStats } from "@/lib/frontend/mockData/refund-dummy-data"
 import { Package, Clock, CheckCircle } from "lucide-react"
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 

@@ -4,7 +4,7 @@ import { MdClose } from "react-icons/md";
 import { useDispatch } from "react-redux";
 import Link from "next/link";
 
-import { toggleModal } from "@/app/lib/features/modals/mobileModalSlice";
+import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice";
 import HelloSignIn from "@/app/common/sidebars/HelloSignIn";
 import ShopByCategory from "@/app/common/sidebars/ShopByCategory";
 import CategoryList from "@/app/common/sidebars/CategoryList";

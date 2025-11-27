@@ -3,8 +3,8 @@
 import type React from "react"
 
 import { useDispatch, useSelector } from "react-redux"
-import { closeAddCustomerModal } from "@/app/lib/features/modals/customerModalSlice"
-import type { RootState } from "@/app/lib/store"
+import { closeAddCustomerModal } from "@/lib/frontend/features/modals/customerModalSlice"
+import type { RootState } from "@/lib/frontend/store"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

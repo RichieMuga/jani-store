@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { IoMdClose } from "react-icons/io";
 
-import { closeSizeModal } from "@/app/lib/features/modals/sizeModalSlice";
+import { closeSizeModal } from "@/lib/frontend/features/modals/sizeModalSlice";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 interface RootState {

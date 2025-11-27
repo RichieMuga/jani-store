@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
-import { mockStoreSettings, mockNotificationSettings } from "@/app/lib/mockData/store-settings-dummy-data"
+import { mockStoreSettings, mockNotificationSettings } from "@/lib/frontend/mockData/store-settings-dummy-data"
 import { Save } from "lucide-react"
 
 export default function StoreSettingsPage() {

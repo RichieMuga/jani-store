@@ -2,12 +2,12 @@
 
 import { useState, useMemo } from "react"
 import { useDispatch } from "react-redux"
-import { openCreateModal } from "@/app/lib/features/modals/shipmentModalSlice"
+import { openCreateModal } from "@/lib/frontend/features/modals/shipmentModalSlice"
 import StatsCards from "@/app/common/cards/adminShipmentStatsCard"
 import ShipmentList from "@/app/common/cards/AdminShipmentCardDetails"
 import CreateShipmentModal from "@/app/common/modals/adminCreateShipmentsModal"
 import EditShipmentModal from "@/app/common/modals/adminEditShipmentsModal"
-import { dummyShipments } from "@/app/lib/mockData/shipment-dummy-data"
+import { dummyShipments } from "@/lib/frontend/mockData/shipment-dummy-data"
 import { FiSearch } from "react-icons/fi"
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 

@@ -2,9 +2,9 @@
 
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import type { Refund } from "@/app/lib/mockData/refund-dummy-data"
+import type { Refund } from "@/lib/frontend/mockData/refund-dummy-data"
 import { useDispatch } from "react-redux"
-import { openEditRefundModal, openDeleteRefundModal } from "@/app/lib/features/modals/rerfundsModalSlice"
+import { openEditRefundModal, openDeleteRefundModal } from "@/lib/frontend/features/modals/rerfundsModalSlice"
 import { Checkbox } from "@/components/ui/checkbox"
 
 interface RefundCardProps {

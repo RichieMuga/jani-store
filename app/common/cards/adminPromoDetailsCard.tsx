@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
 import { Edit2, Trash2 } from "lucide-react"
-import { useAppDispatch } from "@/app/lib/hooks/hook"
-import { openEditModal, openDeleteModal } from "@/app/lib/features/modals/promoModalSlice"
+import { useAppDispatch } from "@/lib/frontend/hooks/hook"
+import { openEditModal, openDeleteModal } from "@/lib/frontend/features/modals/promoModalSlice"
 
 interface PromoCardProps {
   promo: {

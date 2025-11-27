@@ -1,9 +1,9 @@
 "use client";
 
 import { IoClose } from "react-icons/io5";
-import { toggleFilterModal } from "@/app/lib/features/modals/filterModalSlice";
+import { toggleFilterModal } from "@/lib/frontend/features/modals/filterModalSlice";
 import { useDispatch, useSelector } from "react-redux";
-import type { RootState } from "@/app/lib/store";
+import type { RootState } from "@/lib/frontend/store";
 import ProductFilterOptionsAdmin from "@/app/common/cards/adminProductFilterOptionsCard";
 
 export default function FilterProductModal() {

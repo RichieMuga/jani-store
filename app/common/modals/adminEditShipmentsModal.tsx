@@ -1,9 +1,9 @@
 "use client"
 
 import { useDispatch, useSelector } from "react-redux"
-import type { RootState } from "@/app/lib/store"
-import { closeEditModal } from "@/app/lib/features/modals/shipmentModalSlice"
-import { dummyShipments } from "@/app/lib/mockData/shipment-dummy-data"
+import type { RootState } from "@/lib/frontend/store"
+import { closeEditModal } from "@/lib/frontend/features/modals/shipmentModalSlice"
+import { dummyShipments } from "@/lib/frontend/mockData/shipment-dummy-data"
 import { FiX } from "react-icons/fi"
 import { FiPackage, FiMapPin, FiUser, FiBox, FiCalendar } from "react-icons/fi"
 

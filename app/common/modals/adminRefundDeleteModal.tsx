@@ -1,8 +1,8 @@
 "use client"
 
 import { useDispatch, useSelector } from "react-redux"
-import { closeDeleteRefundModal } from "@/app/lib/features/modals/rerfundsModalSlice"
-import type { RootState } from "@/app/lib/store"
+import { closeDeleteRefundModal } from "@/lib/frontend/features/modals/rerfundsModalSlice"
+import type { RootState } from "@/lib/frontend/store"
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Trash2 } from "lucide-react"

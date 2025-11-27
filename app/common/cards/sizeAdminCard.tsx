@@ -6,7 +6,7 @@ import {
   openEditModal,
   openDeleteModal,
   type Size,
-} from "@/app/lib/features/modals/sizeModalSlice";
+} from "@/lib/frontend/features/modals/sizeModalSlice";
 import {
   DropdownMenu,
   DropdownMenuContent,
