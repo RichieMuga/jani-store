@@ -352,7 +352,6 @@ model Cart {
 
 model CartItem {
   id        String   @id @default(cuid())
-  cartId    String
   productId String
   quantity  Int      @default(1)
   createdAt DateTime @default(now())
