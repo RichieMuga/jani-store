@@ -1,59 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { MpesaService } from '@/lib/backend/mpesa'
 import { prisma } from '@/lib/backend/prisma'
+import { requireAuth } from '@/lib/backend/auth-middleware'
+import { z } from 'zod'
+
+const initiatePaymentSchema = z.object({
+  orderId: z.string().min(1, "Order ID is required"),
+  phoneNumber: z.string().min(10, "Valid phone number is required"),
+  amount: z.number().min(1, "Amount must be at least 1 KES"),
+  description: z.string().optional(),
+})
 
 export async function POST(req: NextRequest) {
+  const session = await requireAuth(req)
+  if (session instanceof NextResponse) return session
+
   try {
-    const { userId, orderId, phoneNumber, amount, description } = await req.json()
+    const body = await req.json()
+    const validated = initiatePaymentSchema.parse(body)
 
-    // Validate input
-    if (!phoneNumber || !amount) {
-      return NextResponse.json(
-        { error: 'Missing required fields: phoneNumber, amount' },
-        { status: 400 }
-      )
-    }
+    const { orderId, phoneNumber, amount, description } = validated
 
-    if (!userId || !orderId) {
-      return NextResponse.json(
-        { error: 'Missing required fields: userId, orderId' },
-        { status: 400 }
-      )
-    }
-
-    // Validate amount
-    if (amount < 1) {
-      return NextResponse.json(
-        { error: 'Amount must be at least 1 KES' },
-        { status: 400 }
-      )
-    }
-
-    // Verify user and order exist
-    const [user, order] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      prisma.order.findUnique({ 
-        where: { id: orderId },
-        include: {
-          orderItems: {
-            include: {
-              product: true
-            }
+    // Verify order exists and belongs to user
+    const order = await prisma.order.findUnique({ 
+      where: { id: orderId },
+      include: {
+        orderItems: {
+          include: {
+            product: true
           }
         }
-      })
-    ])
-
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 })
-    }
+      }
+    })
 
     if (!order) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 })
     }
 
-    // Verify order belongs to user
-    if (order.userId !== userId) {
+    // Verify order belongs to authenticated user
+    if (order.userId !== session.user.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
@@ -69,7 +54,7 @@ export async function POST(req: NextRequest) {
     const mpesa = new MpesaService()
     
     const result = await mpesa.initiatePayment(
-      userId,
+      session.user.id,
       orderId,
       phoneNumber,
       amount,
@@ -85,6 +70,13 @@ export async function POST(req: NextRequest) {
       merchantRequestId: result.merchantRequestId,
     })
   } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: 'Validation error', details: error.message },
+        { status: 400 }
+      )
+    }
+    
     console.error('Payment Initiation Error:', error)
     return NextResponse.json(
       { 
