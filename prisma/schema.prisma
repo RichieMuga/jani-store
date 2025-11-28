@@ -53,6 +53,12 @@ enum PromoStatus {
   SCHEDULED
 }
 
+enum BannerStatus {
+  ACTIVE
+  INACTIVE
+  SCHEDULED
+}
+
 // =====================================
 // MODELS
 // =====================================
@@ -663,4 +669,24 @@ model UserPromoUsage {
   @@unique([userId, promoId])
   @@index([userId])
   @@index([promoId])
+}
+
+model Banner {
+  id          String       @id @default(cuid())
+  title       String
+  description String?      @db.Text
+  imageUrl    String       // Can be GIF, APNG, WebP, or video
+  linkUrl     String?      // Optional link when banner is clicked
+  status      BannerStatus @default(INACTIVE)
+  orderIndex  Int          @default(0)
+  startDate   DateTime?
+  endDate     DateTime?
+  clickCount  Int          @default(0)
+  viewCount   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status])
+  @@index([orderIndex])
+  @@index([startDate, endDate])
 }
