@@ -93,7 +93,7 @@ export async function GET(
 }
 
 // DELETE /api/admin/carts/[cartId] - Delete user's cart (ADMIN only)
-export async function DELETE_CART_BY_ID(
+export async function DELETE(
   req: NextRequest,
   { params }: { params: { cartId: string } }
 ) {
