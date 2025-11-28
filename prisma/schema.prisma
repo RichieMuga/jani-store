@@ -413,6 +413,7 @@ model OrderItem {
 model ShippingAddress {
   id                    String   @id @default(cuid())
   shippingId            String   @unique
+  isDefault             Boolean  @default(false)
   userId                String
   phoneNumber           String
   city                  String
