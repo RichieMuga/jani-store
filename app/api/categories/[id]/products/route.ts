@@ -1,15 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
-import { requireAuth } from "@/lib/backend/auth-middleware";
 
 // GET /api/categories/[id]/products - Get products in a category
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const { id } = params;
     const { searchParams } = new URL(req.url);
