@@ -26,20 +26,23 @@ export default function ProductCard({
   category,
   id,
   brand,
-  rating = 4.5,
-  reviewCount = 0,
+  rating,
+  reviewCount,
   inStock = true,
 }: ProductCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false)
   const discount = Math.round(((priceFrom - priceActual) / priceFrom) * 100)
 
+  // Only show rating if both rating and reviewCount are provided
+  const hasRating = rating !== undefined && reviewCount !== undefined && reviewCount > 0
+
   return (
     <Link href={`/products/${category}/${id}`}>
-      <div className="group flex flex-col h-full border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primaryGreen">
+      <div className="group flex gap-0 flex-col h-full border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primaryGreen">
         {/* Image Container */}
         <div className="relative w-full aspect-square bg-muted overflow-hidden">
           <Image
-            src={image || "/placeholder.svg"}
+            src={`https://${image}` || "/placeholder.svg"}
             alt={name}
             fill
             className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
@@ -78,7 +81,7 @@ export default function ProductCard({
         </div>
 
         {/* Content Container */}
-        <div className="flex flex-col flex-1 p-4 gap-3">
+        <div className="flex flex-col flex-1 p-4 gap-0">
           {/* Brand */}
           {brand && <p className="text-xs text-primary/70 uppercase tracking-wide">{brand}</p>}
 
@@ -87,17 +90,20 @@ export default function ProductCard({
             {name}
           </h3>
 
-          {/* Rating */}
-          {reviewCount > 0 && (
+          {/* Rating - Only show if there are reviews */}
+          {hasRating && (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
-                  <span key={i} className={`text-xs ${i < Math.floor(rating) ? "text-yellow-400" : "text-gray-300"}`}>
+                  <span 
+                    key={i} 
+                    className={`text-3xl ${i < Math.floor(rating!) ? "text-yellow-400" : "text-gray-300"}`}
+                  >
                     ★
                   </span>
                 ))}
               </div>
-              <span className="text-xs text-muted-foreground">({reviewCount})</span>
+              <span className="text-sm text-muted-foreground">({reviewCount})</span>
             </div>
           )}
 
