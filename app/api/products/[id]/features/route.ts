@@ -32,9 +32,6 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const features = await prisma.productFeatureMapping.findMany({
       where: { productId: params.id },

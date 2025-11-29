@@ -20,9 +20,6 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const sizes = await prisma.productSizeMapping.findMany({
       where: { productId: params.id },

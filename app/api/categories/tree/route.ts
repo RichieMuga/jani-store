@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
-import { requireAuth } from "@/lib/backend/auth-middleware";
 
 // GET /api/categories/tree - Get category hierarchy tree (Authenticated users only)
 export async function GET(req: NextRequest) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const { searchParams } = new URL(req.url);
     const includeProductCounts = searchParams.get("includeProductCounts") === "true";

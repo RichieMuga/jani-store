@@ -24,9 +24,6 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const product = await prisma.product.findUnique({
       where: { id: params.id },

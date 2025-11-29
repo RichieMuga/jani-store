@@ -39,9 +39,6 @@ const createProductSchema = z.object({
  * @returns Paginated list of products with store, category, brand, and images
  */
 export async function GET(req: NextRequest) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
   try {
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get("page") || "1");
