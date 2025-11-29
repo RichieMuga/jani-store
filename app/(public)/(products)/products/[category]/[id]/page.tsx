@@ -1,4 +1,3 @@
-// app/products/[category]/[id]/page.tsx
 import { headers } from "next/headers"
 import { Metadata } from "next"
 import WebProductView from "@/app/common/product/web-product-view"
@@ -156,7 +155,11 @@ export default async function ProductPage({
     description: product.description,
     images: product.images
       .sort((a, b) => a.orderIndex - b.orderIndex)
-      .map(img => `https://${img.imageUrl}`),
+      .map(img => {
+        const url = `https://${img.imageUrl}`
+        console.log('Processing image:', url) // Debug log
+        return url
+      }),
     colors: product.productColorMapping.map(mapping => ({
       id: mapping.color.id,
       name: mapping.color.colorName,
@@ -183,6 +186,8 @@ export default async function ProductPage({
     rating: product._count.orderItems > 0 ? 4.5 : undefined,
     reviewCount: product._count.orderItems
   }
+  
+  console.log('Product images array:', productData.images) // Debug log
   
   return (
     <div>
