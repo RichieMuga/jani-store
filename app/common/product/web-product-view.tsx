@@ -1,23 +1,22 @@
 "use client"
 
-import Image from "next/image";
-import { useState } from "react";
+import { useState } from "react"
+import Image from "next/image"
+import ProductDetails from "@/app/common/product/details"
+import Colors from "@/app/common/product/colors"
+import HorizontalLine from "@/app/common/custom/horizontal-line"
+import Size from "@/app/common/product/size"
+import Features from "@/app/common/product/features"
+import Cart from "@/app/common/product/cart"
+import QuantityDropdown from "@/app/common/dropdowns/quantity-dropdown"
+import ZoomableImage from "@/app/common/product/web-zoomable-image"
+import ProductHeading from "@/app/common/product/product-heading"
+import Price from "@/app/common/product/price"
+import { ProductData } from "@/app/types/product"
 
-import { product } from "@/app/utils/product";
-import ProductHeading from "@/app/common/product/product-heading";
-import Price from "@/app/common/product/price";
-import ProductDetails from "@/app/common/product/details";
-import Colors from "@/app/common/product/colors";
-import HorizontalLine from "@/app/common/custom/horizontal-line";
-import Size from "@/app/common/product/size";
-import Features from "@/app/common/product/features";
-import InTheBox from "@/app/common/product/inthebox";
-import Cart from "@/app/common/product/cart";
-import QuantityDropdown from "@/app/common/dropdowns/quantity-dropdown";
-import ZoomableImage from "@/app/common/product/web-zoomable-image";
+export default function WebProductView({ product }: { product: ProductData }) {
+  const [activeImage, setActiveImage] = useState(product.images[0])
 
-export default function WebProductView (){
-  const [activeImage, setActiveImage,] = useState(product.images[0])
   return (
     <div className="product-grid">
       {/* col housing images in list view */}
@@ -26,11 +25,11 @@ export default function WebProductView (){
           <Image
             key={index}
             src={image}
-            alt={`Product image ${index + 1}`}
+            alt={`${product.name} image ${index + 1}`}
             height={70}
             width={70}
             className={`rounded-lg bg-cover cursor-pointer 
-                                ${activeImage === image
+              ${activeImage === image
                 ? 'border border-primaryGreen opacity-70'
                 : 'hover:opacity-70'
               }`}
@@ -38,40 +37,39 @@ export default function WebProductView (){
           />
         ))}
       </div>
+      
       {/* col housing the main image */}
       <div>
-        {/* Add effect on zoom here */}
         <ZoomableImage
           src={activeImage}
-          alt="Main Image"
+          alt={product.name}
           height={400}
           width={400}
         />
       </div>
+      
       {/* col housing product details*/}
       <div className="mx-4">
         <ProductHeading />
         <Price price={product.price} />
-        <ProductDetails details={product.productDescription} />
+        <ProductDetails details={product.description} />
         <HorizontalLine />
         <Colors />
         <HorizontalLine />
         <Size />
         <HorizontalLine />
-        <Features productFeatures={product.productFeatures} />
-        <HorizontalLine />
-        <InTheBox items={product.whatsInBox} />
+        <Features productFeatures={product.features} />
       </div>
+      
       {/* col housing the buy now and cart */}
       <div className="px-2 border border-primaryGreen rounded-sm h-fit">
         <Price price={product.price} />
         <QuantityDropdown />
         <Cart
-          soldBy={product.soldBy}
-          arrival={product.shippingDate}
-          shipsFrom={product.shipsFrom}
+          soldBy={product.store.name}
+          shipsFrom={product.store.location}
         />
       </div>
     </div>
-  );
+  )
 }
