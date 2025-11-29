@@ -1,21 +1,16 @@
-"use client"
-
-import Carousel from "react-multi-carousel";
-import "react-multi-carousel/lib/styles.css";
-import { responsive } from "@/app/utils/carouselDimensions";
-
 import { GreenBackgroundTitle } from "@/app/common/titles/greenBackground";
 import { popularCategories } from "@/app/utils/mockProducts";
 import ProductCardNoRating from "@/app/common/cards/productCardNoRating";
+import { ClientCarousel } from "@/app/common/carousels/clientCarousel";
 
 export default function Explore() {
   return (
     <section className="mt-16">
       <GreenBackgroundTitle
-        title="Explore popular categories"
+        title="Explore categories"
         link="/explore"
       />
-      <Carousel responsive={responsive} slidesToSlide={2}>
+      <ClientCarousel>
         {popularCategories.map((product) => (
           <ProductCardNoRating
             key={product.id}
@@ -23,7 +18,7 @@ export default function Explore() {
             image={product.image}
           />
         ))}
-      </Carousel>
+      </ClientCarousel>
       <a href="/recommendations" className="ml-8 mt-4 mb-8 text-green-600 hover:underline cursor-pointer">
         See More
       </a>

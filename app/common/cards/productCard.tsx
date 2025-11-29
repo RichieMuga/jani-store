@@ -35,7 +35,7 @@ export default function ProductCard({
 
   return (
     <Link href={`/products/${category}/${id}`}>
-      <div className="group flex flex-col h-full mx-4 border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primaryGreen">
+      <div className="group flex flex-col h-full border border-border rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg hover:border-primaryGreen">
         {/* Image Container */}
         <div className="relative w-full aspect-square bg-muted overflow-hidden">
           <Image

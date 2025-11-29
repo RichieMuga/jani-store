@@ -1,11 +1,7 @@
-"use client"
-import Carousel from "react-multi-carousel";
-import "react-multi-carousel/lib/styles.css";
-
-import { responsive } from "@/app/utils/carouselDimensions"
 import { products } from "@/app/utils/mockProducts"
 import { GreenBackgroundTitle } from "@/app/common/titles/greenBackground"
 import ProductCard from "@/app/common/cards/productCard"
+import { ClientCarousel } from "@/app/common/carousels/clientCarousel";
 
 interface ProductListProps{
   title:string;
@@ -18,7 +14,7 @@ export default function Recommendations({title}:ProductListProps) {
       <GreenBackgroundTitle title={title} link="/recommendations" />
       <div className="py-4 px-2">
         {/* Carousel */}
-        <Carousel responsive={responsive} slidesToSlide={2}>
+        <ClientCarousel>
           {products.map((product, index) => {
             return (
               <ProductCard
@@ -32,7 +28,7 @@ export default function Recommendations({title}:ProductListProps) {
               />
             )
           })}
-        </Carousel>
+        </ClientCarousel>
       </div>
       <a href="/recommendations" className="ml-8 mb-8 text-green-600 hover:underline cursor-pointer">
         See More
