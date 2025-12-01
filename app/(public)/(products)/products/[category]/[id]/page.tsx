@@ -187,8 +187,6 @@ export default async function ProductPage({
     reviewCount: product._count.orderItems
   }
   
-  console.log('Product images array:', productData.images) // Debug log
-  
   return (
     <div>
       {isMobileDevice ? (
