@@ -16,6 +16,12 @@ export type ProductFeature = {
   specification: string
 }
 
+export type ProductStore = {
+  name: string
+  location: string
+  contact: string
+}
+
 export type ProductData = {
   id: string
   name: string
@@ -25,11 +31,7 @@ export type ProductData = {
   colors: ProductColor[]
   sizes: ProductSize[]
   features: ProductFeature[]
-  store: { 
-    name: string
-    location: string
-    contact: string 
-  }
+  store: ProductStore
   brand?: string
   stockQuantity: number
   inStock: boolean
