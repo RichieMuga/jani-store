@@ -138,6 +138,20 @@ export async function GET(req: NextRequest) {
               createdAt: true,
             },
           },
+          shipment: {
+            select: {
+              id: true,
+              shipmentId: true,
+              trackingNumber: true,
+              carrier: true,
+              carrierName: true,
+              status: true,
+              estimatedDelivery: true,
+              actualDelivery: true,
+              shippedAt: true,
+              createdAt: true,
+            },
+          },
           _count: {
             select: {
               orderItems: true,
@@ -147,7 +161,6 @@ export async function GET(req: NextRequest) {
       }),
       prisma.order.count({ where }),
     ]);
-
     return NextResponse.json({
       data: orders,
       pagination: {

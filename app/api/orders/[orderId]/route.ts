@@ -20,7 +20,6 @@ export async function GET(
 
   try {
     const { orderId } = params;
-
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: {
@@ -55,6 +54,14 @@ export async function GET(
           },
         },
         payments: true,
+        shipment: {  // ← ADD THIS
+          include: {
+            trackingEvents: {
+              orderBy: { timestamp: "desc" },
+              take: 10,
+            },
+          },
+        },
       },
     });
 
@@ -183,6 +190,14 @@ export async function PATCH(
                   take: 1,
                 },
               },
+            },
+          },
+        },
+        shipment: {  // ← ADD THIS
+          include: {
+            trackingEvents: {
+              orderBy: { timestamp: "desc" },
+              take: 5,
             },
           },
         },
