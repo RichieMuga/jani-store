@@ -16,7 +16,7 @@ export default function Cart() {
 
   const handleCartClick = async () => {
     if (!user.isAuthenticated) {
-      router.push('/auth');
+      router.push('/auth/signup');
       return;
     }
 
