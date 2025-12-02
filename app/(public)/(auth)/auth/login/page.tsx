@@ -12,7 +12,7 @@ export default function Login() {
   return (
     <section className="flex justify-center flex-col">
       <div className="flex justify-center mt-6">
-        <Image src="/jani_logo.svg" alt="Jani Store" />
+        <Image width={10} height={10} src="/jani_logo.svg" alt="Jani Store" />
       </div>
       <div className="flex justify-center mt-6">
         <div className="py-4 px-2 bg-primaryGreen flex justify-center mx-4 border-md shadow-md w-11/12 md:w-8/12">
