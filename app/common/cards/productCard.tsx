@@ -42,7 +42,7 @@ export default function ProductCard({
         {/* Image Container */}
         <div className="relative w-full aspect-square bg-muted overflow-hidden">
           <Image
-            src={`https://${image}` || "/placeholder.svg"}
+            src={image || "/placeholder.svg"}
             alt={name}
             fill
             className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"

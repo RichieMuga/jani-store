@@ -5,7 +5,7 @@ import { useAppSelector, useAppDispatch } from '@/lib/frontend/hooks/hook';
 import { 
   incrementQuantity, 
   decrementQuantity 
-} from '@/lib/frontend/features/buttons/cartSlice';
+} from '@/lib/frontend/features/buttons/cartSliceButton';
 
 export default function CartQuantityCounter() {
   const quantity = useAppSelector((state) => state.cart.quantity);

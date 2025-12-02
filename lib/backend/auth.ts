@@ -85,6 +85,10 @@ export const auth = betterAuth({
 
   account: {
     modelName: "Account",
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google", "facebook"],
+    },
     fields: {
       accountId: "providerAccountId",
       providerId: "provider",
@@ -189,10 +193,13 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      autoLinkAccounts: true,
     },
     facebook: {
       clientId: process.env.FACEBOOK_CLIENT_ID!,
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET!,
+      scope: ["public_profile", "email"],
+      autoLinkAccounts: true,
     },
   },
 
