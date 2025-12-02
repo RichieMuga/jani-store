@@ -13,7 +13,7 @@ const returnSchema = z.object({
   approve: z.boolean().optional(), // For admin/seller to approve
 });
 
-export async function POST_RETURN(
+export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
