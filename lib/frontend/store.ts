@@ -5,7 +5,7 @@ import accountSlice from "@/lib/frontend/features/dropdowns/accountsSlice";
 import reviewSlice from "@/lib/frontend/features/dropdowns/reviewsSlice";
 import categoryFilterSlice from "@/lib/frontend/features/dropdowns/categoryFilterSlice";
 import helpDropdownSlice from "@/lib/frontend/features/dropdowns/helpSlice";
-import cartSlice from "@/lib/frontend/features/buttons/cartSlice";
+import cartSlice from "@/lib/frontend/features/buttons/cartSliceButton";
 import quantitySlice from "@/lib/frontend/features/dropdowns/quantitySlice";
 import filterModalSlice from "@/lib/frontend/features/modals/filterModalSlice";
 import inventoryModal from "@/lib/frontend/features/modals/inventoryModal";
@@ -15,6 +15,8 @@ import shipmentModalSlice from "@/lib/frontend/features/modals/shipmentModalSlic
 import customerModalSlice from "@/lib/frontend/features/modals/customerModalSlice"
 import promoModalSlice from "@/lib/frontend/features/modals/promoModalSlice"
 import refundModalSlice from "@/lib/frontend/features/modals/rerfundsModalSlice"
+import cartSliceCustom from "@/lib/frontend/features/custom/cartSlice";
+import userSlice from "@/lib/frontend/features/user/userSlice";
 
 export const makeStore = () => {
   return configureStore({
@@ -37,6 +39,10 @@ export const makeStore = () => {
       quantity: quantitySlice,
       // buttons
       cart: cartSlice,
+      // user
+      user: userSlice,
+      // custom
+      cartCustom: cartSliceCustom
     },
   });
 };
