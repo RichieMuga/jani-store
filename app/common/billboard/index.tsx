@@ -28,7 +28,7 @@ export default function Billboard() {
       >
         <CarouselContent>
           <CarouselItem>
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center lg:h-96 sm:h-1/12 w-full">
               <Image 
                 src="/shoes.png" 
                 alt="shoes" 
@@ -39,7 +39,7 @@ export default function Billboard() {
             </div>
           </CarouselItem>
           <CarouselItem>
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center lg:h-96 sm:h-1/12 w-full">
               <Image 
                 src="/shoes.png" 
                 alt="shoes" 
