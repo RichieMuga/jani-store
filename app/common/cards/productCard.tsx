@@ -1,6 +1,7 @@
 "use client"
+import Image, { type StaticImageData } from "next/image"
+import type React from "react"
 
-import Image, { StaticImageData } from "next/image"
 import { Heart } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
@@ -8,6 +9,7 @@ import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { useDispatch } from "react-redux"
 import { incrementItemCount } from "@/lib/frontend/features/custom/cartSlice"
+import { openLoginModal } from "@/lib/frontend/features/modals/loginModalSlice"
 
 type ProductCardProps = {
   name: string
@@ -47,17 +49,17 @@ export default function ProductCard({
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault()
-    
+
     if (!inStock || isAddingToCart) return
 
     setIsAddingToCart(true)
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+      const apiUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"
       const response = await fetch(`${apiUrl}/api/cart`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           productId: id,
@@ -67,26 +69,32 @@ export default function ProductCard({
 
       const data = await response.json()
 
+      if (response.status === 401) {
+        // Dispatch action to open login modal instead of showing toast
+        dispatch(openLoginModal())
+        return
+      }
+
       if (response.ok) {
         // Increment the cart count in Redux
         dispatch(incrementItemCount(1))
-        
+
         // Show success toast
         toast({
           title: "Added to cart",
           description: `${name} has been added to your cart.`,
         })
-        
+
         // Refresh the page to update cart count and other data
         router.refresh()
       } else {
-        throw new Error(data.message || 'Failed to add item to cart')
+        throw new Error(data.message || "Failed to add item to cart")
       }
     } catch (error) {
-      console.error('Error adding to cart:', error)
+      console.error("Error adding to cart:", error)
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : 'Failed to add item to cart. Please try again.',
+        description: error instanceof Error ? error.message : "Failed to add item to cart. Please try again.",
         variant: "destructive",
       })
     } finally {
@@ -105,21 +113,18 @@ export default function ProductCard({
             fill
             className="object-contain p-4 group-hover:scale-105 transition-transform duration-300"
           />
-
           {/* Discount Badge */}
           {discount > 0 && (
             <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-md text-xs font-semibold">
               -{discount}%
             </div>
           )}
-
           {/* Stock Status */}
           {!inStock && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span className="text-white font-semibold">Out of Stock</span>
             </div>
           )}
-
           {/* Wishlist Button */}
           <button
             onClick={(e) => {
@@ -137,26 +142,20 @@ export default function ProductCard({
             />
           </button>
         </div>
-
         {/* Content Container */}
         <div className="flex flex-col flex-1 p-4 gap-0">
           {/* Brand */}
           {brand && <p className="text-xs text-primary/70 uppercase tracking-wide">{brand}</p>}
-
           {/* Product Name */}
           <h3 className="text-sm font-medium text-foreground line-clamp-2 group-hover:text-primary transition-colors">
             {name}
           </h3>
-
           {/* Rating - Only show if there are reviews */}
           {hasRating && (
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-0.5">
                 {[...Array(5)].map((_, i) => (
-                  <span 
-                    key={i} 
-                    className={`text-3xl ${i < Math.floor(rating!) ? "text-yellow-400" : "text-gray-300"}`}
-                  >
+                  <span key={i} className={`text-3xl ${i < Math.floor(rating!) ? "text-yellow-400" : "text-gray-300"}`}>
                     ★
                   </span>
                 ))}
@@ -164,10 +163,8 @@ export default function ProductCard({
               <span className="text-sm text-muted-foreground">({reviewCount})</span>
             </div>
           )}
-
           {/* Spacer */}
           <div className="flex-1" />
-
           {/* Price Section */}
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-medium text-foreground">Ksh {priceActual.toLocaleString()}</span>
@@ -175,7 +172,6 @@ export default function ProductCard({
               <span className="text-sm text-muted-foreground line-through">Ksh {priceFrom.toLocaleString()}</span>
             )}
           </div>
-
           {/* Add to Cart Button */}
           <button
             onClick={handleAddToCart}
@@ -189,3 +185,4 @@ export default function ProductCard({
     </Link>
   )
 }
+
