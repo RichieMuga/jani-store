@@ -3,6 +3,7 @@ import Navbar from "@/app/common/navbars/navbar";
 import Footer from "@/app/common/footers/footer"
 import WebNavbar from "@/app/common/navbars/webNavbar";
 import { Toaster } from "@/components/ui/toaster"
+import { LoginModal } from "@/app/common/modals/loginModalPrompt";
 
 export const metadata: Metadata = {
   title: "Home | Jani store",
@@ -23,6 +24,7 @@ export default function Layout({
         <WebNavbar />
       </div>
       <Toaster />
+      <LoginModal/>
       {children}
       <Footer />
     </>
