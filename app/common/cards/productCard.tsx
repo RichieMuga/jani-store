@@ -53,7 +53,7 @@ export default function ProductCard({
     setIsAddingToCart(true)
 
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'
+      const apiUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
       const response = await fetch(`${apiUrl}/api/cart`, {
         method: 'POST',
         headers: {
