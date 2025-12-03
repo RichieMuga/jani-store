@@ -74,6 +74,10 @@ const cartSliceCustom = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload
     },
+    incrementItemCount: (state, action: PayloadAction<number>) => {
+      // Increment item count by the quantity added (default 1)
+      state.itemCount += action.payload
+    },
     updateQuantity: (state, action: PayloadAction<{ cartItemId: string; quantity: number }>) => {
       const item = state.items.find((i) => i.id === action.payload.cartItemId)
       if (item) {
@@ -98,6 +102,5 @@ const cartSliceCustom = createSlice({
   },
 })
 
-export const { setCart, setLoading, setError, updateQuantity, removeItem, clearCart } = cartSliceCustom.actions
+export const { setCart, setLoading, setError, incrementItemCount, updateQuantity, removeItem, clearCart } = cartSliceCustom.actions
 export default cartSliceCustom.reducer
-

@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Image from "next/image";
+import Link from "next/link"
 import SearchWebNavbar from "@/app/common/search/searchWebNavbar";
 import AccountDropdown from "@/app/common/dropdowns/accounts-nav-dropdown";
 import HelpDropdown from "@/app/common/dropdowns/help-nav-dropdown";
@@ -65,7 +66,9 @@ export default function WebNavbar() {
   return (
     <nav>
       <div className="hidden lg:flex justify-between items-center px-8">
-        <Image src="/jani_logo.svg" alt="jani store" width={132} height={36} />
+        <Link href="/">
+          <Image src="/jani_logo.svg" alt="jani store" width={132} height={36} />
+        </Link>
         <SearchWebNavbar />
         <div className="flex justify-between gap-6 items-center">
           {user.isAuthenticated && displayName && (

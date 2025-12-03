@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/app/common/navbars/navbar";
 import Footer from "@/app/common/footers/footer"
 import WebNavbar from "@/app/common/navbars/webNavbar";
+import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
   title: "Home | Jani store",
@@ -21,6 +22,7 @@ export default function Layout({
       <div className="hidden lg:block">
         <WebNavbar />
       </div>
+      <Toaster />
       {children}
       <Footer />
     </>

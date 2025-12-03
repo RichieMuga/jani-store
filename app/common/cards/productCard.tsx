@@ -4,6 +4,10 @@ import Image, { StaticImageData } from "next/image"
 import { Heart } from "lucide-react"
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useToast } from "@/hooks/use-toast"
+import { useDispatch } from "react-redux"
+import { incrementItemCount } from "@/lib/frontend/features/custom/cartSlice"
 
 type ProductCardProps = {
   name: string
@@ -16,6 +20,7 @@ type ProductCardProps = {
   rating?: number
   reviewCount?: number
   inStock?: boolean
+  key?: never // Explicitly prevent key prop
 }
 
 export default function ProductCard({
@@ -31,10 +36,63 @@ export default function ProductCard({
   inStock = true,
 }: ProductCardProps) {
   const [isWishlisted, setIsWishlisted] = useState(false)
+  const [isAddingToCart, setIsAddingToCart] = useState(false)
   const discount = Math.round(((priceFrom - priceActual) / priceFrom) * 100)
+  const router = useRouter()
+  const { toast } = useToast()
+  const dispatch = useDispatch()
 
   // Only show rating if both rating and reviewCount are provided
   const hasRating = rating !== undefined && reviewCount !== undefined && reviewCount > 0
+
+  const handleAddToCart = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    
+    if (!inStock || isAddingToCart) return
+
+    setIsAddingToCart(true)
+
+    try {
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'
+      const response = await fetch(`${apiUrl}/api/cart`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          productId: id,
+          quantity: 1,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        // Increment the cart count in Redux
+        dispatch(incrementItemCount(1))
+        
+        // Show success toast
+        toast({
+          title: "Added to cart",
+          description: `${name} has been added to your cart.`,
+        })
+        
+        // Refresh the page to update cart count and other data
+        router.refresh()
+      } else {
+        throw new Error(data.message || 'Failed to add item to cart')
+      }
+    } catch (error) {
+      console.error('Error adding to cart:', error)
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : 'Failed to add item to cart. Please try again.',
+        variant: "destructive",
+      })
+    } finally {
+      setIsAddingToCart(false)
+    }
+  }
 
   return (
     <Link href={`/products/${category}/${id}`}>
@@ -120,14 +178,11 @@ export default function ProductCard({
 
           {/* Add to Cart Button */}
           <button
-            onClick={(e) => {
-              e.preventDefault()
-              // Add to cart logic here
-            }}
-            disabled={!inStock}
+            onClick={handleAddToCart}
+            disabled={!inStock || isAddingToCart}
             className="w-full mt-2 py-2 px-3 bg-primaryGreen text-primary-foreground rounded-md text-sm font-medium hover:bg-secondaryGreen transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {inStock ? "Add to Cart" : "Out of Stock"}
+            {isAddingToCart ? "Adding..." : inStock ? "Add to Cart" : "Out of Stock"}
           </button>
         </div>
       </div>

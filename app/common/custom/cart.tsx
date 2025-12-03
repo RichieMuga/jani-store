@@ -1,4 +1,5 @@
 "use client";
+
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -42,6 +43,9 @@ export default function Cart() {
     }
   };
 
+  // Display count with 9+ limit
+  const displayCount = cart.itemCount > 9 ? '9+' : cart.itemCount;
+
   return (
     <button
       onClick={handleCartClick}
@@ -52,7 +56,7 @@ export default function Cart() {
         <MdOutlineShoppingCart size={24} />
         {cart.itemCount > 0 && (
           <span className="absolute -top-2 -right-2 bg-primaryOrange text-white text-xs font-medium rounded-full w-5 h-5 flex items-center justify-center">
-            {cart.itemCount > 9 ? '9+' : cart.itemCount}
+            {displayCount}
           </span>
         )}
       </div>
