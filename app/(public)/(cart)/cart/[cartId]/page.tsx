@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useParams, useRouter } from "next/navigation"
 import CartCard from "@/app/common/cards/cartCard"
-// import Recommendations from "@/app/common/banners/recommendations"
 import OrangeBtn from "@/app/common/buttons/orangeBtn"
 import { useAppDispatch, useAppSelector } from "@/lib/frontend/hooks/hook"
 import { setCart, setLoading, setError, clearCart } from "@/lib/frontend/features/custom/cartSlice"
@@ -10,8 +10,11 @@ import { ShoppingCart } from "lucide-react"
 
 export default function Cart() {
   const dispatch = useAppDispatch()
+  const router = useRouter()
+  const params = useParams()
+  const cartId = params.cartId as string
+  
   const { items, itemCount, subtotal, loading, error } = useAppSelector((state) => state.cartCustom)
-  const [promoCode, setPromoCode] = useState("")
   const [clearing, setClearing] = useState(false)
 
   useEffect(() => {
@@ -47,6 +50,12 @@ export default function Cart() {
     } finally {
       setClearing(false)
       dispatch(setLoading(false))
+    }
+  }
+
+  const handleProceedToCheckout = () => {
+    if (cartId) {
+      router.push(`/checkout/${cartId}`)
     }
   }
 
@@ -100,95 +109,56 @@ export default function Cart() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Cart Items - Left Side */}
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm">
-              {/* Items List */}
-              <div className="divide-y divide-gray-200">
-                {items.map((item) => (
-                  <CartCard
-                    key={item.id}
-                    id={item.id}
-                    name={item.product.productName}
-                    image={item.product.images[0]?.imageUrl || "/diverse-products-still-life.png"}
-                    price={Number(item.product.price)}
-                    quantity={item.quantity}
-                    seller={item.product.store.storeName}
-                    isInStock={item.product.stockQuantity > 0}
-                    stockQuantity={item.product.stockQuantity}
-                  />
-                ))}
-              </div>
+        {/* Cart Items - Full Width */}
+        <div className="bg-white rounded-lg shadow-sm">
+          {/* Items List */}
+          <div className="divide-y divide-gray-200">
+            {items.map((item) => (
+              <CartCard
+                key={item.id}
+                id={item.id}
+                name={item.product.productName}
+                image={item.product.images[0]?.imageUrl || "/diverse-products-still-life.png"}
+                price={Number(item.product.price)}
+                quantity={item.quantity}
+                seller={item.product.store.storeName}
+                isInStock={item.product.stockQuantity > 0}
+                stockQuantity={item.product.stockQuantity}
+              />
+            ))}
+          </div>
 
-              {/* Continue Shopping */}
-              <div className="p-6 border-t border-gray-200">
-                <button className="text-blue-600 hover:text-blue-700 font-medium">← Continue Shopping</button>
-              </div>
+          {/* Cart Actions */}
+          <div className="p-6 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <button className="text-blue-600 hover:text-blue-700 font-medium">
+              ← Continue Shopping
+            </button>
+            
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={handleClearCart}
+                disabled={clearing}
+                className="px-6 py-2 border border-red-500 text-red-500 hover:bg-red-50 font-medium rounded-lg transition-colors disabled:opacity-50"
+              >
+                {clearing ? "Clearing..." : "Clear Cart"}
+              </button>
+              
+              <button
+                onClick={handleProceedToCheckout}
+                className="px-8 py-2 bg-primaryGreen hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
+              >
+                Proceed to Checkout
+              </button>
             </div>
           </div>
 
-          {/* Order Summary - Right Side */}
-          <div className="lg:col-span-1 border border-gray">
-            <div className="bg-white rounded-lg shadow-sm p-6 sticky top-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-6">Order Summary</h2>
-
-              {/* Promo Code */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Promo Code</label>
-                <div className="flex flex-col gap-2">
-                  <input
-                    type="text"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    placeholder="Enter code..."
-                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                    Apply
-                  </button>
-                </div>
-              </div>
-
-              {/* Price Breakdown */}
-              <div className="space-y-4 mb-6 pb-6 border-b border-gray-200">
-                <div className="flex justify-between text-gray-700">
-                  <span>Subtotal</span>
-                  <span>KES {Number.parseFloat(subtotal).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between text-gray-700">
-                  <span>Shipping</span>
-                  <span>KES 0</span>
-                </div>
-                <div className="flex justify-between text-gray-700">
-                  <span>Tax</span>
-                  <span>KES 0</span>
-                </div>
-              </div>
-
-              {/* Total */}
-              <div className="mb-6">
-                <div className="flex justify-between items-center">
-                  <span className="text-lg font-semibold text-gray-900">Total:</span>
-                  <span className="text-2xl font-bold text-primaryGreen">
-                    KES {Number.parseFloat(subtotal).toLocaleString()}
-                  </span>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="space-y-3">
-                <button className="w-full bg-primaryGreen hover:bg-green-700 text-white font-medium py-3 rounded-lg transition-colors">
-                  Proceed to Checkout
-                </button>
-                <button
-                  onClick={handleClearCart}
-                  disabled={clearing}
-                  className="w-full border border-refunded text-refunded hover:bg-red-50 font-medium py-2 rounded-lg transition-colors disabled:opacity-50"
-                >
-                  {clearing ? "Clearing..." : "Clear Cart"}
-                </button>
-              </div>
+          {/* Subtotal Display */}
+          <div className="px-6 pb-6">
+            <div className="flex justify-end items-center">
+              <span className="text-lg font-medium text-gray-700 mr-4">Subtotal:</span>
+              <span className="text-2xl font-bold text-primaryGreen">
+                KES {Number.parseFloat(subtotal).toLocaleString()}
+              </span>
             </div>
           </div>
         </div>
@@ -204,4 +174,3 @@ export default function Cart() {
     </main>
   )
 }
-
