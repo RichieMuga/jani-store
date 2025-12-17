@@ -5,16 +5,301 @@ import { z } from "zod";
 import { OrderStatus, UserRole } from "@prisma/client";
 
 // Validation schemas
-const createOrderSchema = z.object({
-  shippingAddressId: z.string().optional().nullable(),
-  promoId: z.string().optional().nullable(),
-  items: z.array(
-    z.object({
-      productId: z.string(),
-      quantity: z.number().int().positive(),
-    })
-  ).min(1, "At least one item is required"),
-});
+const createOrderSchema = z
+  .object({
+    shippingAddressId: z.string().optional().nullable(),
+    pickupStationId: z.string().optional().nullable(),
+    shippingMethod: z.enum(["home-delivery", "pickup-station"]).optional(),
+    shippingCost: z.number().optional().default(0),
+    promoId: z.string().optional().nullable(),
+    items: z
+      .array(
+        z.object({
+          productId: z.string(),
+          quantity: z.number().int().positive(),
+        }),
+      )
+      .min(1, "At least one item is required"),
+  })
+  .refine(
+    (data) => {
+      // Require either shipping address or pickup station
+      if (data.shippingMethod === "home-delivery" && !data.shippingAddressId) {
+        return false;
+      }
+      if (data.shippingMethod === "pickup-station" && !data.pickupStationId) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message:
+        "Either shippingAddressId (for home delivery) or pickupStationId (for pickup) is required",
+    },
+  );
+
+// POST /api/orders - Create new order (Authenticated users)
+export async function POST(req: NextRequest) {
+  const session = await requireAuth(req);
+  if (session instanceof NextResponse) return session;
+
+  try {
+    const body = await req.json();
+    const validated = createOrderSchema.parse(body);
+
+    // Validate shipping address if provided
+    if (validated.shippingAddressId) {
+      const address = await prisma.shippingAddress.findUnique({
+        where: { id: validated.shippingAddressId },
+      });
+
+      if (!address) {
+        return NextResponse.json(
+          { error: "Shipping address not found" },
+          { status: 404 },
+        );
+      }
+
+      if (address.userId !== session.user.id) {
+        return NextResponse.json(
+          { error: "Unauthorized access to shipping address" },
+          { status: 403 },
+        );
+      }
+    }
+
+    // Validate pickup station if provided
+    if (validated.pickupStationId) {
+      const station = await prisma.pickupStation.findUnique({
+        where: { id: validated.pickupStationId },
+      });
+
+      if (!station) {
+        return NextResponse.json(
+          { error: "Pickup station not found" },
+          { status: 404 },
+        );
+      }
+    }
+
+    // Fetch products and calculate totals
+    const productIds = validated.items.map((item) => item.productId);
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      include: {
+        store: true,
+      },
+    });
+
+    if (products.length !== validated.items.length) {
+      return NextResponse.json(
+        { error: "One or more products not found" },
+        { status: 404 },
+      );
+    }
+
+    // Calculate subtotal
+    let subtotal = 0;
+    const orderItemsData = validated.items.map((item) => {
+      const product = products.find((p) => p.id === item.productId);
+      if (!product) {
+        throw new Error(`Product ${item.productId} not found`);
+      }
+
+      // Check stock
+      if (product.stockQuantity < item.quantity) {
+        throw new Error(
+          `Insufficient stock for ${product.productName}. Available: ${product.stockQuantity}`,
+        );
+      }
+
+      const itemTotal = Number(product.price) * item.quantity;
+      subtotal += itemTotal;
+
+      return {
+        orderItemId: `OI-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        productId: item.productId,
+        quantity: item.quantity,
+        unitPrice: product.price,
+        totalPrice: itemTotal,
+      };
+    });
+
+    // Apply promo if provided
+    let discountAmount = 0;
+    let promo = null;
+    if (validated.promoId) {
+      promo = await prisma.promo.findUnique({
+        where: { id: validated.promoId },
+      });
+
+      if (promo && promo.status === "ACTIVE") {
+        const now = new Date();
+        if (now >= promo.startDate && now <= promo.endDate) {
+          // Check usage limits
+          const userUsage = await prisma.userPromoUsage.findUnique({
+            where: {
+              userId_promoId: {
+                userId: session.user.id,
+                promoId: promo.id,
+              },
+            },
+          });
+
+          if (userUsage && userUsage.usedCount >= promo.perUserLimit) {
+            return NextResponse.json(
+              { error: "Promo usage limit reached" },
+              { status: 400 },
+            );
+          }
+
+          if (promo.usageLimit && promo.usageCount >= promo.usageLimit) {
+            return NextResponse.json(
+              { error: "Promo usage limit reached" },
+              { status: 400 },
+            );
+          }
+
+          // Calculate discount
+          if (subtotal >= Number(promo.minimumPurchase)) {
+            if (promo.promoType === "PERCENTAGE") {
+              discountAmount = (subtotal * Number(promo.discountValue)) / 100;
+              if (promo.maxDiscountAmount) {
+                discountAmount = Math.min(
+                  discountAmount,
+                  Number(promo.maxDiscountAmount),
+                );
+              }
+            } else if (promo.promoType === "FIXED_AMOUNT") {
+              discountAmount = Number(promo.discountValue);
+            }
+          }
+        }
+      }
+    }
+
+    // Use shipping cost from request or default to 0
+    const shippingCost = validated.shippingCost || 0;
+    const tax = 0; // TODO: Implement tax calculation if needed
+    const totalPrice = subtotal + shippingCost + tax - discountAmount;
+
+    // Prepare order data
+    const orderData: any = {
+      userId: session.user.id,
+      subtotal,
+      shippingCost,
+      tax,
+      discountAmount,
+      totalPrice,
+      promoId: validated.promoId,
+      orderStatus: OrderStatus.PENDING,
+      orderItems: {
+        create: orderItemsData,
+      },
+    };
+
+    // Add shipping address or pickup station
+    if (validated.shippingAddressId) {
+      orderData.shippingAddressId = validated.shippingAddressId;
+    }
+
+    // If your Prisma schema has a pickupStationId field on Order model
+    if (validated.pickupStationId) {
+      orderData.pickupStationId = validated.pickupStationId;
+    }
+
+    // Create order with transaction
+    const order = await prisma.$transaction(async (tx) => {
+      // Create order
+      const newOrder = await tx.order.create({
+        data: orderData,
+        include: {
+          orderItems: true,
+          shippingAddress: validated.shippingAddressId ? true : false,
+          pickupStation: validated.pickupStationId ? true : false,
+        },
+      });
+
+      // Update product stock
+      for (const item of validated.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            stockQuantity: {
+              decrement: item.quantity,
+            },
+          },
+        });
+      }
+
+      // Update promo usage
+      if (promo) {
+        await tx.promo.update({
+          where: { id: promo.id },
+          data: {
+            usageCount: { increment: 1 },
+          },
+        });
+
+        await tx.userPromoUsage.upsert({
+          where: {
+            userId_promoId: {
+              userId: session.user.id,
+              promoId: promo.id,
+            },
+          },
+          create: {
+            userId: session.user.id,
+            promoId: promo.id,
+            usedCount: 1,
+          },
+          update: {
+            usedCount: { increment: 1 },
+            lastUsed: new Date(),
+          },
+        });
+      }
+
+      // Clear user's cart
+      const cart = await tx.cart.findFirst({
+        where: { userId: session.user.id },
+      });
+      if (cart) {
+        await tx.cartItem.deleteMany({
+          where: { cartId: cart.id },
+        });
+      }
+
+      return newOrder;
+    });
+
+    return NextResponse.json(
+      {
+        message: "Order created successfully",
+        data: order,
+        shippingMethod:
+          validated.shippingMethod ||
+          (validated.shippingAddressId ? "home-delivery" : "pickup-station"),
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Validation error", details: error.message },
+        { status: 400 },
+      );
+    }
+    console.error("Error creating order:", error);
+    return NextResponse.json(
+      {
+        error:
+          error instanceof Error ? error.message : "Failed to create order",
+      },
+      { status: 500 },
+    );
+  }
+}
 
 // GET /api/orders - Get all orders based on user role
 export async function GET(req: NextRequest) {
@@ -61,7 +346,10 @@ export async function GET(req: NextRequest) {
           },
         };
       }
-    } else if (session.user.role === UserRole.ADMIN || session.user.role === UserRole.MODERATOR) {
+    } else if (
+      session.user.role === UserRole.ADMIN ||
+      session.user.role === UserRole.MODERATOR
+    ) {
       // Admin and Moderator can see all orders with optional filters
       if (userId) {
         where.userId = userId;
@@ -174,212 +462,7 @@ export async function GET(req: NextRequest) {
     console.error("Error fetching orders:", error);
     return NextResponse.json(
       { error: "Failed to fetch orders" },
-      { status: 500 }
-    );
-  }
-}
-
-// POST /api/orders - Create new order (Authenticated users)
-export async function POST(req: NextRequest) {
-  const session = await requireAuth(req);
-  if (session instanceof NextResponse) return session;
-
-  try {
-    const body = await req.json();
-    const validated = createOrderSchema.parse(body);
-
-    // Fetch products and calculate totals
-    const productIds = validated.items.map((item) => item.productId);
-    const products = await prisma.product.findMany({
-      where: { id: { in: productIds } },
-      include: {
-        store: true,
-      },
-    });
-
-    if (products.length !== validated.items.length) {
-      return NextResponse.json(
-        { error: "One or more products not found" },
-        { status: 404 }
-      );
-    }
-
-    // Calculate subtotal
-    let subtotal = 0;
-    const orderItemsData = validated.items.map((item) => {
-      const product = products.find((p) => p.id === item.productId);
-      if (!product) {
-        throw new Error(`Product ${item.productId} not found`);
-      }
-
-      // Check stock
-      if (product.stockQuantity < item.quantity) {
-        throw new Error(
-          `Insufficient stock for ${product.productName}. Available: ${product.stockQuantity}`
-        );
-      }
-
-      const itemTotal = Number(product.price) * item.quantity;
-      subtotal += itemTotal;
-
-      return {
-        orderItemId: `OI-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
-        productId: item.productId,
-        quantity: item.quantity,
-        unitPrice: product.price,
-        totalPrice: itemTotal,
-      };
-    });
-
-    // Apply promo if provided
-    let discountAmount = 0;
-    let promo = null;
-    if (validated.promoId) {
-      promo = await prisma.promo.findUnique({
-        where: { id: validated.promoId },
-      });
-
-      if (promo && promo.status === "ACTIVE") {
-        const now = new Date();
-        if (now >= promo.startDate && now <= promo.endDate) {
-          // Check usage limits
-          const userUsage = await prisma.userPromoUsage.findUnique({
-            where: {
-              userId_promoId: {
-                userId: session.user.id,
-                promoId: promo.id,
-              },
-            },
-          });
-
-          if (userUsage && userUsage.usedCount >= promo.perUserLimit) {
-            return NextResponse.json(
-              { error: "Promo usage limit reached" },
-              { status: 400 }
-            );
-          }
-
-          if (promo.usageLimit && promo.usageCount >= promo.usageLimit) {
-            return NextResponse.json(
-              { error: "Promo usage limit reached" },
-              { status: 400 }
-            );
-          }
-
-          // Calculate discount
-          if (subtotal >= Number(promo.minimumPurchase)) {
-            if (promo.promoType === "PERCENTAGE") {
-              discountAmount = (subtotal * Number(promo.discountValue)) / 100;
-              if (promo.maxDiscountAmount) {
-                discountAmount = Math.min(
-                  discountAmount,
-                  Number(promo.maxDiscountAmount)
-                );
-              }
-            } else if (promo.promoType === "FIXED_AMOUNT") {
-              discountAmount = Number(promo.discountValue);
-            }
-          }
-        }
-      }
-    }
-
-    // Calculate total (simplified - TODO add shipping and tax logic)
-    const shippingCost = 0; // TODO: Implement shipping calculation
-    const tax = 0; // TODO: Implement tax calculation
-    const totalPrice = subtotal + shippingCost + tax - discountAmount;
-
-    // Create order with transaction
-    const order = await prisma.$transaction(async (tx) => {
-      // Create order
-      const newOrder = await tx.order.create({
-        data: {
-          userId: session.user.id,
-          shippingAddressId: validated.shippingAddressId,
-          subtotal,
-          shippingCost,
-          tax,
-          discountAmount,
-          totalPrice,
-          promoId: validated.promoId,
-          orderStatus: OrderStatus.PENDING,
-          orderItems: {
-            create: orderItemsData,
-          },
-        },
-        include: {
-          orderItems: true,
-        },
-      });
-
-      // Update product stock
-      for (const item of validated.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stockQuantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
-      }
-
-      // Update promo usage
-      if (promo) {
-        await tx.promo.update({
-          where: { id: promo.id },
-          data: {
-            usageCount: { increment: 1 },
-          },
-        });
-
-        await tx.userPromoUsage.upsert({
-          where: {
-            userId_promoId: {
-              userId: session.user.id,
-              promoId: promo.id,
-            },
-          },
-          create: {
-            userId: session.user.id,
-            promoId: promo.id,
-            usedCount: 1,
-          },
-          update: {
-            usedCount: { increment: 1 },
-            lastUsed: new Date(),
-          },
-        });
-      }
-
-      // Clear user's cart
-      const cart = await tx.cart.findFirst({
-        where: { userId: session.user.id },
-      });
-      if (cart) {
-        await tx.cartItem.deleteMany({
-          where: { cartId: cart.id },
-        });
-      }
-
-      return newOrder;
-    });
-
-    return NextResponse.json(
-      { message: "Order created successfully", data: order },
-      { status: 201 }
-    );
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { error: "Validation error", details: error.message },
-        { status: 400 }
-      );
-    }
-    console.error("Error creating order:", error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to create order" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

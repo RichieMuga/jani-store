@@ -9,20 +9,20 @@ const updateCartItemSchema = z.object({
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { itemId: string } }
+  { params }: { params: { cartId: string } }
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
 
   try {
-    const { itemId } = params;
+    const { cartId } = params;
     const body = await req.json();
     const validated = updateCartItemSchema.parse(body);
     const userId = session.user.id;
 
     // Verify cart item belongs to user
     const cartItem = await prisma.cartItem.findUnique({
-      where: { id: itemId },
+      where: { id: cartId },
       include: {
         cart: true,
         product: {
@@ -55,7 +55,7 @@ export async function PATCH(
 
     // Update cart item
     const updatedItem = await prisma.cartItem.update({
-      where: { id: itemId },
+      where: { id: cartId },
       data: { quantity: validated.quantity },
       include: {
         product: {
@@ -89,18 +89,18 @@ export async function PATCH(
 // DELETE /api/cart/[itemId] - Remove item from cart
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { itemId: string } }
+  { params }: { params: { cartId: string } }
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
 
   try {
-    const { itemId } = params;
+    const { cartId } = params;
     const userId = session.user.id;
 
     // Verify cart item belongs to user
     const cartItem = await prisma.cartItem.findUnique({
-      where: { id: itemId },
+      where: { id: cartId },
       include: { cart: true },
     });
 
@@ -113,7 +113,7 @@ export async function DELETE(
 
     // Delete cart item
     await prisma.cartItem.delete({
-      where: { id: itemId },
+      where: { id: cartId },
     });
 
     return NextResponse.json({
