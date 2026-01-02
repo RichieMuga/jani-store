@@ -13,6 +13,7 @@ import {
   Smartphone,
   PhoneOff,
   CreditCard,
+  X,
 } from "lucide-react";
 
 interface CheckoutPageProps {
@@ -98,7 +99,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     useState<NodeJS.Timeout | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
   const [statusCheckCount, setStatusCheckCount] = useState(0);
-  const [maxStatusChecks] = useState(40); // 40 checks * 3 seconds = 2 minutes
+  const [maxStatusChecks] = useState(8); // 8 checks * 15 seconds = 2 minutes
 
   // Fetch cart data
   useEffect(() => {
@@ -199,7 +200,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     return `254${cleaned}`;
   };
 
-  // UPDATED: Use checkoutRequestId instead of paymentId
   const checkPaymentStatus = async (checkoutRequestId: string) => {
     try {
       // Increment check count first
@@ -217,7 +217,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
           clearInterval(checkStatusInterval);
           setCheckStatusInterval(null);
         }
-        return; // EXIT EARLY
+        return;
       }
 
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
@@ -255,9 +255,10 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             clearInterval(checkStatusInterval);
             setCheckStatusInterval(null);
           }
+          // Auto-close success modal and redirect after 3 seconds
           setTimeout(() => {
             setCurrentStep("confirmation");
-          }, 2000);
+          }, 3000);
         } else if (resultCode === "1032") {
           // User cancelled
           setPaymentStatus("cancelled");
@@ -301,7 +302,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
           }
           setTimeout(() => {
             setCurrentStep("confirmation");
-          }, 2000);
+          }, 3000);
         } else if (status === "FAILED") {
           setPaymentStatus("failed");
           setPaymentError("Payment was declined or failed");
@@ -420,7 +421,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       setPaymentData(paymentResult);
       setPaymentStatus("pending");
 
-      // CHANGED: Use checkoutRequestId only (not paymentId)
       if (!paymentResult.checkoutRequestId) {
         throw new Error("No checkout request ID received from M-Pesa");
       }
@@ -430,7 +430,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         if (paymentResult.checkoutRequestId) {
           checkPaymentStatus(paymentResult.checkoutRequestId);
         }
-      }, 15000); // Check 5 times per minute
+      }, 15000); // Check every 15 seconds
 
       setCheckStatusInterval(interval);
     } catch (err) {
@@ -468,6 +468,19 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     setTimeout(() => {
       initiateMpesaPayment();
     }, 500);
+  };
+
+  const closeModal = () => {
+    // Clean up interval
+    if (checkStatusInterval) {
+      clearInterval(checkStatusInterval);
+      setCheckStatusInterval(null);
+    }
+
+    // Reset to idle
+    setPaymentStatus("idle");
+    setPaymentError(null);
+    setStatusCheckCount(0);
   };
 
   // Calculate totals
@@ -536,14 +549,24 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50">
-      {/* M-Pesa Payment Modal/Overlay */}
+      {/* M-Pesa Payment Modal/Overlay - Pending/Checking */}
       {(paymentStatus === "initiating" ||
         paymentStatus === "pending" ||
         paymentStatus === "checking") && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+            <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+              {/* Close button - only show if not initiating */}
+              {paymentStatus !== "initiating" && (
+                <button
+                  onClick={closeModal}
+                  className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
+
               <div className="text-center space-y-4">
-                {/* Animated Phone Icon */}
                 <div className="relative w-24 h-24 mx-auto">
                   <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full animate-pulse" />
                   <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
@@ -582,7 +605,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </div>
                 )}
 
-                {/* Loading animation */}
                 <div className="flex justify-center gap-2">
                   <div
                     className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
@@ -611,19 +633,14 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </div>
                 )}
 
-                {/* Progress indicator */}
                 {statusCheckCount > 0 && (
                   <div className="text-xs text-gray-400">
                     Checking... ({statusCheckCount}/{maxStatusChecks})
                   </div>
                 )}
 
-                <Button
-                  onClick={resetPayment}
-                  variant="outline"
-                  className="w-full"
-                >
-                  Cancel Payment
+                <Button onClick={closeModal} variant="outline" className="w-full">
+                  Cancel
                 </Button>
               </div>
             </Card>
@@ -633,7 +650,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {/* Success Modal */}
       {paymentStatus === "success" && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+            <button
+              onClick={() => setCurrentStep("confirmation")}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             <div className="text-center space-y-4">
               <div className="relative w-24 h-24 mx-auto">
                 <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full" />
@@ -661,9 +686,12 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 )}
               </div>
 
-              <p className="text-sm text-gray-500">
-                Redirecting to confirmation...
-              </p>
+              <Button
+                onClick={() => setCurrentStep("confirmation")}
+                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+              >
+                View Order
+              </Button>
             </div>
           </Card>
         </div>
@@ -672,7 +700,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {/* Cancelled Modal */}
       {paymentStatus === "cancelled" && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+            <button
+              onClick={closeModal}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             <div className="text-center space-y-4">
               <div className="relative w-24 h-24 mx-auto">
                 <div className="absolute inset-0 bg-gradient-to-br from-orange-400 to-red-500 rounded-full" />
@@ -710,11 +746,11 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Try Again
                 </Button>
                 <Button
-                  onClick={() => setCurrentStep("shipping")}
+                  onClick={closeModal}
                   variant="outline"
                   className="flex-1"
                 >
-                  Back
+                  Close
                 </Button>
               </div>
             </div>
@@ -725,7 +761,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {/* Insufficient Funds Modal */}
       {paymentStatus === "insufficient_funds" && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+            <button
+              onClick={closeModal}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             <div className="text-center space-y-4">
               <div className="relative w-24 h-24 mx-auto">
                 <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full" />
@@ -766,11 +810,11 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Try Again
                 </Button>
                 <Button
-                  onClick={() => setCurrentStep("shipping")}
+                  onClick={closeModal}
                   variant="outline"
                   className="flex-1"
                 >
-                  Back
+                  Close
                 </Button>
               </div>
             </div>
@@ -781,7 +825,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {/* Generic Error Modal */}
       {paymentStatus === "failed" && paymentError && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+            <button
+              onClick={closeModal}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             <div className="text-center space-y-4">
               <div className="relative w-24 h-24 mx-auto">
                 <div className="absolute inset-0 bg-gradient-to-br from-red-400 to-orange-600 rounded-full" />
@@ -816,11 +868,11 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Try Again
                 </Button>
                 <Button
-                  onClick={() => setCurrentStep("shipping")}
+                  onClick={closeModal}
                   variant="outline"
                   className="flex-1"
                 >
-                  Back
+                  Close
                 </Button>
               </div>
             </div>
@@ -828,9 +880,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         </div>
       )}
 
-      {/* Rest of the UI - Checkout Header, Content, etc. remains the same */}
-      {/* ... (keeping the rest of your existing JSX for brevity) ... */}
-
+      {/* Checkout Header and rest of the UI */}
       <div className="bg-white border-b border-border sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -876,6 +926,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         </div>
       </div>
 
+      {/* Rest of your existing checkout content... */}
       <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
@@ -950,8 +1001,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                         </div>
                         <p className="text-xs text-gray-600 mt-2 flex items-center gap-1">
                           <AlertCircle className="w-3 h-3" />
-                          Enter your M-Pesa number (e.g., 712345678 or
-                          0712345678)
+                          Enter your M-Pesa number (e.g., 712345678)
                         </p>
                       </div>
                     </div>
@@ -962,8 +1012,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
                     <p className="text-sm text-blue-800 flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                      By completing this payment, you agree to our terms and
-                      conditions
+                      By completing this payment, you agree to our terms
                     </p>
                   </div>
                   <div className="flex gap-3">
@@ -973,7 +1022,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                         paymentStatus !== "idle" ||
                         (paymentMethod === "mpesa" && !mpesaPhone)
                       }
-                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg disabled:opacity-50"
                       size="lg"
                     >
                       {paymentStatus !== "idle" ? (
@@ -982,7 +1031,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                           Processing...
                         </>
                       ) : (
-                        `Pay KES ${total.toFixed(2)}`
+                        `Pay KES {total.toFixed(2)}`
                       )}
                     </Button>
                     <Button
@@ -990,7 +1039,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       variant="outline"
                       size="lg"
                       disabled={paymentStatus !== "idle"}
-                      className="hover:bg-gray-100"
                     >
                       Back
                     </Button>
@@ -1005,7 +1053,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   <div className="relative w-24 h-24 mx-auto">
                     <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full animate-pulse" />
                     <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
-                      <CheckCircle2 className="w-14 h-14 text-green-600 animate-in zoom-in duration-700" />
+                      <CheckCircle2 className="w-14 h-14 text-green-600" />
                     </div>
                   </div>
 
@@ -1025,27 +1073,22 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                     </p>
                   </div>
 
-                  <div className="space-y-2 text-sm text-gray-600">
-                    <p>A confirmation email has been sent to your inbox</p>
-                    {createdOrderId && (
-                      <p className="font-mono">
-                        Order ID:{" "}
-                        <span className="font-semibold text-gray-900">
-                          {createdOrderId}
-                        </span>
-                      </p>
-                    )}
-                  </div>
+                  {createdOrderId && (
+                    <p className="font-mono text-sm">
+                      Order ID:{" "}
+                      <span className="font-semibold">{createdOrderId}</span>
+                    </p>
+                  )}
 
                   <div className="flex gap-3">
                     <Button
                       onClick={() =>
                         (window.location.href = `/orders/${createdOrderId}`)
                       }
-                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600"
                       size="lg"
                     >
-                      View Order Details
+                      View Order
                     </Button>
                     <Button
                       onClick={() => (window.location.href = "/")}
@@ -1053,7 +1096,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       size="lg"
                       className="flex-1"
                     >
-                      Continue Shopping
+                      Shop More
                     </Button>
                   </div>
                 </div>
@@ -1061,18 +1104,19 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             )}
           </div>
 
+          {/* Order Summary Sidebar - keeping your existing code */}
           <div className="lg:col-span-1">
-            <Card className="p-4 sm:p-6 sticky top-24 space-y-6 shadow-lg animate-in fade-in slide-in-from-right duration-500">
+            <Card className="p-4 sm:p-6 sticky top-24 space-y-6 shadow-lg">
               <div>
                 <h3 className="font-bold text-lg text-primaryGreen mb-4">
                   Order Summary
                 </h3>
 
-                <div className="space-y-3 pb-4 border-b border-border mb-4 max-h-64 overflow-y-auto">
+                <div className="space-y-3 pb-4 border-b mb-4 max-h-64 overflow-y-auto">
                   {cartData.cartItems.map((item) => (
                     <div
                       key={item.id}
-                      className="flex gap-3 hover:bg-gray-50 p-2 rounded-lg transition-colors duration-200"
+                      className="flex gap-3 hover:bg-gray-50 p-2 rounded-lg"
                     >
                       <img
                         src={
@@ -1083,7 +1127,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                         className="w-16 h-16 object-cover rounded-lg shadow-sm"
                       />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate text-gray-900">
+                        <p className="font-medium text-sm truncate">
                           {item.product.productName}
                         </p>
                         <p className="text-sm text-muted-foreground">
@@ -1100,19 +1144,17 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   ))}
                 </div>
 
-                <div className="space-y-3 pb-4 border-b border-border">
+                <div className="space-y-3 pb-4 border-b">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span className="font-semibold text-gray-900">
+                    <span>Subtotal</span>
+                    <span className="font-semibold">
                       KES {subtotal.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Shipping</span>
-                    <span className="font-semibold text-gray-900">
-                      {shippingCost !== null
-                        ? `KES ${shipping.toFixed(2)}`
-                        : "-"}
+                    <span>Shipping</span>
+                    <span className="font-semibold">
+                      {shippingCost ? `KES ${shipping.toFixed(2)}` : "-"}
                     </span>
                   </div>
                 </div>
@@ -1127,13 +1169,13 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 </div>
               </div>
 
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-2">
                 {currentStep === "shipping" && (
                   <Button
                     onClick={handleProceedToPayment}
-                    className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200"
+                    className="w-full bg-gradient-to-r from-green-600 to-emerald-600"
                     size="lg"
-                    disabled={!selectedShippingMethod || shippingCost === null}
+                    disabled={!selectedShippingMethod || !shippingCost}
                   >
                     Continue to Payment
                   </Button>
@@ -1143,42 +1185,23 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   <>
                     <Button
                       onClick={handleCompletePayment}
-                      disabled={
-                        paymentStatus !== "idle" ||
-                        (paymentMethod === "mpesa" && !mpesaPhone)
-                      }
-                      className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={paymentStatus !== "idle" || !mpesaPhone}
+                      className="w-full bg-gradient-to-r from-green-600 to-emerald-600"
                       size="lg"
                     >
-                      {paymentStatus !== "idle" ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                          Processing...
-                        </>
-                      ) : (
-                        "Complete Payment"
-                      )}
+                      {paymentStatus !== "idle"
+                        ? "Processing..."
+                        : "Complete Payment"}
                     </Button>
                     <Button
                       onClick={() => setCurrentStep("shipping")}
                       variant="outline"
-                      className="w-full hover:bg-gray-100"
+                      className="w-full"
                       disabled={paymentStatus !== "idle"}
                     >
-                      Back to Shipping
+                      Back
                     </Button>
                   </>
-                )}
-
-                {currentStep === "confirmation" && (
-                  <Button
-                    className="w-full bg-gradient-to-r from-green-600 to-emerald-600 shadow-lg"
-                    size="lg"
-                    disabled
-                  >
-                    <CheckCircle2 className="w-4 h-4 mr-2" />
-                    Order Confirmed
-                  </Button>
                 )}
               </div>
             </Card>
