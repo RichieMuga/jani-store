@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/backend/prisma'
 import { MpesaService } from '@/lib/backend/mpesa'
-// import { requireAuth } from '@/lib/backend/auth-middleware'
+import { requireAuth } from '@/lib/backend/auth-middleware'
+
+export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
-  // const session = await requireAuth(request)
-  // if (session instanceof NextResponse) return session
+  const session = await requireAuth(request)
+  if (session instanceof NextResponse) return session
 
   try {
     const { searchParams } = new URL(request.url)
@@ -68,9 +70,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Verify payment belongs to authenticated user
-    // if (payment.userId !== session.user.id) {
-    //   return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
-    // }
+    if (payment.userId !== session.user.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    }
 
     // If query parameter is true, query M-Pesa for latest status
     let mpesaStatus = null
