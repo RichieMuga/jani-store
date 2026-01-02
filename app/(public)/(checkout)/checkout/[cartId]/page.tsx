@@ -106,7 +106,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       try {
         setLoading(true);
         const baseUrl =
-          process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+          process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
         const response = await fetch(`${baseUrl}/api/cart`);
 
@@ -199,84 +199,101 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     return `254${cleaned}`;
   };
 
-  const checkPaymentStatus = async (
-    paymentId: string,
-    checkoutRequestId: string,
-  ) => {
+  // UPDATED: Use checkoutRequestId instead of paymentId
+  const checkPaymentStatus = async (checkoutRequestId: string) => {
     try {
-      setStatusCheckCount((prev) => prev + 1);
+      // Increment check count first
+      const currentCount = statusCheckCount + 1;
+      setStatusCheckCount(currentCount);
 
-      const baseUrl =
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-      const response = await fetch(
-        `${baseUrl}/api/payments/mpesa/check-status?paymentId=${paymentId}&query=true`,
+      // Stop if max reached BEFORE making request
+      if (currentCount > maxStatusChecks) {
+        console.log("[Checkout] Max status checks reached");
+        setPaymentStatus("failed");
+        setPaymentError(
+          "Payment timeout - please check your M-Pesa messages and contact support if payment was deducted.",
+        );
+        if (checkStatusInterval) {
+          clearInterval(checkStatusInterval);
+          setCheckStatusInterval(null);
+        }
+        return; // EXIT EARLY
+      }
+
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+
+      console.log(
+        "[Checkout] Checking status with checkoutRequestId:",
+        checkoutRequestId,
       );
+
+      const response = await fetch(
+        `${baseUrl}/api/payments/mpesa/check-status?checkoutRequestId=${checkoutRequestId}&query=true`,
+      );
+
+      if (!response.ok) {
+        console.error("[Checkout] Status check failed:", response.status);
+        return;
+      }
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to check payment status");
-      }
-
       console.log("[Checkout] Payment status response:", data);
 
-      if (data.payment) {
+      // Check M-Pesa status if available
+      if (data.mpesaStatus && data.mpesaStatus.ResultCode !== undefined) {
+        const resultCode = data.mpesaStatus.ResultCode.toString();
+        const resultDesc = data.mpesaStatus.ResultDesc;
+
+        console.log("[Checkout] M-Pesa Result:", { resultCode, resultDesc });
+
+        // Handle different result codes
+        if (resultCode === "0") {
+          // Success
+          setPaymentStatus("success");
+          if (checkStatusInterval) {
+            clearInterval(checkStatusInterval);
+            setCheckStatusInterval(null);
+          }
+          setTimeout(() => {
+            setCurrentStep("confirmation");
+          }, 2000);
+        } else if (resultCode === "1032") {
+          // User cancelled
+          setPaymentStatus("cancelled");
+          setPaymentError("You cancelled the payment request on your phone.");
+          if (checkStatusInterval) {
+            clearInterval(checkStatusInterval);
+            setCheckStatusInterval(null);
+          }
+        } else if (
+          resultCode === "1" ||
+          resultCode === "1001" ||
+          resultDesc?.toLowerCase().includes("insufficient")
+        ) {
+          // Insufficient funds
+          setPaymentStatus("insufficient_funds");
+          setPaymentError(
+            "Insufficient funds. Please ensure you have enough balance in your M-Pesa account.",
+          );
+          if (checkStatusInterval) {
+            clearInterval(checkStatusInterval);
+            setCheckStatusInterval(null);
+          }
+        } else {
+          // Other failures
+          setPaymentStatus("failed");
+          setPaymentError(resultDesc || "Payment failed. Please try again.");
+          if (checkStatusInterval) {
+            clearInterval(checkStatusInterval);
+            setCheckStatusInterval(null);
+          }
+        }
+      } else if (data.payment) {
+        // Check payment status from database
         const status = data.payment.paymentStatus;
 
-        // Also check M-Pesa status if available
-        if (data.mpesaStatus && data.mpesaStatus.ResultCode !== undefined) {
-          const resultCode = data.mpesaStatus.ResultCode;
-          const resultDesc = data.mpesaStatus.ResultDesc;
-
-          console.log("[Checkout] M-Pesa Result:", { resultCode, resultDesc });
-
-          // Handle different result codes
-          if (resultCode === "0") {
-            // Success
-            setPaymentStatus("success");
-            if (checkStatusInterval) {
-              clearInterval(checkStatusInterval);
-              setCheckStatusInterval(null);
-            }
-            setTimeout(() => {
-              setCurrentStep("confirmation");
-            }, 2000);
-          } else if (resultCode === "1032") {
-            // User cancelled
-            setPaymentStatus("cancelled");
-            setPaymentError(
-              "Payment cancelled. You cancelled the payment request on your phone.",
-            );
-            if (checkStatusInterval) {
-              clearInterval(checkStatusInterval);
-              setCheckStatusInterval(null);
-            }
-          } else if (
-            resultCode === "1" ||
-            resultCode === "1001" ||
-            resultDesc?.toLowerCase().includes("insufficient")
-          ) {
-            // Insufficient funds
-            setPaymentStatus("insufficient_funds");
-            setPaymentError(
-              "Insufficient funds. Please ensure you have enough balance in your M-Pesa account.",
-            );
-            if (checkStatusInterval) {
-              clearInterval(checkStatusInterval);
-              setCheckStatusInterval(null);
-            }
-          } else {
-            // Other failures
-            setPaymentStatus("failed");
-            setPaymentError(
-              resultDesc || "Payment failed. Please try again.",
-            );
-            if (checkStatusInterval) {
-              clearInterval(checkStatusInterval);
-              setCheckStatusInterval(null);
-            }
-          }
-        } else if (status === "COMPLETED") {
+        if (status === "COMPLETED") {
           setPaymentStatus("success");
           if (checkStatusInterval) {
             clearInterval(checkStatusInterval);
@@ -294,18 +311,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
           }
         }
       }
-
-      // Stop checking if max attempts reached
-      if (statusCheckCount >= maxStatusChecks) {
-        setPaymentStatus("failed");
-        setPaymentError(
-          "Payment timeout - please check your M-Pesa messages and contact support if payment was deducted.",
-        );
-        if (checkStatusInterval) {
-          clearInterval(checkStatusInterval);
-          setCheckStatusInterval(null);
-        }
-      }
     } catch (err) {
       console.error("[Checkout] Error checking payment status:", err);
     }
@@ -316,7 +321,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       throw new Error("Cart data not available");
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
     const orderItems = cartData.cartItems.map((item) => ({
       productId: item.productId,
@@ -381,8 +386,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     setStatusCheckCount(0);
 
     try {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
       // Step 1: Create order from cart
       console.log("[Checkout] Step 1: Creating order...");
@@ -416,13 +420,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       setPaymentData(paymentResult);
       setPaymentStatus("pending");
 
-      // Step 3: Start polling for payment status
+      // CHANGED: Use checkoutRequestId only (not paymentId)
+      if (!paymentResult.checkoutRequestId) {
+        throw new Error("No checkout request ID received from M-Pesa");
+      }
+
+      // Step 3: Start polling for payment status using checkoutRequestId
       const interval = setInterval(() => {
-        if (paymentResult.paymentId && paymentResult.checkoutRequestId) {
-          checkPaymentStatus(
-            paymentResult.paymentId,
-            paymentResult.checkoutRequestId,
-          );
+        if (paymentResult.checkoutRequestId) {
+          checkPaymentStatus(paymentResult.checkoutRequestId);
         }
       }, 3000); // Check every 3 seconds
 
@@ -534,95 +540,95 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {(paymentStatus === "initiating" ||
         paymentStatus === "pending" ||
         paymentStatus === "checking") && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
-            <div className="text-center space-y-4">
-              {/* Animated Phone Icon */}
-              <div className="relative w-24 h-24 mx-auto">
-                <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full animate-pulse" />
-                <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
-                  <Smartphone className="w-10 h-10 text-primaryGreen animate-bounce" />
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300">
+              <div className="text-center space-y-4">
+                {/* Animated Phone Icon */}
+                <div className="relative w-24 h-24 mx-auto">
+                  <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full animate-pulse" />
+                  <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+                    <Smartphone className="w-10 h-10 text-primaryGreen animate-bounce" />
+                  </div>
+                  <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-20" />
                 </div>
-                <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-20" />
-              </div>
 
-              <div className="space-y-2">
-                <h2 className="text-2xl font-bold text-gray-900">
-                  {paymentStatus === "initiating" && "Processing Order..."}
-                  {paymentStatus === "pending" && "Check Your Phone"}
-                  {paymentStatus === "checking" && "Verifying Payment..."}
-                </h2>
-                <p className="text-gray-600">
-                  {paymentStatus === "initiating" &&
-                    "Creating your order and setting up M-Pesa payment"}
-                  {paymentStatus === "pending" && (
-                    <>
-                      Enter your M-Pesa PIN on your phone to complete payment
-                      <br />
-                      <span className="text-sm font-medium text-primaryGreen">
-                        {formatPhoneNumber(mpesaPhone)}
-                      </span>
-                    </>
-                  )}
-                  {paymentStatus === "checking" && "Confirming your payment"}
-                </p>
-              </div>
-
-              {paymentData?.message && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <p className="text-sm text-green-800">
-                    {paymentData.message}
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    {paymentStatus === "initiating" && "Processing Order..."}
+                    {paymentStatus === "pending" && "Check Your Phone"}
+                    {paymentStatus === "checking" && "Verifying Payment..."}
+                  </h2>
+                  <p className="text-gray-600">
+                    {paymentStatus === "initiating" &&
+                      "Creating your order and setting up M-Pesa payment"}
+                    {paymentStatus === "pending" && (
+                      <>
+                        Enter your M-Pesa PIN on your phone to complete payment
+                        <br />
+                        <span className="text-sm font-medium text-primaryGreen">
+                          {formatPhoneNumber(mpesaPhone)}
+                        </span>
+                      </>
+                    )}
+                    {paymentStatus === "checking" && "Confirming your payment"}
                   </p>
                 </div>
-              )}
 
-              {/* Loading animation */}
-              <div className="flex justify-center gap-2">
-                <div
-                  className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
-                  style={{ animationDelay: "0ms" }}
-                />
-                <div
-                  className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
-                  style={{ animationDelay: "150ms" }}
-                />
-                <div
-                  className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
-                  style={{ animationDelay: "300ms" }}
-                />
-              </div>
+                {paymentData?.message && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <p className="text-sm text-green-800">
+                      {paymentData.message}
+                    </p>
+                  </div>
+                )}
 
-              <div className="pt-4 border-t space-y-2">
-                <p className="text-sm text-gray-500">Amount to pay</p>
-                <p className="text-3xl font-bold text-primaryGreen">
-                  KES {total.toFixed(2)}
-                </p>
-              </div>
-
-              {createdOrderId && (
-                <div className="text-xs text-gray-500 font-mono">
-                  Order ID: {createdOrderId}
+                {/* Loading animation */}
+                <div className="flex justify-center gap-2">
+                  <div
+                    className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
+                    style={{ animationDelay: "0ms" }}
+                  />
+                  <div
+                    className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
+                    style={{ animationDelay: "150ms" }}
+                  />
+                  <div
+                    className="w-2 h-2 bg-primaryGreen rounded-full animate-bounce"
+                    style={{ animationDelay: "300ms" }}
+                  />
                 </div>
-              )}
 
-              {/* Progress indicator */}
-              {statusCheckCount > 0 && (
-                <div className="text-xs text-gray-400">
-                  Checking... ({statusCheckCount}/{maxStatusChecks})
+                <div className="pt-4 border-t space-y-2">
+                  <p className="text-sm text-gray-500">Amount to pay</p>
+                  <p className="text-3xl font-bold text-primaryGreen">
+                    KES {total.toFixed(2)}
+                  </p>
                 </div>
-              )}
 
-              <Button
-                onClick={resetPayment}
-                variant="outline"
-                className="w-full"
-              >
-                Cancel Payment
-              </Button>
-            </div>
-          </Card>
-        </div>
-      )}
+                {createdOrderId && (
+                  <div className="text-xs text-gray-500 font-mono">
+                    Order ID: {createdOrderId}
+                  </div>
+                )}
+
+                {/* Progress indicator */}
+                {statusCheckCount > 0 && (
+                  <div className="text-xs text-gray-400">
+                    Checking... ({statusCheckCount}/{maxStatusChecks})
+                  </div>
+                )}
+
+                <Button
+                  onClick={resetPayment}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Cancel Payment
+                </Button>
+              </div>
+            </Card>
+          </div>
+        )}
 
       {/* Success Modal */}
       {paymentStatus === "success" && (
@@ -740,7 +746,9 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Please ensure you have:
                 </p>
                 <ul className="text-sm text-yellow-800 text-left list-disc list-inside space-y-1">
-                  <li>At least KES {total.toFixed(2)} in your M-Pesa account</li>
+                  <li>
+                    At least KES {total.toFixed(2)} in your M-Pesa account
+                  </li>
                   <li>Sufficient balance to cover transaction fees</li>
                 </ul>
                 {createdOrderId && (
@@ -820,7 +828,9 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         </div>
       )}
 
-      {/* Checkout Header */}
+      {/* Rest of the UI - Checkout Header, Content, etc. remains the same */}
+      {/* ... (keeping the rest of your existing JSX for brevity) ... */}
+
       <div className="bg-white border-b border-border sticky top-0 z-40 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -834,34 +844,30 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
               </p>
             </div>
 
-            {/* Progress Indicator */}
             <div className="flex items-center gap-2 text-sm">
               <span
-                className={`px-3 py-1 rounded-full transition-all duration-300 ${
-                  currentStep === "shipping"
+                className={`px-3 py-1 rounded-full transition-all duration-300 ${currentStep === "shipping"
                     ? "bg-primaryGreen text-white shadow-lg scale-105"
                     : "bg-muted text-muted-foreground"
-                }`}
+                  }`}
               >
                 1. Shipping
               </span>
               <ChevronRight size={16} className="text-muted-foreground" />
               <span
-                className={`px-3 py-1 rounded-full transition-all duration-300 ${
-                  currentStep === "payment"
+                className={`px-3 py-1 rounded-full transition-all duration-300 ${currentStep === "payment"
                     ? "bg-primaryGreen text-white shadow-lg scale-105"
                     : "bg-muted text-muted-foreground"
-                }`}
+                  }`}
               >
                 2. Payment
               </span>
               <ChevronRight size={16} className="text-muted-foreground" />
               <span
-                className={`px-3 py-1 rounded-full transition-all duration-300 ${
-                  currentStep === "confirmation"
+                className={`px-3 py-1 rounded-full transition-all duration-300 ${currentStep === "confirmation"
                     ? "bg-primaryGreen text-white shadow-lg scale-105"
                     : "bg-muted text-muted-foreground"
-                }`}
+                  }`}
               >
                 3. Confirm
               </span>
@@ -870,10 +876,8 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         </div>
       </div>
 
-      {/* Checkout Content */}
       <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
           <div className="lg:col-span-2">
             {currentStep === "shipping" && (
               <div className="animate-in fade-in slide-in-from-left duration-500">
@@ -892,14 +896,12 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 </h2>
 
                 <div className="space-y-4">
-                  {/* M-Pesa Option */}
                   <div
                     onClick={() => setPaymentMethod("mpesa")}
-                    className={`p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
-                      paymentMethod === "mpesa"
+                    className={`p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${paymentMethod === "mpesa"
                         ? "border-primaryGreen bg-green-50 shadow-md scale-[1.02]"
                         : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-                    }`}
+                      }`}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -916,11 +918,10 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                         </div>
                       </div>
                       <div
-                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
-                          paymentMethod === "mpesa"
+                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${paymentMethod === "mpesa"
                             ? "border-primaryGreen bg-primaryGreen scale-110"
                             : "border-gray-300"
-                        }`}
+                          }`}
                       >
                         {paymentMethod === "mpesa" && (
                           <CheckCircle2 className="w-4 h-4 text-white" />
@@ -929,7 +930,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                     </div>
                   </div>
 
-                  {/* M-Pesa Phone Number Input */}
                   {paymentMethod === "mpesa" && (
                     <div className="ml-4 p-5 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl space-y-3 border border-green-100 animate-in fade-in slide-in-from-top duration-300">
                       <div>
@@ -956,66 +956,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       </div>
                     </div>
                   )}
-
-                  {/* Card Payment Option */}
-                  <div
-                    onClick={() => setPaymentMethod("card")}
-                    className={`p-4 border-2 rounded-xl cursor-pointer transition-all duration-200 ${
-                      paymentMethod === "card"
-                        ? "border-blue-500 bg-blue-50 shadow-md scale-[1.02]"
-                        : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center text-white shadow-md">
-                          <svg
-                            className="w-6 h-6"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
-                            />
-                          </svg>
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-900">
-                            Credit/Debit Card
-                          </h3>
-                          <p className="text-sm text-muted-foreground">
-                            Coming soon
-                          </p>
-                        </div>
-                      </div>
-                      <div
-                        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
-                          paymentMethod === "card"
-                            ? "border-blue-500 bg-blue-500 scale-110"
-                            : "border-gray-300"
-                        }`}
-                      >
-                        {paymentMethod === "card" && (
-                          <CheckCircle2 className="w-4 h-4 text-white" />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Payment Notice */}
-                  {paymentMethod === "card" && (
-                    <div className="ml-4 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100 animate-in fade-in slide-in-from-top duration-300">
-                      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                        <p className="text-sm text-yellow-800">
-                          Card payment is not yet available. Please use M-Pesa.
-                        </p>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 <div className="mt-6 pt-6 border-t">
@@ -1031,8 +971,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       onClick={handleCompletePayment}
                       disabled={
                         paymentStatus !== "idle" ||
-                        (paymentMethod === "mpesa" && !mpesaPhone) ||
-                        paymentMethod === "card"
+                        (paymentMethod === "mpesa" && !mpesaPhone)
                       }
                       className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       size="lg"
@@ -1122,7 +1061,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             )}
           </div>
 
-          {/* Order Summary Sidebar */}
           <div className="lg:col-span-1">
             <Card className="p-4 sm:p-6 sticky top-24 space-y-6 shadow-lg animate-in fade-in slide-in-from-right duration-500">
               <div>
@@ -1130,7 +1068,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Order Summary
                 </h3>
 
-                {/* Cart Items */}
                 <div className="space-y-3 pb-4 border-b border-border mb-4 max-h-64 overflow-y-auto">
                   {cartData.cartItems.map((item) => (
                     <div
@@ -1163,7 +1100,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   ))}
                 </div>
 
-                {/* Price Breakdown */}
                 <div className="space-y-3 pb-4 border-b border-border">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Subtotal</span>
@@ -1181,7 +1117,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </div>
                 </div>
 
-                {/* Total */}
                 <div className="flex justify-between items-center pt-4 bg-gradient-to-r from-green-50 to-emerald-50 -mx-6 px-6 py-4 rounded-lg">
                   <span className="font-bold text-lg text-primaryGreen">
                     Total
@@ -1192,7 +1127,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="space-y-2 sm:space-y-3">
                 {currentStep === "shipping" && (
                   <Button
@@ -1211,8 +1145,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       onClick={handleCompletePayment}
                       disabled={
                         paymentStatus !== "idle" ||
-                        (paymentMethod === "mpesa" && !mpesaPhone) ||
-                        paymentMethod === "card"
+                        (paymentMethod === "mpesa" && !mpesaPhone)
                       }
                       className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       size="lg"
