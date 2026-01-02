@@ -430,7 +430,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         if (paymentResult.checkoutRequestId) {
           checkPaymentStatus(paymentResult.checkoutRequestId);
         }
-      }, 3000); // Check every 3 seconds
+      }, 15000); // Check 5 times per minute
 
       setCheckStatusInterval(interval);
     } catch (err) {
