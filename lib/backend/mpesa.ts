@@ -239,7 +239,26 @@ export class MpesaService {
   }
 
   /**
-   * Handle M-Pesa callback
+   * Get failure reason from result code
+   */
+  private getFailureReason(resultCode: number): string {
+    switch (resultCode) {
+      case 1:
+      case 1001:
+        return 'INSUFFICIENT_FUNDS'
+      case 1032:
+        return 'USER_CANCELLED'
+      case 1037:
+        return 'TIMEOUT'
+      case 2001:
+        return 'INVALID_INITIATOR'
+      default:
+        return 'GENERAL_FAILURE'
+    }
+  }
+
+  /**
+   * Handle M-Pesa callback - ENHANCED VERSION
    */
   async handleCallback(callbackData: any) {
     try {
@@ -253,6 +272,12 @@ export class MpesaService {
         ResultDesc,
       } = stkCallback
 
+      console.log('[M-Pesa Callback] Processing:', {
+        CheckoutRequestID,
+        ResultCode,
+        ResultDesc
+      })
+
       // Find the M-Pesa payment record
       const mpesaPayment = await prisma.mpesaPayment.findUnique({
         where: { checkoutRequestId: CheckoutRequestID },
@@ -260,11 +285,11 @@ export class MpesaService {
       })
 
       if (!mpesaPayment) {
-        console.error('Payment not found for CheckoutRequestID:', CheckoutRequestID)
+        console.error('[M-Pesa Callback] Payment not found for CheckoutRequestID:', CheckoutRequestID)
         return { success: false, message: 'Payment not found' }
       }
 
-      // Process successful payment
+      // Process successful payment (ResultCode === 0)
       if (ResultCode === 0) {
         const callbackMetadata = stkCallback.CallbackMetadata?.Item || []
         
@@ -280,6 +305,12 @@ export class MpesaService {
         const phoneNumber = metadataMap.PhoneNumber?.toString()
         const amount = metadataMap.Amount
 
+        console.log('[M-Pesa Callback] Payment successful:', {
+          mpesaReceiptNumber,
+          amount,
+          phoneNumber
+        })
+
         // Update M-Pesa payment details
         await prisma.mpesaPayment.update({
           where: { id: mpesaPayment.id },
@@ -293,7 +324,7 @@ export class MpesaService {
           },
         })
 
-        // Update payment status
+        // Update payment status to COMPLETED
         await prisma.payment.update({
           where: { id: mpesaPayment.paymentId },
           data: {
@@ -302,6 +333,7 @@ export class MpesaService {
             completedAt: transactionDate,
             metadata: {
               mpesaCallback: callbackMetadata,
+              resultCode: ResultCode,
             },
           },
         })
@@ -315,15 +347,36 @@ export class MpesaService {
               paidAt: transactionDate,
             },
           })
+          
+          console.log('[M-Pesa Callback] Order updated to PAID:', mpesaPayment.payment.orderId)
         }
 
         return {
           success: true,
           message: 'Payment completed successfully',
           mpesaReceiptNumber,
+          resultCode: ResultCode,
         }
       } else {
-        // Payment failed
+        // Payment failed - determine specific failure reason
+        const failureReason = this.getFailureReason(ResultCode)
+        
+        console.log('[M-Pesa Callback] Payment failed:', {
+          ResultCode,
+          ResultDesc,
+          failureReason
+        })
+
+        // Log specific failure types
+        if (ResultCode === 1032) {
+          console.log('[M-Pesa Callback] User cancelled payment on phone')
+        } else if (ResultCode === 1 || ResultCode === 1001) {
+          console.log('[M-Pesa Callback] Insufficient funds in M-Pesa account')
+        } else if (ResultCode === 1037) {
+          console.log('[M-Pesa Callback] Request timeout')
+        }
+
+        // Update M-Pesa payment details with result code
         await prisma.mpesaPayment.update({
           where: { id: mpesaPayment.id },
           data: {
@@ -332,6 +385,7 @@ export class MpesaService {
           },
         })
 
+        // Update payment status to FAILED with detailed metadata
         await prisma.payment.update({
           where: { id: mpesaPayment.paymentId },
           data: {
@@ -339,18 +393,24 @@ export class MpesaService {
             metadata: {
               error: ResultDesc,
               resultCode: ResultCode,
+              failureReason: failureReason,
+              timestamp: new Date().toISOString(),
             },
           },
         })
+
+        // DO NOT update order to failed - keep it as PENDING for retry
+        // This allows users to retry payment for the same order
 
         return {
           success: false,
           message: ResultDesc || 'Payment failed',
           resultCode: ResultCode,
+          failureReason: failureReason,
         }
       }
     } catch (error: any) {
-      console.error('Callback handling error:', error)
+      console.error('[M-Pesa Callback] Error handling callback:', error)
       throw error
     }
   }
@@ -388,6 +448,7 @@ export class MpesaService {
         verified: statusResponse.ResultCode === '0',
         status: statusResponse.ResultCode === '0' ? 'completed' : 'pending',
         resultDesc: statusResponse.ResultDesc,
+        resultCode: statusResponse.ResultCode,
       }
     } catch (error: any) {
       console.error('Payment verification error:', error)
