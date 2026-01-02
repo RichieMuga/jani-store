@@ -1031,7 +1031,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                           Processing...
                         </>
                       ) : (
-                        `Pay KES {total.toFixed(2)}`
+                        `Pay KES ${total.toFixed(2)}`
                       )}
                     </Button>
                     <Button
