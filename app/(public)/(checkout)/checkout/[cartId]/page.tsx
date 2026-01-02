@@ -209,7 +209,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       const baseUrl =
         process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
       const response = await fetch(
-        `${baseUrl}/api/payments/mpesa/status?paymentId=${paymentId}&query=true`,
+        `${baseUrl}/api/payments/mpesa/check-status?paymentId=${paymentId}&query=true`,
       );
 
       const data = await response.json();
