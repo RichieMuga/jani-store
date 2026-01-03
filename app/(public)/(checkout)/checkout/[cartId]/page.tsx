@@ -200,7 +200,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     return `254${cleaned}`;
   };
 
-  const checkPaymentStatus = async (checkoutRequestId: string) => {
+  const checkPaymentStatus = async (checkoutRequestId: string, orderId: string) => {
     try {
       // Increment check count first
       const currentCount = statusCheckCount + 1;
@@ -256,10 +256,10 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             setCheckStatusInterval(null);
           }
           // Auto-redirect to order details page after 3 seconds
+          console.log("[Checkout] Payment successful, redirecting in 3 seconds to:", orderId);
           setTimeout(() => {
-            if (createdOrderId) {
-              window.location.href = `/orders/${createdOrderId}`;
-            }
+            console.log("[Checkout] Redirecting now to:", `/orders/${orderId}`);
+            window.location.href = `/orders/${orderId}`;
           }, 3000);
         } else if (resultCode === "1032") {
           // User cancelled
@@ -302,10 +302,10 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             clearInterval(checkStatusInterval);
             setCheckStatusInterval(null);
           }
+          console.log("[Checkout] Payment completed, redirecting in 3 seconds to:", orderId);
           setTimeout(() => {
-            if (createdOrderId) {
-              window.location.href = `/orders/${createdOrderId}`;
-            }
+            console.log("[Checkout] Redirecting now to:", `/orders/${orderId}`);
+            window.location.href = `/orders/${orderId}`;
           }, 3000);
         } else if (status === "FAILED") {
           setPaymentStatus("failed");
@@ -432,7 +432,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       // Step 3: Start polling for payment status using checkoutRequestId
       const interval = setInterval(() => {
         if (paymentResult.checkoutRequestId) {
-          checkPaymentStatus(paymentResult.checkoutRequestId);
+          checkPaymentStatus(paymentResult.checkoutRequestId, orderId);
         }
       }, 15000); // Check every 15 seconds
 
