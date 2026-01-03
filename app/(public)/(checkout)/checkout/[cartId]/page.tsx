@@ -255,9 +255,11 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             clearInterval(checkStatusInterval);
             setCheckStatusInterval(null);
           }
-          // Auto-close success modal and redirect after 3 seconds
+          // Auto-redirect to order details page after 3 seconds
           setTimeout(() => {
-            setCurrentStep("confirmation");
+            if (createdOrderId) {
+              window.location.href = `/orders/${createdOrderId}`;
+            }
           }, 3000);
         } else if (resultCode === "1032") {
           // User cancelled
@@ -301,7 +303,9 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
             setCheckStatusInterval(null);
           }
           setTimeout(() => {
-            setCurrentStep("confirmation");
+            if (createdOrderId) {
+              window.location.href = `/orders/${createdOrderId}`;
+            }
           }, 3000);
         } else if (status === "FAILED") {
           setPaymentStatus("failed");
@@ -651,14 +655,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       {paymentStatus === "success" && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
-            <button
-              onClick={() => setCurrentStep("confirmation")}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
-              aria-label="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
             <div className="text-center space-y-4">
               <div className="relative w-24 h-24 mx-auto">
                 <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full" />
@@ -672,6 +668,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   Payment Successful!
                 </h2>
                 <p className="text-gray-600">Your payment has been confirmed</p>
+                <p className="text-sm text-gray-500">Redirecting to your order...</p>
               </div>
 
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
@@ -685,13 +682,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </p>
                 )}
               </div>
-
-              <Button
-                onClick={() => setCurrentStep("confirmation")}
-                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
-              >
-                View Order
-              </Button>
             </div>
           </Card>
         </div>
@@ -1041,62 +1031,6 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       disabled={paymentStatus !== "idle"}
                     >
                       Back
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            )}
-
-            {currentStep === "confirmation" && (
-              <Card className="p-6 md:p-8 animate-in fade-in zoom-in duration-500 shadow-2xl">
-                <div className="text-center space-y-6">
-                  <div className="relative w-24 h-24 mx-auto">
-                    <div className="absolute inset-0 bg-gradient-to-br from-green-400 to-emerald-600 rounded-full animate-pulse" />
-                    <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
-                      <CheckCircle2 className="w-14 h-14 text-green-600" />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <h2 className="text-3xl font-bold text-gray-900">
-                      Order Confirmed!
-                    </h2>
-                    <p className="text-gray-600 text-lg">
-                      Your order has been placed and paid successfully
-                    </p>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 rounded-xl p-6 space-y-2">
-                    <p className="text-sm text-gray-600">Total Amount Paid</p>
-                    <p className="text-4xl font-bold text-primaryGreen">
-                      KES {total.toFixed(2)}
-                    </p>
-                  </div>
-
-                  {createdOrderId && (
-                    <p className="font-mono text-sm">
-                      Order ID:{" "}
-                      <span className="font-semibold">{createdOrderId}</span>
-                    </p>
-                  )}
-
-                  <div className="flex gap-3">
-                    <Button
-                      onClick={() =>
-                        (window.location.href = `/orders/${createdOrderId}`)
-                      }
-                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600"
-                      size="lg"
-                    >
-                      View Order
-                    </Button>
-                    <Button
-                      onClick={() => (window.location.href = "/")}
-                      variant="outline"
-                      size="lg"
-                      className="flex-1"
-                    >
-                      Shop More
                     </Button>
                   </div>
                 </div>
