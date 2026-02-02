@@ -20,6 +20,10 @@ const createOrderSchema = z
         }),
       )
       .min(1, "At least one item is required"),
+    // NEW: Payment info for payment-first flow
+    paymentStatus: z.string().optional(),
+    mpesaReceiptNumber: z.string().optional(),
+    checkoutRequestId: z.string().optional(),
   })
   .refine(
     (data) => {
@@ -46,6 +50,13 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const validated = createOrderSchema.parse(body);
+
+    console.log("[Orders API] Create order request:", {
+      userId: session.user.id,
+      itemCount: validated.items.length,
+      hasPaymentInfo: !!validated.mpesaReceiptNumber,
+      paymentStatus: validated.paymentStatus,
+    });
 
     // Validate shipping address if provided
     if (validated.shippingAddressId) {
@@ -98,7 +109,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Calculate subtotal
+    // Calculate subtotal and validate stock
     let subtotal = 0;
     const orderItemsData = validated.items.map((item) => {
       const product = products.find((p) => p.id === item.productId);
@@ -106,10 +117,10 @@ export async function POST(req: NextRequest) {
         throw new Error(`Product ${item.productId} not found`);
       }
 
-      // Check stock
+      // IMPORTANT: Check stock availability
       if (product.stockQuantity < item.quantity) {
         throw new Error(
-          `Insufficient stock for ${product.productName}. Available: ${product.stockQuantity}`,
+          `Insufficient stock for ${product.productName}. Available: ${product.stockQuantity}, Requested: ${item.quantity}`,
         );
       }
 
@@ -183,6 +194,16 @@ export async function POST(req: NextRequest) {
     const tax = 0; // TODO: Implement tax calculation if needed
     const totalPrice = subtotal + shippingCost + tax - discountAmount;
 
+    // CRITICAL: Determine if we should decrement stock now
+    // Only decrement stock if payment is already completed (payment-first flow)
+    const shouldDecrementStock = validated.paymentStatus === "COMPLETED";
+
+    console.log("[Orders API] Stock decrement decision:", {
+      shouldDecrementStock,
+      paymentStatus: validated.paymentStatus,
+      hasReceipt: !!validated.mpesaReceiptNumber,
+    });
+
     // Prepare order data
     const orderData: any = {
       userId: session.user.id,
@@ -192,7 +213,10 @@ export async function POST(req: NextRequest) {
       discountAmount,
       totalPrice,
       promoId: validated.promoId,
-      orderStatus: OrderStatus.PENDING,
+      // Set order status based on payment status
+      orderStatus: shouldDecrementStock
+        ? OrderStatus.PROCESSING
+        : OrderStatus.PENDING,
       orderItems: {
         create: orderItemsData,
       },
@@ -203,7 +227,6 @@ export async function POST(req: NextRequest) {
       orderData.shippingAddressId = validated.shippingAddressId;
     }
 
-    // If your Prisma schema has a pickupStationId field on Order model
     if (validated.pickupStationId) {
       orderData.pickupStationId = validated.pickupStationId;
     }
@@ -220,20 +243,37 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // Update product stock
-      for (const item of validated.items) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stockQuantity: {
-              decrement: item.quantity,
+      // CRITICAL: Only update stock if payment is completed
+      if (shouldDecrementStock) {
+        console.log(
+          "[Orders API] Decrementing stock for paid order:",
+          newOrder.id,
+        );
+
+        for (const item of validated.items) {
+          const updatedProduct = await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stockQuantity: {
+                decrement: item.quantity,
+              },
             },
-          },
-        });
+          });
+
+          console.log("[Orders API] Stock updated:", {
+            productId: item.productId,
+            decremented: item.quantity,
+            newStock: updatedProduct.stockQuantity,
+          });
+        }
+      } else {
+        console.log(
+          "[Orders API] Skipping stock decrement - payment not completed yet",
+        );
       }
 
-      // Update promo usage
-      if (promo) {
+      // Update promo usage only if payment is completed
+      if (promo && shouldDecrementStock) {
         await tx.promo.update({
           where: { id: promo.id },
           data: {
@@ -260,17 +300,43 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      // Clear user's cart
-      const cart = await tx.cart.findFirst({
-        where: { userId: session.user.id },
-      });
-      if (cart) {
-        await tx.cartItem.deleteMany({
-          where: { cartId: cart.id },
+      // Link payment if payment info is provided (payment-first flow)
+      if (validated.checkoutRequestId) {
+        console.log("[Orders API] Linking payment to order:", {
+          orderId: newOrder.id,
+          checkoutRequestId: validated.checkoutRequestId,
+        });
+
+        await tx.payment.updateMany({
+          where: {
+            gatewayReference: validated.checkoutRequestId,
+            userId: session.user.id,
+          },
+          data: {
+            orderId: newOrder.id,
+          },
         });
       }
 
+      // Clear user's cart only if payment is completed
+      if (shouldDecrementStock) {
+        const cart = await tx.cart.findFirst({
+          where: { userId: session.user.id },
+        });
+        if (cart) {
+          await tx.cartItem.deleteMany({
+            where: { cartId: cart.id },
+          });
+        }
+      }
+
       return newOrder;
+    });
+
+    console.log("[Orders API] Order created successfully:", {
+      orderId: order.id,
+      status: order.orderStatus,
+      stockDecremented: shouldDecrementStock,
     });
 
     return NextResponse.json(
@@ -290,7 +356,20 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    console.error("Error creating order:", error);
+
+    // Check if it's a stock availability error
+    if (
+      error instanceof Error &&
+      error.message.includes("Insufficient stock")
+    ) {
+      console.error("[Orders API] Stock availability error:", error.message);
+      return NextResponse.json(
+        { error: error.message },
+        { status: 409 }, // Conflict status code
+      );
+    }
+
+    console.error("[Orders API] Error creating order:", error);
     return NextResponse.json(
       {
         error:
