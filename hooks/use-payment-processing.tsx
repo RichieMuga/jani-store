@@ -68,7 +68,11 @@ export function usePaymentProcessing({
     return `254${cleaned}`;
   };
 
-  const createOrder = async (cartData: any, mpesaReceiptNumber?: string) => {
+  const createOrder = async (
+    cartData: any,
+    mpesaReceiptNumber?: string,
+    checkoutRequestId?: string,
+  ) => {
     if (!cartData) {
       throw new Error("Cart data not available");
     }
@@ -84,9 +88,10 @@ export function usePaymentProcessing({
       items: orderItems,
       shippingMethod: selectedShippingMethod,
       shippingCost: shippingCost || 0,
-      paymentMethod: "mpesa",
+      // CRITICAL: Mark as COMPLETED so stock gets decremented
       paymentStatus: "COMPLETED",
       mpesaReceiptNumber: mpesaReceiptNumber,
+      checkoutRequestId: checkoutRequestId, // To link payment to order
     };
 
     if (selectedShippingMethod === "home-delivery" && selectedAddressId) {
@@ -96,6 +101,8 @@ export function usePaymentProcessing({
     if (selectedShippingMethod === "pickup-station" && selectedStationId) {
       orderPayload.pickupStationId = selectedStationId;
     }
+
+    console.log("[Payment Hook] Creating order with payload:", orderPayload);
 
     const response = await fetch(`${baseUrl}/api/orders`, {
       method: "POST",
@@ -111,6 +118,7 @@ export function usePaymentProcessing({
     }
 
     const orderData = await response.json();
+    console.log("[Payment Hook] Order created successfully:", orderData);
 
     const orderId = orderData.data?.id;
 
@@ -134,6 +142,7 @@ export function usePaymentProcessing({
       setStatusCheckCount(currentCount);
 
       if (currentCount > maxStatusChecks) {
+        console.log("[Payment Hook] Max status checks reached");
         setPaymentStatus("failed");
         setPaymentError(
           "Payment timeout - please check your M-Pesa messages and contact support if payment was deducted.",
@@ -147,28 +156,46 @@ export function usePaymentProcessing({
 
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
+      console.log(
+        "[Payment Hook] Checking status with checkoutRequestId:",
+        checkoutRequestId,
+      );
+
       const response = await fetch(
         `${baseUrl}/api/payments/mpesa/check-status?checkoutRequestId=${checkoutRequestId}&query=true`,
       );
 
       if (!response.ok) {
+        console.error("[Payment Hook] Status check failed:", response.status);
         return;
       }
 
       const data = await response.json();
+
+      console.log("[Payment Hook] Payment status response:", data);
 
       if (data.mpesaStatus && data.mpesaStatus.ResultCode !== undefined) {
         const resultCode = data.mpesaStatus.ResultCode.toString();
         const resultDesc = data.mpesaStatus.ResultDesc;
         const mpesaReceiptNumber = data.mpesaStatus.MpesaReceiptNumber;
 
+        console.log("[Payment Hook] M-Pesa Result:", {
+          resultCode,
+          resultDesc,
+          mpesaReceiptNumber,
+        });
 
         if (resultCode === "0") {
           // Payment successful - NOW create the order
           setPaymentStatus("checking");
 
           try {
-            const orderId = await createOrder(cartData, mpesaReceiptNumber);
+            console.log("[Payment Hook] Payment confirmed! Creating order...");
+            const orderId = await createOrder(
+              cartData,
+              mpesaReceiptNumber,
+              checkoutRequestId, // Pass this to link payment to order
+            );
             setCreatedOrderId(orderId);
             setPaymentStatus("success");
 
@@ -178,10 +205,15 @@ export function usePaymentProcessing({
             }
 
             // Redirect to order details page after 3 seconds
+            console.log(
+              "[Payment Hook] Order created, redirecting in 3 seconds to:",
+              orderId,
+            );
             setTimeout(() => {
               window.location.href = `/orders/${orderId}`;
             }, 3000);
           } catch (orderError) {
+            console.error("[Payment Hook] Failed to create order:", orderError);
             setPaymentStatus("failed");
             setPaymentError(
               "Payment successful but order creation failed. Please contact support with your M-Pesa receipt: " +
@@ -231,6 +263,7 @@ export function usePaymentProcessing({
           setPaymentStatus("checking");
 
           try {
+            console.log("[Payment Hook] Payment completed, creating order...");
             const orderId = await createOrder(cartData);
             setCreatedOrderId(orderId);
             setPaymentStatus("success");
@@ -244,6 +277,7 @@ export function usePaymentProcessing({
               window.location.href = `/orders/${orderId}`;
             }, 3000);
           } catch (orderError) {
+            console.error("[Payment Hook] Failed to create order:", orderError);
             setPaymentStatus("failed");
             setPaymentError(
               "Payment successful but order creation failed. Please contact support.",
@@ -283,6 +317,8 @@ export function usePaymentProcessing({
     try {
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
+      console.log("[Payment Hook] Initiating M-Pesa payment (no order yet)...");
+
       // Initiate M-Pesa payment WITHOUT creating order first
       const paymentResponse = await fetch(
         `${baseUrl}/api/payments/mpesa/initiate`,
@@ -304,6 +340,7 @@ export function usePaymentProcessing({
         throw new Error(paymentResult.error || "Failed to initiate payment");
       }
 
+      console.log("[Payment Hook] M-Pesa payment initiated:", paymentResult);
       setPaymentData(paymentResult);
       setPaymentStatus("pending");
 
@@ -320,6 +357,7 @@ export function usePaymentProcessing({
 
       setCheckStatusInterval(interval);
     } catch (err) {
+      console.error("[Payment Hook] Payment initiation error:", err);
       setPaymentStatus("failed");
       setPaymentError(
         err instanceof Error ? err.message : "Failed to initiate payment",
