@@ -156,7 +156,7 @@ export default async function ProductPage({
     images: product.images
       .sort((a, b) => a.orderIndex - b.orderIndex)
       .map(img => {
-        const url = `https://${img.imageUrl}`
+        const url = `${img.imageUrl}`
         console.log('Processing image:', url) // Debug log
         return url
       }),
