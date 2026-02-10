@@ -15,6 +15,36 @@ const createCategorySchema = z.object({
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
+    const slug = searchParams.get("slug");
+
+    // If slug is provided, do direct lookup (scalable)
+    if (slug) {
+      const category = await prisma.category.findUnique({
+        where: { slug },
+        include: {
+          _count: {
+            select: {
+              products: true,
+              promoCategories: true,
+            },
+          },
+        },
+      });
+
+      if (!category) {
+        return NextResponse.json(
+          { data: null, error: "Category not found" },
+          { status: 404 }
+        );
+      }
+
+      return NextResponse.json({
+        data: [category], // Return as array for consistent frontend handling
+        pagination: null, // No pagination needed for single record
+      });
+    }
+
+    // Otherwise, proceed with list/search logic
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "10");
     const search = searchParams.get("search");
