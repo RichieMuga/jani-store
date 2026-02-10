@@ -1,7 +1,7 @@
 "use client";
 
 import { useDispatch, useSelector } from "react-redux";
-import { usePathname } from 'next/navigation';
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { IoMenu } from "react-icons/io5";
 import { FaRegUser } from "react-icons/fa";
@@ -9,13 +9,16 @@ import { MdKeyboardArrowRight, MdOutlineShoppingCart } from "react-icons/md";
 
 import Logo from "@/public/jani_logo.svg";
 import NavbarMenuModal from "@/app/common/modals/navbarMenuModal";
-import SearchBar from "@/app/common/search/searchBar";
-import { RootState } from "@/lib/frontend/store"; // Import RootState type
-import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice"; // Import the toggleModal action
+import { RootState } from "@/lib/frontend/store";
+import { toggleModal } from "@/lib/frontend/features/modals/mobileModalSlice";
+import MobileSearchBarComponent from "@/app/common/search/mobileSearchBar";
+import Link from "next/link";
 
 export default function Navbar() {
   const dispatch = useDispatch();
-  const isModalOpen = useSelector((state: RootState) => state.mobileModal.isModalOpen); // Get modal state from Redux
+  const isModalOpen = useSelector(
+    (state: RootState) => state.mobileModal.isModalOpen,
+  ); // Get modal state from Redux
   const pathname = usePathname();
 
   const handleToggleModal = () => {
@@ -23,11 +26,13 @@ export default function Navbar() {
   };
 
   // Paths where the navbar should be hidden
-  const hideNavbarPaths = ['/checkout', '/signup', '/auth', '/payment'];
-  const shouldHideNavbar = hideNavbarPaths.some(path => pathname.startsWith(path));
+  const hideNavbarPaths = ["/checkout", "/signup", "/auth", "/payment"];
+  const shouldHideNavbar = hideNavbarPaths.some((path) =>
+    pathname.startsWith(path),
+  );
 
   // Check if the current path starts with '/cart'
-  const shouldShowSearchBar = !pathname.startsWith('/cart');
+  const shouldShowSearchBar = !pathname.startsWith("/cart");
 
   if (shouldHideNavbar) {
     return null;
@@ -42,7 +47,9 @@ export default function Navbar() {
             <button onClick={handleToggleModal}>
               <IoMenu size={30} />
             </button>
-            <Image src={Logo} alt="jani_logo" />
+            <Link href={"/"}>
+              <Image src={Logo} alt="jani_logo" />
+            </Link>
           </div>
         </div>
         <div className="flex gap-2">
@@ -58,8 +65,7 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-      {shouldShowSearchBar && <SearchBar />}
+      {shouldShowSearchBar && <MobileSearchBarComponent />}
     </nav>
   );
 }
-
