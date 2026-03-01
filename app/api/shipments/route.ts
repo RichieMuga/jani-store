@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { requireAuth, requireRole } from "@/lib/backend/auth-middleware";
 import { z } from "zod";
+import { Messages } from "@/lib/backend/messages";
 
 // =====================================
 // VALIDATION SCHEMAS
@@ -9,17 +10,19 @@ import { z } from "zod";
 
 const createShipmentSchema = z.object({
   orderId: z.string().min(1, "Order ID is required"),
-  carrier: z.enum([
-    "DHL",
-    "FEDEX",
-    "UPS",
-    "ARAMEX",
-    "POSTA_KENYA",
-    "G4S",
-    "FARGO",
-    "SENDY",
-    "CUSTOM",
-  ]).default("CUSTOM"),
+  carrier: z
+    .enum([
+      "DHL",
+      "FEDEX",
+      "UPS",
+      "ARAMEX",
+      "POSTA_KENYA",
+      "G4S",
+      "FARGO",
+      "SENDY",
+      "CUSTOM",
+    ])
+    .default("CUSTOM"),
   carrierName: z.string().optional(),
   trackingNumber: z.string().optional(),
   estimatedDelivery: z.string().datetime().optional(),
@@ -34,7 +37,12 @@ const createShipmentSchema = z.object({
   dimensions: z.string().optional(),
   packageCount: z.number().int().min(1).default(1),
   notes: z.string().optional(),
-  metadata: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])).optional()
+  metadata: z
+    .record(
+      z.string(),
+      z.union([z.string(), z.number(), z.boolean(), z.null()]),
+    )
+    .optional(),
 });
 
 // =====================================
@@ -91,7 +99,8 @@ export async function GET(req: NextRequest) {
     // Apply additional filters
     if (status) filter.status = status;
     if (orderId) filter.orderId = orderId;
-    if (trackingNumber) filter.trackingNumber = { contains: trackingNumber, mode: "insensitive" };
+    if (trackingNumber)
+      filter.trackingNumber = { contains: trackingNumber, mode: "insensitive" };
     if (carrier) filter.carrier = carrier;
 
     const [shipments, total] = await Promise.all([
@@ -156,7 +165,7 @@ export async function GET(req: NextRequest) {
     console.error("Error fetching shipments:", error);
     return NextResponse.json(
       { error: "Failed to fetch shipments" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -177,6 +186,7 @@ export async function POST(req: NextRequest) {
       where: { id: validated.orderId },
       include: {
         shippingAddress: true,
+        user: { select: { id: true } },
         orderItems: {
           include: {
             product: {
@@ -190,21 +200,18 @@ export async function POST(req: NextRequest) {
     });
 
     if (!order) {
-      return NextResponse.json(
-        { error: "Order not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
     // If seller, verify they own at least one product in the order
     if (authCheck.user.role === "SELLER") {
       const ownsStore = order.orderItems.some(
-        (item) => item.product.store.userId === authCheck.user.id
+        (item) => item.product.store.userId === authCheck.user.id,
       );
       if (!ownsStore) {
         return NextResponse.json(
           { error: "Unauthorized to create shipment for this order" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }
@@ -217,7 +224,7 @@ export async function POST(req: NextRequest) {
     if (existingShipment) {
       return NextResponse.json(
         { error: "Shipment already exists for this order" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -282,21 +289,28 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    await Messages.orderShipped(
+      order.user.id,
+      validated.orderId,
+      validated.trackingNumber ?? "Pending",
+      shipment.id,
+    );
+
     return NextResponse.json(
       { message: "Shipment created successfully", data: shipment },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.flatten().fieldErrors },
-        { status: 400 }
+        { status: 400 },
       );
     }
     console.error("Error creating shipment:", error);
     return NextResponse.json(
       { error: "Failed to create shipment" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
