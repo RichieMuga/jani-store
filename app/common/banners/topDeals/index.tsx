@@ -1,7 +1,6 @@
 import { GreenBackgroundTitle } from "@/app/common/titles/greenBackground";
 import ProductCard from "@/app/common/cards/productCard";
 import { ClientCarousel } from "@/app/common/carousels/clientCarousel";
-import { cookies, headers } from "next/headers";
 
 type ProductImage = {
   id: string;
@@ -39,19 +38,10 @@ type ApiResponse = {
   };
 };
 
-type WishlistResponse = {
-  data: Array<{ productId: string }>;
-  pagination: {
-    total: number;
-    totalPages: number;
-  };
-};
-
 async function getProducts(): Promise<Product[]> {
   try {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-    // ISR cache is fine here - no user data
     const res = await fetch(`${apiUrl}/api/products?page=1&limit=10`, {
       next: { revalidate: 60 },
     });
@@ -66,44 +56,8 @@ async function getProducts(): Promise<Product[]> {
   }
 }
 
-async function getWishlistedIds(): Promise<Set<string>> {
-  try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
-
-    // Forward cookies so the API can authenticate the request
-    const cookieStore = await cookies();
-    const headersList = await headers();
-
-    // Fetch all wishlisted IDs - only grab what we need
-    // If the user has a huge wishlist, add limit=999 or create a dedicated ?idsOnly endpoint
-    const res = await fetch(`${apiUrl}/api/wishlists?page=1&limit=999`, {
-      cache: "no-store", // always fresh - user specific
-      headers: {
-        Cookie: cookieStore.toString(),
-        // Forward any auth headers (e.g. bearer token) if your auth uses headers
-        Authorization: headersList.get("authorization") ?? "",
-      },
-    });
-
-    // If unauthenticated just return empty set - no wishlists for guests
-    if (res.status === 401 || !res.ok) return new Set();
-
-    const data: WishlistResponse = await res.json();
-
-    // Build a Set for O(1) lookups instead of O(n) array.includes()
-    return new Set(data.data.map((item) => item.productId));
-  } catch (error) {
-    console.error("Error fetching wishlist:", error);
-    return new Set();
-  }
-}
-
 export default async function TopDeals() {
-  // Fetch both in parallel
-  const [products, wishlistedIds] = await Promise.all([
-    getProducts(),
-    getWishlistedIds(),
-  ]);
+  const products = await getProducts();
 
   const getCoverImage = (images: ProductImage[]) => {
     const coverImage = images.find((img) => img.isCover);
@@ -150,7 +104,7 @@ export default async function TopDeals() {
                     ? product._count.orderItems
                     : undefined
                 }
-                isWishlisted={wishlistedIds.has(product.id)} // O(1) lookup
+              // isWishlisted is now resolved client-side inside ProductCard
               />
             </div>
           ))}
