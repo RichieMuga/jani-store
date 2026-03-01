@@ -76,6 +76,15 @@ enum ShipmentCarrier {
   CUSTOM
 }
 
+enum MessageCategory {
+  ORDERS
+  SHIPPING
+  SUPPORT
+  PAYMENTS
+  PROMOTIONS
+  GENERAL
+}
+
 // =====================================
 // MODELS
 // =====================================
@@ -173,6 +182,7 @@ model User {
   shippingAddresses ShippingAddress[]
   payments          Payment[]
   usedPromos        UserPromoUsage[]
+  messages          Message[]
 
   @@index([email])
 }
@@ -411,6 +421,7 @@ model Order {
   shipment        Shipment?
   orderItems      OrderItem[]
   payments        Payment[]
+  messages        Message[]
 
   @@index([userId])
   @@index([shippingAddressId])
@@ -492,6 +503,7 @@ model Payment {
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   order          Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
   refunds        Refund[]
+  messages       Message[]
   
   @@index([paymentId])
   @@index([userId])
@@ -756,6 +768,7 @@ model Shipment {
   pickupStation         PickupStation? @relation(fields: [pickupStationId], references: [id])
   order                 Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   trackingEvents        ShipmentTracking[]
+  messages              Message[]
   
   @@index([orderId])
   @@index([trackingNumber])
@@ -828,3 +841,33 @@ model ShipmentTracking {
   @@map("shipment_tracking")
 }
 
+model Message {
+  id        String          @id @default(cuid())
+  userId    String
+  from      String          // e.g. "Order Confirmation"
+  email     String          // e.g. "orders@yourstore.com"
+  subject   String
+  preview   String          @db.Text
+  body      String?         @db.Text
+  category  MessageCategory
+  read      Boolean         @default(false)
+  starred   Boolean         @default(false)
+  
+  // Optional links to related records
+  orderId   String?
+  paymentId String?
+  shipmentId String?
+  
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     Order?          @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  payment   Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  shipment  Shipment?       @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([category])
+  @@index([read])
+  @@map("messages")
+}
