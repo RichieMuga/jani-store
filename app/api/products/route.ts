@@ -56,6 +56,10 @@ export async function GET(req: NextRequest) {
 
     const skip = (page - 1) * limit;
 
+    // Soft auth check - never block unauthenticated users on GET
+    const authCheck = await requireAuth(req);
+    const userId = authCheck instanceof NextResponse ? null : authCheck.user?.id ?? null;
+
     // Build where clause
     const where: any = {};
 
@@ -115,14 +119,10 @@ export async function GET(req: NextRequest) {
             orderBy: { orderIndex: "asc" },
           },
           productColorMapping: {
-            include: {
-              color: true,
-            },
+            include: { color: true },
           },
           productSizeMapping: {
-            include: {
-              size: true,
-            },
+            include: { size: true },
           },
           productFeatureMapping: true,
           _count: {
@@ -132,14 +132,24 @@ export async function GET(req: NextRequest) {
               wishlist: true,
             },
           },
+          // Only join wishlist table if user is authenticated
+          wishlist: userId
+            ? { where: { userId }, select: { id: true } }
+            : false,
         },
       }),
       prisma.product.count({ where }),
     ]);
 
+    // Attach isWishlisted and strip the raw wishlist array from response
+    const productsWithWishlist = products.map(({ wishlist, ...product }) => ({
+      ...product,
+      isWishlisted: userId ? (wishlist?.length ?? 0) > 0 : false,
+    }));
+
     return NextResponse.json({
       success: true,
-      data: products,
+      data: productsWithWishlist,
       pagination: {
         page,
         limit,
