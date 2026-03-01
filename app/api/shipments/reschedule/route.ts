@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { requireRole } from "@/lib/backend/auth-middleware";
-import z from "zod"
-// =====================================
-// POST /api/shipments/[id]/reschedule - Reschedule failed delivery
-// =====================================
+import { z } from "zod";
+import { Messages } from "@/lib/backend/messages";
+
 const rescheduleSchema = z.object({
   newEstimatedDelivery: z.string().datetime(),
   reason: z.string().min(1, "Reason is required"),
@@ -13,7 +12,7 @@ const rescheduleSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const authCheck = await requireRole(req, ["ADMIN", "SELLER"]);
   if (authCheck instanceof NextResponse) return authCheck;
@@ -30,9 +29,7 @@ export async function POST(
             orderItems: {
               include: {
                 product: {
-                  include: {
-                    store: true,
-                  },
+                  include: { store: true },
                 },
               },
             },
@@ -44,37 +41,36 @@ export async function POST(
     if (!shipment) {
       return NextResponse.json(
         { error: "Shipment not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    // Authorization check for sellers
     if (authCheck.user.role === "SELLER") {
       const ownsStore = shipment.order.orderItems.some(
-        (item) => item.product.store.userId === authCheck.user.id
+        (item) => item.product.store.userId === authCheck.user.id,
       );
       if (!ownsStore) {
         return NextResponse.json(
           { error: "Unauthorized to reschedule this shipment" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }
 
-    // Check if shipment can be rescheduled
     const rescheduleableStatuses = ["FAILED", "OUT_FOR_DELIVERY", "IN_TRANSIT"];
     if (!rescheduleableStatuses.includes(shipment.status)) {
       return NextResponse.json(
         { error: `Cannot reschedule shipment with status: ${shipment.status}` },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Update shipment
+    const newDate = new Date(validated.newEstimatedDelivery);
+
     const updatedShipment = await prisma.shipment.update({
       where: { id: params.id },
       data: {
-        estimatedDelivery: new Date(validated.newEstimatedDelivery),
+        estimatedDelivery: newDate,
         rescheduleCount: { increment: 1 },
         lastRescheduledAt: new Date(),
         rescheduleReason: validated.reason,
@@ -84,27 +80,31 @@ export async function POST(
         order: {
           include: {
             user: {
-              select: {
-                id: true,
-                email: true,
-                name: true,
-              },
+              select: { id: true, email: true, name: true },
             },
           },
         },
       },
     });
 
-    // Create tracking event
     await prisma.shipmentTracking.create({
       data: {
         shipmentId: params.id,
         status: shipment.status,
         location: shipment.deliveryAddress || "Unknown",
-        description: `Delivery rescheduled. Reason: ${validated.reason}. New estimated delivery: ${new Date(validated.newEstimatedDelivery).toLocaleDateString()}`,
+        description: `Delivery rescheduled. Reason: ${validated.reason}. New estimated delivery: ${newDate.toLocaleDateString()}`,
         timestamp: new Date(),
       },
     });
+
+    // 👇 Notify the customer about the reschedule
+    await Messages.deliveryRescheduled(
+      updatedShipment.order.userId,
+      shipment.orderId,
+      shipment.id,
+      newDate,
+      validated.reason,
+    );
 
     return NextResponse.json({
       message: "Shipment rescheduled successfully",
@@ -114,14 +114,13 @@ export async function POST(
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.flatten().fieldErrors },
-        { status: 400 }
+        { status: 400 },
       );
     }
     console.error("Error rescheduling shipment:", error);
     return NextResponse.json(
       { error: "Failed to reschedule shipment" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
-

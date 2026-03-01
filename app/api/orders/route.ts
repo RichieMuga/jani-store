@@ -3,6 +3,7 @@ import { prisma } from "@/lib/backend/prisma";
 import { requireAuth } from "@/lib/backend/auth-middleware";
 import { z } from "zod";
 import { OrderStatus, UserRole } from "@prisma/client";
+import { Messages } from "@/lib/backend/messages";
 
 // Validation schemas
 const createOrderSchema = z
@@ -50,13 +51,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const validated = createOrderSchema.parse(body);
-
-    console.log("[Orders API] Create order request:", {
-      userId: session.user.id,
-      itemCount: validated.items.length,
-      hasPaymentInfo: !!validated.mpesaReceiptNumber,
-      paymentStatus: validated.paymentStatus,
-    });
 
     // Validate shipping address if provided
     if (validated.shippingAddressId) {
@@ -243,6 +237,29 @@ export async function POST(req: NextRequest) {
         },
       });
 
+      if (shouldDecrementStock) {
+        await Messages.orderConfirmed(
+          session.user.id,
+          order.id,
+          `#${order.id.slice(-8).toUpperCase()}`,
+        );
+
+        if (validated.promoId && promo) {
+          await Messages.promoApplied(
+            session.user.id,
+            order.id,
+            promo.promoCode,
+            discountAmount.toString(),
+          );
+        }
+      } else {
+        await Messages.orderPending(
+          session.user.id,
+          order.id,
+          `#${order.id.slice(-8).toUpperCase()}`,
+        );
+      }
+
       // CRITICAL: Only update stock if payment is completed
       if (shouldDecrementStock) {
         console.log(
@@ -333,12 +350,6 @@ export async function POST(req: NextRequest) {
       return newOrder;
     });
 
-    console.log("[Orders API] Order created successfully:", {
-      orderId: order.id,
-      status: order.orderStatus,
-      stockDecremented: shouldDecrementStock,
-    });
-
     return NextResponse.json(
       {
         message: "Order created successfully",
@@ -362,14 +373,12 @@ export async function POST(req: NextRequest) {
       error instanceof Error &&
       error.message.includes("Insufficient stock")
     ) {
-      console.error("[Orders API] Stock availability error:", error.message);
       return NextResponse.json(
         { error: error.message },
         { status: 409 }, // Conflict status code
       );
     }
 
-    console.error("[Orders API] Error creating order:", error);
     return NextResponse.json(
       {
         error:

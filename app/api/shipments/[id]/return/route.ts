@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { z } from "zod";
 import { requireAuth } from "@/lib/backend/auth-middleware";
+import { Messages } from "@/lib/backend/messages";
 
 // =====================================
 // POST /api/shipments/[id]/return - Request or process return
@@ -15,7 +16,7 @@ const returnSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
@@ -47,20 +48,24 @@ export async function POST(
     if (!shipment) {
       return NextResponse.json(
         { error: "Shipment not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     // Authorization check
-    const isCustomer = session.user.role === "USER" && shipment.order.userId === session.user.id;
-    const isSeller = session.user.role === "SELLER" && 
-      shipment.order.orderItems.some((item) => item.product.store.userId === session.user.id);
+    const isCustomer =
+      session.user.role === "USER" && shipment.order.userId === session.user.id;
+    const isSeller =
+      session.user.role === "SELLER" &&
+      shipment.order.orderItems.some(
+        (item) => item.product.store.userId === session.user.id,
+      );
     const isAdmin = session.user.role === "ADMIN";
 
     if (!isCustomer && !isSeller && !isAdmin) {
       return NextResponse.json(
         { error: "Unauthorized to process return for this shipment" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -68,7 +73,7 @@ export async function POST(
     if (!["DELIVERED", "OUT_FOR_DELIVERY"].includes(shipment.status)) {
       return NextResponse.json(
         { error: "Only delivered shipments can be returned" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -95,6 +100,14 @@ export async function POST(
         },
       });
 
+      // update user inbox on website
+      await Messages.returnRequested(
+        session.user.id,
+        shipment.orderId,
+        shipment.id,
+        validated.reason,
+      );
+
       return NextResponse.json({
         message: "Return request submitted successfully. Awaiting approval.",
         data: updatedShipment,
@@ -106,7 +119,7 @@ export async function POST(
       if (!shipment.returnRequested) {
         return NextResponse.json(
           { error: "No return request found for this shipment" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -152,6 +165,14 @@ export async function POST(
           timestamp: new Date(),
         },
       });
+      
+      // send message to user inbox 
+      await Messages.returnApproved(
+        shipment.order.userId,
+        shipment.orderId,
+        shipment.id,
+        returnTrackingNumber,
+      );
 
       return NextResponse.json({
         message: "Return approved successfully",
@@ -162,19 +183,19 @@ export async function POST(
 
     return NextResponse.json(
       { error: "Invalid return operation" },
-      { status: 400 }
+      { status: 400 },
     );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.flatten().fieldErrors },
-        { status: 400 }
+        { status: 400 },
       );
     }
     console.error("Error processing return:", error);
     return NextResponse.json(
       { error: "Failed to process return" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
