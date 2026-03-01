@@ -3,6 +3,7 @@ import { prisma } from "@/lib/backend/prisma";
 import { requireAuth } from "@/lib/backend/auth-middleware";
 import { z } from "zod";
 import { OrderStatus, UserRole } from "@prisma/client";
+import { Messages } from "@/lib/backend/messages";
 
 // Validation schema
 const updateOrderSchema = z.object({
@@ -13,7 +14,7 @@ const updateOrderSchema = z.object({
 // GET /api/orders/[orderId] - Get single order
 export async function GET(
   req: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: { orderId: string } },
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
@@ -54,7 +55,7 @@ export async function GET(
           },
         },
         payments: true,
-        shipment: {  // ← ADD THIS
+        shipment: {
           include: {
             trackingEvents: {
               orderBy: { timestamp: "desc" },
@@ -66,10 +67,7 @@ export async function GET(
     });
 
     if (!order) {
-      return NextResponse.json(
-        { error: "Order not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
     // Authorization check
@@ -77,7 +75,7 @@ export async function GET(
       if (order.userId !== session.user.id) {
         return NextResponse.json(
           { error: "Unauthorized to view this order" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     } else if (session.user.role === UserRole.SELLER) {
@@ -88,12 +86,12 @@ export async function GET(
       });
       const sellerStoreIds = sellerStores.map((s) => s.id);
       const hasAccess = order.orderItems.some((item) =>
-        sellerStoreIds.includes(item.product.storeId)
+        sellerStoreIds.includes(item.product.storeId),
       );
       if (!hasAccess) {
         return NextResponse.json(
           { error: "Unauthorized to view this order" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }
@@ -103,7 +101,7 @@ export async function GET(
     console.error("Error fetching order:", error);
     return NextResponse.json(
       { error: "Failed to fetch order" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -111,7 +109,7 @@ export async function GET(
 // PATCH /api/orders/[orderId] - Update order
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: { orderId: string } },
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
@@ -134,21 +132,19 @@ export async function PATCH(
             },
           },
         },
+        shipment: true,
       },
     });
 
     if (!order) {
-      return NextResponse.json(
-        { error: "Order not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
     // Authorization check
     if (session.user.role === UserRole.USER) {
       return NextResponse.json(
         { error: "Users cannot update orders" },
-        { status: 403 }
+        { status: 403 },
       );
     } else if (session.user.role === UserRole.SELLER) {
       // Check if seller owns any product in the order
@@ -158,12 +154,12 @@ export async function PATCH(
       });
       const sellerStoreIds = sellerStores.map((s) => s.id);
       const hasAccess = order.orderItems.some((item) =>
-        sellerStoreIds.includes(item.product.storeId)
+        sellerStoreIds.includes(item.product.storeId),
       );
       if (!hasAccess) {
         return NextResponse.json(
           { error: "Unauthorized to update this order" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     }
@@ -193,7 +189,7 @@ export async function PATCH(
             },
           },
         },
-        shipment: {  // ← ADD THIS
+        shipment: {
           include: {
             trackingEvents: {
               orderBy: { timestamp: "desc" },
@@ -204,6 +200,24 @@ export async function PATCH(
       },
     });
 
+    if (validated.orderStatus) {
+      switch (validated.orderStatus) {
+        case "PROCESSING":
+          await Messages.orderProcessing(order.userId, orderId);
+          break;
+        case "DELIVERED":
+          await Messages.orderDelivered(
+            order.userId,
+            orderId,
+            order.shipment?.id ?? "",
+          );
+          break;
+        case "CANCELLED":
+          await Messages.orderCancelled(order.userId, orderId);
+          break;
+      }
+    }
+
     return NextResponse.json({
       message: "Order updated successfully",
       data: updatedOrder,
@@ -212,13 +226,13 @@ export async function PATCH(
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
     console.error("Error updating order:", error);
     return NextResponse.json(
       { error: "Failed to update order" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -226,7 +240,7 @@ export async function PATCH(
 // DELETE /api/orders/[orderId] - Cancel order
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: { orderId: string } },
 ) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
@@ -244,10 +258,7 @@ export async function DELETE(
     });
 
     if (!order) {
-      return NextResponse.json(
-        { error: "Order not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
     // Authorization check
@@ -255,22 +266,25 @@ export async function DELETE(
       if (order.userId !== session.user.id) {
         return NextResponse.json(
           { error: "Unauthorized to cancel this order" },
-          { status: 403 }
+          { status: 403 },
         );
       }
     } else if (session.user.role === UserRole.SELLER) {
       return NextResponse.json(
         { error: "Sellers cannot cancel orders" },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
     // Check if order can be cancelled
-    const nonCancellableStatuses: OrderStatus[] = [OrderStatus.SHIPPED, OrderStatus.DELIVERED];
+    const nonCancellableStatuses: OrderStatus[] = [
+      OrderStatus.SHIPPED,
+      OrderStatus.DELIVERED,
+    ];
     if (nonCancellableStatuses.includes(order.orderStatus)) {
       return NextResponse.json(
         { error: "Cannot cancel order that has been shipped or delivered" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -299,6 +313,8 @@ export async function DELETE(
       return updated;
     });
 
+    await Messages.orderCancelled(session.user.id, orderId);
+
     return NextResponse.json({
       message: "Order cancelled successfully",
       data: cancelledOrder,
@@ -307,7 +323,7 @@ export async function DELETE(
     console.error("Error cancelling order:", error);
     return NextResponse.json(
       { error: "Failed to cancel order" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
