@@ -4,7 +4,17 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, CheckCircle2, Package, MapPin, Phone, Mail, Clock } from "lucide-react";
+import {
+  Loader2,
+  CheckCircle2,
+  Package,
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+} from "lucide-react";
+import { openLoginModal } from "@/lib/frontend/features/modals/loginModalSlice";
+import { useDispatch } from "react-redux";
 
 interface OrderDetailsPageProps {
   params: {
@@ -80,15 +90,20 @@ interface PickupStation {
 export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const { orderId } = params;
   const [orderData, setOrderData] = useState<OrderData | null>(null);
-  const [shippingInfo, setShippingInfo] = useState<ShippingAddress | PickupStation | null>(null);
+  const [shippingInfo, setShippingInfo] = useState<
+    ShippingAddress | PickupStation | null
+  >(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
+  
+  const dispatch = useDispatch();
+  
   useEffect(() => {
     const fetchOrderData = async () => {
       try {
         setLoading(true);
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+        const baseUrl =
+          process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
         // Fetch order data
         const orderResponse = await fetch(`${baseUrl}/api/orders/${orderId}`);
@@ -101,7 +116,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         // Fetch shipping info based on what's available
         if (orderResult.data.shippingAddressId) {
           const addressResponse = await fetch(
-            `${baseUrl}/api/shipping-addresses/${orderResult.data.shippingAddressId}`
+            `${baseUrl}/api/shipping-addresses/${orderResult.data.shippingAddressId}`,
           );
           if (addressResponse.ok) {
             const addressResult = await addressResponse.json();
@@ -109,7 +124,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }
         } else if (orderResult.data.pickupStationId) {
           const stationResponse = await fetch(
-            `${baseUrl}/api/pickup-stations/${orderResult.data.pickupStationId}`
+            `${baseUrl}/api/pickup-stations/${orderResult.data.pickupStationId}`,
           );
           if (stationResponse.ok) {
             const stationResult = await stationResponse.json();
@@ -117,6 +132,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           }
         }
       } catch (err) {
+        dispatch(openLoginModal());
         setError(err instanceof Error ? err.message : "An error occurred");
         console.error("[Order Details] Error fetching data:", err);
       } finally {
@@ -161,7 +177,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-50">
         <div className="text-center space-y-4">
           <Loader2 className="w-12 h-12 animate-spin mx-auto text-primaryGreen" />
-          <p className="text-lg font-medium text-gray-700">Loading order details...</p>
+          <p className="text-lg font-medium text-gray-700">
+            Loading order details...
+          </p>
         </div>
       </div>
     );
@@ -175,8 +193,13 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             <Package className="w-8 h-8 text-red-600" />
           </div>
           <h2 className="text-2xl font-bold text-red-600">Error</h2>
-          <p className="text-gray-600">{error || "Failed to load order data"}</p>
-          <Button onClick={() => window.location.reload()} className="bg-red-600 hover:bg-red-700">
+          <p className="text-gray-600">
+            {error || "Failed to load order data"}
+          </p>
+          <Button
+            onClick={() => window.location.reload()}
+            className="bg-red-600 hover:bg-red-700"
+          >
             Retry
           </Button>
         </Card>
@@ -201,7 +224,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
                   Your order is confirmed!
                 </h1>
-                <p className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border mt-2 ${getStatusColor(orderData.orderStatus)}`}>
+                <p
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border mt-2 ${getStatusColor(orderData.orderStatus)}`}
+                >
                   {orderData.orderStatus}
                 </p>
               </div>
@@ -212,12 +237,14 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 Thank you, {orderData.user.firstName} {orderData.user.lastName}!
               </h2>
               <p className="text-gray-600">
-                For shopping with Jani Store. Your order has been confirmed and will be{" "}
+                For shopping with Jani Store. Your order has been confirmed and
+                will be{" "}
                 {isPickupStation ? (
                   <span>ready for pickup at your selected station</span>
                 ) : (
                   <span>
-                    shipped in the next <span className="font-semibold">4 days</span>
+                    shipped in the next{" "}
+                    <span className="font-semibold">4 days</span>
                   </span>
                 )}
                 .
@@ -228,14 +255,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* Order Details */}
         <Card className="p-6 md:p-8 mb-6 shadow-lg">
-          <h3 className="text-xl font-bold mb-4 text-primaryGreen">Order Information</h3>
+          <h3 className="text-xl font-bold mb-4 text-primaryGreen">
+            Order Information
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-3">
               <div className="flex items-start gap-2">
                 <Clock className="w-5 h-5 text-gray-500 mt-0.5" />
                 <div>
                   <p className="text-sm text-gray-500">Order Date</p>
-                  <p className="font-medium">{formatDate(orderData.orderDate)}</p>
+                  <p className="font-medium">
+                    {formatDate(orderData.orderDate)}
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
@@ -284,7 +315,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
             <div className="bg-gray-50 rounded-lg p-4">
               {isPickupStation && "stationName" in shippingInfo ? (
                 <div className="space-y-2">
-                  <p className="font-semibold text-lg">{shippingInfo.stationName}</p>
+                  <p className="font-semibold text-lg">
+                    {shippingInfo.stationName}
+                  </p>
                   <p className="text-gray-700">{shippingInfo.address}</p>
                   <p className="text-gray-700">
                     {shippingInfo.city}, {shippingInfo.region}
@@ -301,12 +334,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               ) : (
                 "houseNumber" in shippingInfo && (
                   <div className="space-y-2">
-                    <p className="font-semibold">House Number: {shippingInfo.houseNumber}</p>
+                    <p className="font-semibold">
+                      House Number: {shippingInfo.houseNumber}
+                    </p>
                     <p className="text-gray-700">
                       {shippingInfo.city}, {shippingInfo.region}
                     </p>
                     {shippingInfo.additionalInformation && (
-                      <p className="text-gray-600 text-sm">{shippingInfo.additionalInformation}</p>
+                      <p className="text-gray-600 text-sm">
+                        {shippingInfo.additionalInformation}
+                      </p>
                     )}
                     <div className="flex items-center gap-2 mt-3 pt-3 border-t">
                       <Phone className="w-4 h-4 text-gray-500" />
@@ -321,7 +358,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* Order Items */}
         <Card className="p-6 md:p-8 mb-6 shadow-lg">
-          <h3 className="text-xl font-bold mb-4 text-primaryGreen">Order Items</h3>
+          <h3 className="text-xl font-bold mb-4 text-primaryGreen">
+            Order Items
+          </h3>
           <div className="space-y-4">
             {orderData.orderItems.map((item) => (
               <div
@@ -331,7 +370,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                 <div className="flex-shrink-0">
                   <Image
                     src={
-                      item.product.images.find((img) => img.isCover)?.imageUrl ||
+                      item.product.images.find((img) => img.isCover)
+                        ?.imageUrl ||
                       item.product.images[0]?.imageUrl ||
                       "/placeholder.png"
                     }
@@ -342,7 +382,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   />
                 </div>
                 <div className="flex-1">
-                  <h4 className="font-semibold text-lg mb-2">{item.product.productName}</h4>
+                  <h4 className="font-semibold text-lg mb-2">
+                    {item.product.productName}
+                  </h4>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm text-gray-600">
                     <div className="flex items-center gap-2">
                       <span className="text-gray-500">Quantity:</span>
@@ -350,7 +392,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-gray-500">Unit Price:</span>
-                      <span className="font-medium">KES {parseFloat(item.unitPrice).toFixed(2)}</span>
+                      <span className="font-medium">
+                        KES {parseFloat(item.unitPrice).toFixed(2)}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -366,31 +410,43 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
         {/* Order Summary */}
         <Card className="p-6 md:p-8 mb-6 shadow-lg">
-          <h3 className="text-xl font-bold mb-4 text-primaryGreen">Order Summary</h3>
+          <h3 className="text-xl font-bold mb-4 text-primaryGreen">
+            Order Summary
+          </h3>
           <div className="space-y-3">
             <div className="flex justify-between text-gray-700">
               <span>Subtotal:</span>
-              <span className="font-medium">KES {parseFloat(orderData.subtotal).toFixed(2)}</span>
+              <span className="font-medium">
+                KES {parseFloat(orderData.subtotal).toFixed(2)}
+              </span>
             </div>
             <div className="flex justify-between text-gray-700">
               <span>Shipping Fee:</span>
-              <span className="font-medium">KES {parseFloat(orderData.shippingCost).toFixed(2)}</span>
+              <span className="font-medium">
+                KES {parseFloat(orderData.shippingCost).toFixed(2)}
+              </span>
             </div>
             {parseFloat(orderData.tax) > 0 && (
               <div className="flex justify-between text-gray-700">
                 <span>Tax:</span>
-                <span className="font-medium">KES {parseFloat(orderData.tax).toFixed(2)}</span>
+                <span className="font-medium">
+                  KES {parseFloat(orderData.tax).toFixed(2)}
+                </span>
               </div>
             )}
             {parseFloat(orderData.discountAmount) > 0 && (
               <div className="flex justify-between text-primaryGreen">
                 <span>Discount:</span>
-                <span className="font-medium">-KES {parseFloat(orderData.discountAmount).toFixed(2)}</span>
+                <span className="font-medium">
+                  -KES {parseFloat(orderData.discountAmount).toFixed(2)}
+                </span>
               </div>
             )}
             <div className="flex justify-between text-xl font-bold pt-3 border-t-2 border-gray-200">
               <span>Total:</span>
-              <span className="text-primaryGreen">KES {parseFloat(orderData.totalPrice).toFixed(2)}</span>
+              <span className="text-primaryGreen">
+                KES {parseFloat(orderData.totalPrice).toFixed(2)}
+              </span>
             </div>
           </div>
         </Card>
@@ -399,15 +455,18 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         <Card className="p-6 md:p-8 shadow-lg">
           <div className="space-y-4 text-center">
             <p className="font-medium text-gray-700">
-              We&apos;ll be sending a shipping confirmation email when the item is shipped
-              successfully. Meanwhile feel free to track your order with the button below.
+              We&apos;ll be sending a shipping confirmation email when the item
+              is shipped successfully. Meanwhile feel free to track your order
+              with the button below.
             </p>
             <Button className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700">
               Track Your Order
             </Button>
           </div>
           <div className="flex flex-col gap-2 mt-6 pt-6 border-t">
-            <p className="font-bold text-gray-900">Thank you for shopping with us,</p>
+            <p className="font-bold text-gray-900">
+              Thank you for shopping with us,
+            </p>
             <p className="text-gray-700">Jani Team.</p>
           </div>
         </Card>
