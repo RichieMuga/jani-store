@@ -48,31 +48,31 @@ export default function Navbar({ name }: NavbarProps) {
     {
       label: "Dashboard",
       icon: <IoHomeOutline size={20} />,
-      href: "/admin/dashboard"
+      href: "/seller/dashboard"
     },
     {
       label: "Orders Management",
       icon: <FaBoxOpen size={20} />,
       subItems: [
-        { label: "Orders", href: "/admin/orders" },
-        { label: "Returns / Refunds", href: "/admin/orders/returns" },
-        { label: "Shipments", href: "/admin/orders/shipments" }
+        { label: "Orders", href: "/seller/orders" },
+        { label: "Returns / Refunds", href: "/seller/orders/returns" },
+        { label: "Shipments", href: "/seller/orders/shipments" }
       ]
     },
     {
       label: "Product Management",
       icon: <MdOutlineShoppingBag size={20} />,
       subItems: [
-        { label: "Products", href: "/admin/products" },
-        { label: "Categories", href: "/admin/categories" },
-        { label: "Inventory / Stock", href: "/admin/inventory" }
+        { label: "Products", href: "/seller/products" },
+        { label: "Categories", href: "/seller/categories" },
+        { label: "Inventory / Stock", href: "/seller/inventory" }
       ]
     },
     {
       label: "Customers",
       icon: <FaUsers size={20} />,
       subItems: [
-        { label: "Customer List", href: "/admin/customers" },
+        { label: "Customer List", href: "/seller/customers" },
         { label: "Reviews / Feedback", href: "/customers/reviews" }
       ]
     },
@@ -80,8 +80,8 @@ export default function Navbar({ name }: NavbarProps) {
       label: "Sales & Marketing",
       icon: <FaTag size={20} />,
       subItems: [
-        { label: "Discounts / Coupons", href: "/admin/marketing/discounts" },
-        { label: "Promotions", href: "/admin/marketing/promotions" }
+        { label: "Discounts / Coupons", href: "/seller/marketing/discounts" },
+        { label: "Promotions", href: "/seller/marketing/promotions" }
       ]
     },
     {
@@ -249,7 +249,7 @@ export default function Navbar({ name }: NavbarProps) {
               <BiUserCircle size={32} className="text-gray-600" />
               <div>
                 <p className="font-medium text-sm text-gray-800">Admin User</p>
-                <p className="text-xs text-gray-500">admin@example.com</p>
+                <p className="text-xs text-gray-500">seller@example.com</p>
               </div>
             </a>
           </div>
