@@ -11,7 +11,7 @@ const createStoreSchema = z.object({
   description: z.string().optional().nullable(),
 });
 
-// GET /api/stores - Get all stores with optional filters
+// GET /api/stores - Get all stores for a specific user
 export async function GET(req: NextRequest) {
   const session = await requireAuth(req);
   if (session instanceof NextResponse) return session;
@@ -26,8 +26,12 @@ export async function GET(req: NextRequest) {
 
     const where: any = {};
 
-    // Filter by userId if provided
-    if (userId) {
+    // Auto-filter by logged-in user (unless admin or explicit userId)
+    const isAdmin = session.user.role === "ADMIN";
+    if (!isAdmin && !userId) {
+      where.userId = session.user.id;  // Force filter to current user
+    } else if (userId) {
+      // If userId provided, allow it (for admin use)
       where.userId = userId;
     }
 
@@ -47,40 +51,21 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: {
           user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              firstName: true,
-              lastName: true,
-            },
+            select: { id: true, name: true, email: true, firstName: true, lastName: true },
           },
-          _count: {
-            select: {
-              products: true,
-              promos: true,
-            },
-          },
+          _count: { select: { products: true, promos: true } },
         },
       }),
       prisma.store.count({ where }),
     ]);
 
     return NextResponse.json({
-      data: stores,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-      },
+       stores,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     });
   } catch (error) {
     console.error("Error fetching stores:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch stores" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch stores" }, { status: 500 });
   }
 }
 

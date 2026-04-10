@@ -134,7 +134,7 @@ export const auth = betterAuth({
     async sendResetPassword({ user, url }) {
       // Initialize Resend only when needed
       const resend = new Resend(process.env.RESEND_API_KEY);
-      
+
       try {
         await resend.emails.send({
           from: "Nyumbani <no-reply@nyumbani.com>",
@@ -150,7 +150,7 @@ export const auth = betterAuth({
               <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
                 <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
                   <h2 style="color: #2563eb;">Reset Your Password</h2>
-                  <p>Hi ${user.name || 'there'},</p>
+                  <p>Hi ${user.name || "there"},</p>
                   <p>We received a request to reset your password. Click the button below to create a new password:</p>
                   <div style="margin: 30px 0;">
                     <a href="${url}" 
@@ -216,6 +216,29 @@ export const auth = betterAuth({
           },
         });
       }
+    },
+    async session({
+      session,
+      user,
+    }: {
+      session: any;
+      user: any & {
+        role: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        phoneNumber?: string | null;
+      };
+    }) {
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          role: user.role,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          phoneNumber: user.phoneNumber,
+        },
+      };
     },
   },
 });
