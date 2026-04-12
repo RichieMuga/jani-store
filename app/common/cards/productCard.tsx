@@ -23,7 +23,6 @@ type ProductCardProps = {
   reviewCount?: number;
   inStock?: boolean;
   isWishlisted?: boolean;
-  key?: never;
 };
 
 export default function ProductCard({

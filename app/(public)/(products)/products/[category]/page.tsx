@@ -810,6 +810,7 @@ export default function CategoryPage() {
 
                     return (
                       <ProductCard
+                        key={product.id}
                         id={product.id}
                         name={product.productName}
                         image={getProductImage(product)}
