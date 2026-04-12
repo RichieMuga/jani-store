@@ -20,7 +20,7 @@ export default function OnboardingPage() {
     storeEmail:       "",
     contactInfo:      "",
     location:         "",
-    businessCategory: "GENERAL",
+    businessCategory: "GENERAL" as FormData["businessCategory"],
     description:      "",
     isAgeRestricted:  false,
   })
