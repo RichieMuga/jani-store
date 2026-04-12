@@ -6,9 +6,26 @@ import { z } from "zod";
 // Validation schema
 const createStoreSchema = z.object({
   storeName: z.string().min(1, "Store name is required"),
+  storeEmail: z.string().email("Invalid email address").optional().nullable(),
   location: z.string().optional().nullable(),
   contactInfo: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
+  businessCategory: z
+    .enum([
+      "ELECTRONICS",
+      "FASHION",
+      "FOOD_AND_BEVERAGE",
+      "HEALTH_AND_BEAUTY",
+      "HOME_AND_LIVING",
+      "SPORTS_AND_FITNESS",
+      "BOOKS_AND_STATIONERY",
+      "TOYS_AND_GAMES",
+      "AUTOMOTIVE",
+      "GENERAL",
+    ])
+    .optional()
+    .default("GENERAL"),
+  isAgeRestricted: z.boolean().optional().default(false),
 });
 
 // GET /api/stores - Get all stores for a specific user
@@ -29,7 +46,7 @@ export async function GET(req: NextRequest) {
     // Auto-filter by logged-in user (unless admin or explicit userId)
     const isAdmin = session.user.role === "ADMIN";
     if (!isAdmin && !userId) {
-      where.userId = session.user.id;  // Force filter to current user
+      where.userId = session.user.id; // Force filter to current user
     } else if (userId) {
       // If userId provided, allow it (for admin use)
       where.userId = userId;
@@ -51,7 +68,13 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: {
           user: {
-            select: { id: true, name: true, email: true, firstName: true, lastName: true },
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              firstName: true,
+              lastName: true,
+            },
           },
           _count: { select: { products: true, promos: true } },
         },
@@ -60,12 +83,15 @@ export async function GET(req: NextRequest) {
     ]);
 
     return NextResponse.json({
-       stores,
+      stores,
       pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
     });
   } catch (error) {
     console.error("Error fetching stores:", error);
-    return NextResponse.json({ error: "Failed to fetch stores" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch stores" },
+      { status: 500 },
+    );
   }
 }
 
@@ -78,7 +104,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const validated = createStoreSchema.parse(body);
 
-    // Check if user is a seller, admin, or moderator
+    // Check role
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
       select: { role: true },
@@ -87,8 +113,20 @@ export async function POST(req: NextRequest) {
     const allowedRoles = ["SELLER", "ADMIN", "MODERATOR"];
     if (!user || !allowedRoles.includes(user.role)) {
       return NextResponse.json(
-        { error: "Only sellers, admins, and moderators can create stores" },
-        { status: 403 }
+        { error: "Only sellers can create stores" },
+        { status: 403 },
+      );
+    }
+
+    // Prevent duplicate store per seller
+    const existingStore = await prisma.store.findUnique({
+      where: { userId: session.user.id },
+    });
+
+    if (existingStore) {
+      return NextResponse.json(
+        { error: "You already have a store" },
+        { status: 409 },
       );
     }
 
@@ -110,19 +148,19 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       { message: "Store created successfully", data: store },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
     console.error("Error creating store:", error);
     return NextResponse.json(
       { error: "Failed to create store" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
