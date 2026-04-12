@@ -1,23 +1,29 @@
-"use client"
-import { FormField } from "@/app/common/forms/form-field"
-import { FormData } from "@/app/types/onboarding-types"
+"use client";
+import { FormField } from "@/app/common/forms/form-field";
+import { OnboardingFormData } from "@/app/types/onboarding-types";
 
 interface StepTwoProps {
-  formData: Pick<FormData, "storeEmail" | "contactInfo" | "location">
-  onUpdateFormData: (field: keyof FormData, value: string) => void
-  onBack: () => void
-  onNext: () => void
+  formData: OnboardingFormData;
+  onUpdateFormData: (field: keyof OnboardingFormData, value: string) => void;
+  onBack: () => void;
+  onNext: () => void;
 }
 
-export function StepTwo({ formData, onUpdateFormData, onBack, onNext }: StepTwoProps) {
-  // At least one contact method required
-  const isFormValid = formData.location
+export function StepTwo({
+  formData,
+  onUpdateFormData,
+  onBack,
+  onNext,
+}: StepTwoProps) {
+  const isFormValid = formData.location;
 
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-gray-900">Contact & Location</h2>
-        <p className="text-gray-600 text-sm mt-2">How can customers reach you?</p>
+        <p className="text-gray-600 text-sm mt-2">
+          How can customers reach you?
+        </p>
       </div>
 
       <div className="space-y-6">
@@ -60,5 +66,5 @@ export function StepTwo({ formData, onUpdateFormData, onBack, onNext }: StepTwoP
         </button>
       </div>
     </div>
-  )
+  );
 }

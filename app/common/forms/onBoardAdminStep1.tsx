@@ -1,16 +1,24 @@
-"use client"
-import { FormField } from "@/app/common/forms/form-field"
-import { BUSINESS_CATEGORIES, BusinessCategory, FormData } from "@/app/types/onboarding-types"
+"use client";
+import { FormField } from "@/app/common/forms/form-field";
+import {
+  BUSINESS_CATEGORIES,
+  OnboardingFormData,
+} from "@/app/types/onboarding-types";
 
 interface StepOneProps {
-  formData: FormData 
-  categories: typeof BUSINESS_CATEGORIES
-  onUpdateFormData: (field: keyof FormData, value: string) => void
-  onNext: () => void
+  formData: OnboardingFormData;
+  categories: typeof BUSINESS_CATEGORIES;
+  onUpdateFormData: (field: keyof OnboardingFormData, value: string) => void;
+  onNext: () => void;
 }
 
-export function StepOne({ formData, categories, onUpdateFormData, onNext }: StepOneProps) {
-  const isFormValid = formData.storeName && formData.businessCategory
+export function StepOne({
+  formData,
+  categories,
+  onUpdateFormData,
+  onNext,
+}: StepOneProps) {
+  const isFormValid = formData.storeName && formData.businessCategory;
 
   return (
     <div className="space-y-6">
@@ -48,5 +56,5 @@ export function StepOne({ formData, categories, onUpdateFormData, onNext }: Step
         </button>
       </div>
     </div>
-  )
+  );
 }

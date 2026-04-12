@@ -1,21 +1,32 @@
-"use client"
-import { FormField } from "@/app/common/forms/form-field"
-import { FormData } from "@/app/types/onboarding-types"
+"use client";
+import { FormField } from "@/app/common/forms/form-field";
+import { OnboardingFormData } from "@/app/types/onboarding-types";
 
 interface StepThreeProps {
-  formData: Pick<FormData, "description" | "isAgeRestricted">
-  onUpdateFormData: (field: keyof FormData, value: string | boolean) => void
-  onBack: () => void
-  onComplete: () => void
-  isSubmitting: boolean
+  formData: OnboardingFormData;
+  onUpdateFormData: (
+    field: keyof OnboardingFormData,
+    value: string | boolean,
+  ) => void;
+  onBack: () => void;
+  onComplete: () => void;
+  isSubmitting: boolean;
 }
 
-export function StepThree({ formData, onUpdateFormData, onBack, onComplete, isSubmitting }: StepThreeProps) {
+export function StepThree({
+  formData,
+  onUpdateFormData,
+  onBack,
+  onComplete,
+  isSubmitting,
+}: StepThreeProps) {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-gray-900">Tell Your Story</h2>
-        <p className="text-gray-600 text-sm mt-2">Help customers know what makes your store special</p>
+        <p className="text-gray-600 text-sm mt-2">
+          Help customers know what makes your store special
+        </p>
       </div>
 
       <div className="space-y-6">
@@ -28,7 +39,9 @@ export function StepThree({ formData, onUpdateFormData, onBack, onComplete, isSu
           rows={5}
           isActive={true}
         />
-        <p className="text-xs text-gray-500">This will be displayed on your store&apos;s about page</p>
+        <p className="text-xs text-gray-500">
+          This will be displayed on your store&apos;s about page
+        </p>
 
         {/* Age restriction toggle */}
         <label className="flex items-start gap-3 cursor-pointer group">
@@ -36,13 +49,25 @@ export function StepThree({ formData, onUpdateFormData, onBack, onComplete, isSu
             <input
               type="checkbox"
               checked={formData.isAgeRestricted}
-              onChange={(e) => onUpdateFormData("isAgeRestricted", e.target.checked)}
+              onChange={(e) =>
+                onUpdateFormData("isAgeRestricted", e.target.checked)
+              }
               className="sr-only peer"
             />
             <div className="w-5 h-5 border-2 border-gray-300 rounded peer-checked:bg-primaryGreen peer-checked:border-primaryGreen transition-colors flex items-center justify-center">
               {formData.isAgeRestricted && (
-                <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                <svg
+                  className="w-3 h-3 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={3}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 13l4 4L19 7"
+                  />
                 </svg>
               )}
             </div>
@@ -52,7 +77,8 @@ export function StepThree({ formData, onUpdateFormData, onBack, onComplete, isSu
               My store sells age-restricted products
             </p>
             <p className="text-xs text-gray-500 mt-0.5">
-              e.g. alcohol, adult items, tobacco. Buyers will be required to verify their age.
+              e.g. alcohol, adult items, tobacco. Buyers will be required to
+              verify their age.
             </p>
           </div>
         </label>
@@ -75,5 +101,5 @@ export function StepThree({ formData, onUpdateFormData, onBack, onComplete, isSu
         </button>
       </div>
     </div>
-  )
+  );
 }

@@ -13,7 +13,7 @@ export const BUSINESS_CATEGORIES = [
 
 export type BusinessCategory = typeof BUSINESS_CATEGORIES[number]["value"]
 
-export interface FormData {
+export interface OnboardingFormData {
   storeName:        string
   storeEmail:       string
   contactInfo:      string
