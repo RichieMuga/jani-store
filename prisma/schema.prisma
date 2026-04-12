@@ -85,6 +85,19 @@ enum MessageCategory {
   GENERAL
 }
 
+enum StoreCategory {
+  ELECTRONICS
+  FASHION
+  FOOD_AND_BEVERAGE
+  HEALTH_AND_BEAUTY
+  HOME_AND_LIVING
+  SPORTS_AND_FITNESS
+  BOOKS_AND_STATIONERY
+  TOYS_AND_GAMES
+  AUTOMOTIVE
+  GENERAL
+}
+
 // =====================================
 // MODELS
 // =====================================
@@ -188,20 +201,26 @@ model User {
 }
 
 model Store {
-  id          String   @id @default(cuid())
-  userId      String
-  storeName   String
-  location    String?
-  contactInfo String?
-  description String?  @db.Text
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String        @id @default(cuid())
+  userId           String        @unique        // one store per seller
+  storeName        String
+  storeEmail       String?                      // store-specific contact email
+  location         String?                      // free-text address/city
+  contactInfo      String?                      // phone number
+  description      String?
+  businessCategory StoreCategory @default(GENERAL)
+  isAgeRestricted  Boolean       @default(false)   // true for alcohol, adult products etc.
+  deletedAt        DateTime?
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  products Product[]
-  promos   Promo[]
+  // Relations
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products         Product[]
+  promos           Promo[]
 
-  @@index([userId])
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@map("Stores")
 }
 
 model Product {
