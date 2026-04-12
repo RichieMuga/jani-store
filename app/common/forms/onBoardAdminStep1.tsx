@@ -3,7 +3,7 @@ import { FormField } from "@/app/common/forms/form-field"
 import { BUSINESS_CATEGORIES, BusinessCategory, FormData } from "@/app/types/onboarding-types"
 
 interface StepOneProps {
-  formData: Pick<FormData, "storeName" | "businessCategory">
+  formData: FormData 
   categories: typeof BUSINESS_CATEGORIES
   onUpdateFormData: (field: keyof FormData, value: string) => void
   onNext: () => void
