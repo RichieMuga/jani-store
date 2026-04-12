@@ -194,7 +194,7 @@ export default function ShippingMethodSelector({
         {/* Header */}
         <div className="space-y-2">
           <h2 className="text-2xl md:text-3xl font-bold text-primaryGreen">Shipping Method</h2>
-          <p className="text-sm md:text-base text-muted-foreground">Choose how you'd like to receive your order</p>
+          <p className="text-sm md:text-base text-muted-foreground">Choose how you&apos;d like to receive your order</p>
         </div>
 
         {/* Main Shipping Method Selection */}

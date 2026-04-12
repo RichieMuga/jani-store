@@ -800,7 +800,7 @@ function SearchContent() {
                   <div className="text-center py-12">
                     <Search className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <p className="text-muted-foreground text-lg mb-2">
-                      No products found for "{initialQuery}"
+                      No products found for &ldquo;{initialQuery}&ldquo;
                     </p>
                     <p className="text-sm text-muted-foreground mb-4">
                       Try checking your spelling or use more general terms
@@ -817,6 +817,7 @@ function SearchContent() {
 
                         return (
                           <ProductCard
+                            key={product.id}
                             id={product.id}
                             name={product.productName}
                             image={getProductImage(product)}

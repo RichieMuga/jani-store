@@ -81,7 +81,7 @@ export default function Login() {
     }
   };
 
-  // 👇 NEW: Check stores and redirect
+  // NEW: Check stores and redirect
   const checkUserStoresAndRedirect = async () => {
     try {
       // Fetch stores for this user
@@ -91,10 +91,10 @@ export default function Login() {
       const storeCount = data?.data?.length || 0;
 
       if (storeCount > 0) {
-        // ✅ Has store(s) → Go to dashboard
+        // Has store(s) → Go to dashboard
         router.push("/seller/dashboard");
       } else {
-        // ❌ No store → Go to onboarding
+        // No store → Go to onboarding
         router.push("/seller/onboarding");
       }
     } catch (err) {
@@ -109,9 +109,9 @@ export default function Login() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/seller/check-stores",
+        callbackURL: "/seller/upgrade-and-redirect",
       });
-      // 👆 We'll handle redirect on the /seller/check-stores page (see below)
+      // TODO: handle redirect on the /seller/check-stores page (see below)
     } catch (err: any) {
       toast({
         title: "Google Login Failed",
@@ -128,7 +128,7 @@ export default function Login() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "facebook",
-        callbackURL: "/seller/check-stores",
+        callbackURL: "/seller/upgrade-and-redirect",
       });
     } catch (err: any) {
       toast({
@@ -148,7 +148,7 @@ export default function Login() {
         <Image width={150} height={100} src="/jani_logo.svg" alt="Jani Store" />
       </div>
       <div className="flex justify-center mt-4">
-        <p>Please input your details below to log in to your seller account</p>
+        <p className="px-4">Please input your details below to log in to your seller account</p>
       </div>
 
       {step === "email" && (
@@ -248,7 +248,7 @@ export default function Login() {
           <div className="flex items-center gap-4 mt-8 px-4">
             <div className="flex-1 border-t border-gray-300"></div>
             <span className="text-sm text-gray-500">
-              Don't have an account?
+              Don&apos;t have an account?
             </span>
             <div className="flex-1 border-t border-gray-300"></div>
           </div>

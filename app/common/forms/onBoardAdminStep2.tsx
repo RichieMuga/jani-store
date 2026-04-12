@@ -1,32 +1,51 @@
-"use client"
-
-import { FormField } from "@/app/common/forms/form-field"
+"use client";
+import { FormField } from "@/app/common/forms/form-field";
+import { OnboardingFormData } from "@/app/types/onboarding-types";
 
 interface StepTwoProps {
-  formData: {
-    storeAddress: string
-  }
-  onUpdateFormData: (field: keyof StepTwoProps['formData'], value: string) => void
-  onBack: () => void
-  onNext: () => void
+  formData: OnboardingFormData;
+  onUpdateFormData: (field: keyof OnboardingFormData, value: string) => void;
+  onBack: () => void;
+  onNext: () => void;
 }
 
-export function StepTwo({ formData, onUpdateFormData, onBack, onNext }: StepTwoProps) {
-  const isFormValid = formData.storeAddress
+export function StepTwo({
+  formData,
+  onUpdateFormData,
+  onBack,
+  onNext,
+}: StepTwoProps) {
+  const isFormValid = formData.location;
 
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-gray-900">Location</h2>
-        <p className="text-gray-600 text-sm mt-2">Configure your regional settings</p>
+        <h2 className="text-2xl font-bold text-gray-900">Contact & Location</h2>
+        <p className="text-gray-600 text-sm mt-2">
+          How can customers reach you?
+        </p>
       </div>
 
       <div className="space-y-6">
         <FormField
+          label="Store Email"
+          value={formData.storeEmail}
+          onChange={(value) => onUpdateFormData("storeEmail", value)}
+          placeholder="eg. store@example.com"
+          isActive={true}
+        />
+        <FormField
+          label="Phone Number"
+          value={formData.contactInfo}
+          onChange={(value) => onUpdateFormData("contactInfo", value)}
+          placeholder="+254 700 000 000"
+          isActive={true}
+        />
+        <FormField
           label="Store Address"
-          value={formData.storeAddress}
-          onChange={(value) => onUpdateFormData("storeAddress", value)}
-          placeholder="eg. 123, Main Street, Nairobi"
+          value={formData.location}
+          onChange={(value) => onUpdateFormData("location", value)}
+          placeholder="eg. 123 Main Street, Nairobi"
           isActive={true}
         />
       </div>
@@ -47,5 +66,5 @@ export function StepTwo({ formData, onUpdateFormData, onBack, onNext }: StepTwoP
         </button>
       </div>
     </div>
-  )
+  );
 }

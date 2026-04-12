@@ -1,28 +1,24 @@
-"use client"
-
-import { FormField } from "@/app/common/forms/form-field"
+"use client";
+import { FormField } from "@/app/common/forms/form-field";
+import {
+  BUSINESS_CATEGORIES,
+  OnboardingFormData,
+} from "@/app/types/onboarding-types";
 
 interface StepOneProps {
-  formData: {
-    storeName: string
-    storeEmail: string
-    phone: string
-    businessCategory: string
-  }
-  onUpdateFormData: (field: keyof StepOneProps['formData'], value: string) => void
-  onNext: () => void
+  formData: OnboardingFormData;
+  categories: typeof BUSINESS_CATEGORIES;
+  onUpdateFormData: (field: keyof OnboardingFormData, value: string) => void;
+  onNext: () => void;
 }
 
-export function StepOne({ formData, onUpdateFormData, onNext }: StepOneProps) {
-  const businessCategoryOptions = [
-    { value: "Retail", label: "Retail" },
-    { value: "Wholesale", label: "Wholesale" },
-    { value: "Services", label: "Services" },
-    { value: "Digital", label: "Digital" },
-    { value: "Other", label: "Other" },
-  ]
-
-  const isFormValid = formData.storeName && formData.storeEmail && formData.phone && formData.businessCategory
+export function StepOne({
+  formData,
+  categories,
+  onUpdateFormData,
+  onNext,
+}: StepOneProps) {
+  const isFormValid = formData.storeName && formData.businessCategory;
 
   return (
     <div className="space-y-6">
@@ -33,35 +29,18 @@ export function StepOne({ formData, onUpdateFormData, onNext }: StepOneProps) {
 
       <div className="space-y-6">
         <FormField
-          label="Store name"
+          label="Store Name"
           value={formData.storeName}
           onChange={(value) => onUpdateFormData("storeName", value)}
-          placeholder="eg. Jane's jeans"
+          placeholder="eg. Jane's Jeans"
           isActive={true}
         />
-
-        <FormField
-          label="Store email"
-          value={formData.storeEmail}
-          onChange={(value) => onUpdateFormData("storeEmail", value)}
-          placeholder="eg. test@example.com"
-          isActive={true}
-        />
-
-        <FormField
-          label="Phone"
-          value={formData.phone}
-          onChange={(value) => onUpdateFormData("phone", value)}
-          placeholder="+254 700 000 000"
-          isActive={true}
-        />
-
         <FormField
           label="Business Category"
           value={formData.businessCategory}
           onChange={(value) => onUpdateFormData("businessCategory", value)}
           type="select"
-          options={businessCategoryOptions}
+          options={categories.map((c) => ({ value: c.value, label: c.label }))}
           placeholder="Select a category"
           isActive={true}
         />
@@ -77,5 +56,5 @@ export function StepOne({ formData, onUpdateFormData, onNext }: StepOneProps) {
         </button>
       </div>
     </div>
-  )
+  );
 }
