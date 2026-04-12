@@ -220,7 +220,7 @@ export default function Login() {
 
           <div className="flex items-center gap-4 mt-8 px-4">
             <div className="flex-1 border-t border-gray-300"></div>
-            <span className="text-sm text-gray-500">Don't have an account?</span>
+            <span className="text-sm text-gray-500">Don&apos;t have an account?</span>
             <div className="flex-1 border-t border-gray-300"></div>
           </div>
 

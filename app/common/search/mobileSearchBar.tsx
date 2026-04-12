@@ -267,14 +267,14 @@ export default function MobileSearchBarComponent({
                     onClick={handleSearch}
                     className="w-full p-3 text-center text-sm font-medium text-primaryGreen active:bg-gray-100 border-t transition-colors"
                   >
-                    See all results for "{searchQuery}"
+                    See all results for &apos;&apos;{searchQuery}&apos;&apos;
                   </button>
                 </>
               ) : (
                 <div className="p-6 text-center">
                   <Search className="mx-auto h-10 w-10 text-gray-400" />
                   <p className="mt-2 text-sm text-gray-500">
-                    No results found for "{searchQuery}"
+                    No results found for &apos;&apos;{searchQuery}&apos;&apos;
                   </p>
                 </div>
               )}

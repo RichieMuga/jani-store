@@ -13,7 +13,7 @@ export default function OrdersEmptyState() {
       <Package className="h-16 w-16 text-gray-400 mx-auto mb-4" />
       <h2 className="text-2xl font-bold mb-2">No orders yet</h2>
       <p className="text-muted-foreground mb-6">
-        You haven't placed any orders yet. Start shopping to see your orders
+        You haven&apos;t placed any orders yet. Start shopping to see your orders
         here.
       </p>
       <Button

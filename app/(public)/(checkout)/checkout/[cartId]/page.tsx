@@ -15,6 +15,7 @@ import {
   CreditCard,
   X,
 } from "lucide-react";
+import Image from "next/image";
 
 interface CheckoutPageProps {
   params: {
@@ -1052,7 +1053,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       key={item.id}
                       className="flex gap-3 hover:bg-gray-50 p-2 rounded-lg"
                     >
-                      <img
+                      <Image
                         src={
                           item.product.images.find((img) => img.isCover)
                             ?.imageUrl || item.product.images[0]?.imageUrl
