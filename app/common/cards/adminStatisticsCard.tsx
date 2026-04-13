@@ -19,8 +19,6 @@ export default function AdminStatsCard({
   percentage,
   loading = false,
 }: AdminCardProps) {
-  const isPositive = typeof percentage === "number" && percentage >= 0;
-
   return (
     <div className="border py-2 px-4 border-primaryGreen flex flex-col justify-between gap-8 my-6 shadow-md">
       {/* Title and more button */}
@@ -56,16 +54,22 @@ export default function AdminStatsCard({
           <>
             <div className="flex items-center">
               <span className="mr-1">
-                {isPositive ? (
+                {typeof percentage === "number" && percentage > 0 ? (
                   <FaArrowUp className="text-primaryGreen" />
-                ) : (
+                ) : typeof percentage === "number" && percentage < 0 ? (
                   <FaArrowDown className="text-red-500" />
+                ) : (
+                  <span className="text-gray-400">―</span>
                 )}
               </span>
               <span>{Math.abs(percentage as number)}%</span>
             </div>
             <p className="ml-2 text-darkGray">
-              {isPositive ? "More" : "Less"} than last month
+              {typeof percentage === "number" && percentage > 0
+                ? "More than last month"
+                : typeof percentage === "number" && percentage < 0
+                  ? "Less than last month"
+                  : "No change from last month"}
             </p>
           </>
         )}
