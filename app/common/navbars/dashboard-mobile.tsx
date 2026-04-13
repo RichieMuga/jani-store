@@ -2,29 +2,29 @@
 import { useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { 
-  IoMenu, 
+import {
+  IoMenu,
   IoClose,
   IoHomeOutline,
-  IoSettingsOutline 
+  IoSettingsOutline,
 } from "react-icons/io5";
-import { 
-  FaRegUser, 
+import {
+  FaRegUser,
   FaBoxOpen,
   FaUndo,
   FaShippingFast,
   FaUsers,
   FaStar,
   FaTag,
-  FaBullhorn
+  FaBullhorn,
 } from "react-icons/fa";
-import { 
+import {
   MdKeyboardArrowRight,
   MdKeyboardArrowDown,
   MdOutlineShoppingBag,
   MdCategory,
   MdInventory,
-  MdBarChart
+  MdBarChart,
 } from "react-icons/md";
 import { BiStore, BiUserCircle } from "react-icons/bi";
 
@@ -48,7 +48,7 @@ export default function Navbar({ name }: NavbarProps) {
     {
       label: "Dashboard",
       icon: <IoHomeOutline size={20} />,
-      href: "/seller/dashboard"
+      href: "/seller/dashboard",
     },
     {
       label: "Orders Management",
@@ -56,8 +56,8 @@ export default function Navbar({ name }: NavbarProps) {
       subItems: [
         { label: "Orders", href: "/seller/orders" },
         { label: "Returns / Refunds", href: "/seller/orders/returns" },
-        { label: "Shipments", href: "/seller/orders/shipments" }
-      ]
+        { label: "Shipments", href: "/seller/orders/shipments" },
+      ],
     },
     {
       label: "Product Management",
@@ -65,37 +65,35 @@ export default function Navbar({ name }: NavbarProps) {
       subItems: [
         { label: "Products", href: "/seller/products" },
         { label: "Categories", href: "/seller/categories" },
-        { label: "Inventory / Stock", href: "/seller/inventory" }
-      ]
+        { label: "Inventory / Stock", href: "/seller/inventory" },
+      ],
     },
     {
       label: "Customers",
       icon: <FaUsers size={20} />,
       subItems: [
         { label: "Customer List", href: "/seller/customers" },
-        { label: "Reviews / Feedback", href: "/customers/reviews" }
-      ]
+        { label: "Reviews / Feedback", href: "/customers/reviews" },
+      ],
     },
     {
       label: "Sales & Marketing",
       icon: <FaTag size={20} />,
       subItems: [
         { label: "Discounts / Coupons", href: "/seller/marketing/discounts" },
-        { label: "Promotions", href: "/seller/marketing/promotions" }
-      ]
+        { label: "Promotions", href: "/seller/marketing/promotions" },
+      ],
     },
     {
       label: "Analytics / Reports",
       icon: <MdBarChart size={20} />,
-      href: "/analytics"
+      href: "/analytics",
     },
     {
       label: "Settings",
       icon: <IoSettingsOutline size={20} />,
-      subItems: [
-        { label: "Store Settings", href: "/settings/store" },
-      ]
-    }
+      subItems: [{ label: "Store Settings", href: "/settings/store" }],
+    },
   ];
 
   const toggleSidebar = () => {
@@ -103,16 +101,16 @@ export default function Navbar({ name }: NavbarProps) {
   };
 
   const toggleMenu = (label: string) => {
-    setExpandedMenus(prev =>
+    setExpandedMenus((prev) =>
       prev.includes(label)
-        ? prev.filter(item => item !== label)
-        : [...prev, label]
+        ? prev.filter((item) => item !== label)
+        : [...prev, label],
     );
   };
 
   const hideNavbarPaths = ["/checkout", "/signup", "/auth", "/payment"];
-  const shouldHideNavbar = hideNavbarPaths.some(path =>
-    pathname.startsWith(path)
+  const shouldHideNavbar = hideNavbarPaths.some((path) =>
+    pathname.startsWith(path),
   );
 
   if (shouldHideNavbar) {
@@ -165,9 +163,8 @@ export default function Navbar({ name }: NavbarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed top-0 left-0 h-full w-72 bg-white shadow-2xl z-50 transform transition-transform duration-300 ease-in-out ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="flex flex-col h-full">
           {/* Sidebar Header */}
@@ -176,7 +173,9 @@ export default function Navbar({ name }: NavbarProps) {
               <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-xl">J</span>
               </div>
-              <span className="text-xl font-bold text-gray-800">Admin Panel</span>
+              <span className="text-xl font-bold text-gray-800">
+                Admin Panel
+              </span>
             </div>
             <button
               onClick={toggleSidebar}
@@ -201,13 +200,16 @@ export default function Navbar({ name }: NavbarProps) {
                           <span className="text-gray-600 group-hover:text-blue-600">
                             {item.icon}
                           </span>
-                          <span className="font-medium text-sm">{item.label}</span>
+                          <span className="font-medium text-sm">
+                            {item.label}
+                          </span>
                         </div>
                         <MdKeyboardArrowDown
                           size={20}
-                          className={`text-gray-400 transition-transform ${
-                            expandedMenus.includes(item.label) ? "rotate-180" : ""
-                          }`}
+                          className={`text-gray-400 transition-transform ${expandedMenus.includes(item.label)
+                              ? "rotate-180"
+                              : ""
+                            }`}
                         />
                       </button>
                       {expandedMenus.includes(item.label) && (

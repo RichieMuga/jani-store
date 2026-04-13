@@ -1,5 +1,4 @@
-import Navbar from "@/app/common/navbars/dashboard-mobile";
-import Footer from "@/app/common/footers/footer-admin"
+import Navbar from "@/app/common/navbars/seller-navbar";
 
 export default function DashboardLayout({
   children,
