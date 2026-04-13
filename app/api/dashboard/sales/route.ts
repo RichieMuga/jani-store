@@ -140,10 +140,13 @@ export async function GET(req: NextRequest) {
     const firstHalfTotal = firstHalf.reduce((s, d) => s + d.sales, 0);
     const secondHalfTotal = secondHalf.reduce((s, d) => s + d.sales, 0);
 
+    // Fixed
     const trendPercentage =
       firstHalfTotal === 0
-        ? 0
-        : Math.round(((secondHalfTotal - firstHalfTotal) / firstHalfTotal) * 100 * 10) / 10;
+        ? secondHalfTotal > 0
+          ? 100
+          : 0 // or use Infinity / a sentinel value
+        : ((secondHalfTotal - firstHalfTotal) / firstHalfTotal) * 100;
 
     return NextResponse.json({
       success: true,
@@ -166,7 +169,7 @@ export async function GET(req: NextRequest) {
     console.error("[DASHBOARD_SALES_ERROR]", error);
     return NextResponse.json(
       { error: "Failed to fetch sales data" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
