@@ -1,7 +1,7 @@
 import SearchFilterComponent from "@/app/common/search/searchFilter";
 import OrderTab from "@/app/common/tabs/orderTab";
 import AdminOrderDetailsCard from "@/app/common/cards/adminOrderDetailsCard";
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 import FilterOrderModal from "@/app/common/modals/filterOrderModal";
 
 export default function OrderPage() {
@@ -32,7 +32,7 @@ export default function OrderPage() {
       </div>
       {/*Pagination*/}
       <div className="py-6">
-        <PaginationAdmin />
+        { /* <PaginationAdmin /> */}
       </div>
     </section>
   );

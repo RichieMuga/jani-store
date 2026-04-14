@@ -10,7 +10,7 @@ import sizeModalReducer, {
   openAddModal,
   type Size,
 } from "@/lib/frontend/features/modals/sizeModalSlice";
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store
 const store = configureStore({
@@ -100,7 +100,7 @@ function SizesPageContent() {
         </div>
 
         {/* Pagination */}
-        <PaginationAdmin />
+        {/*<PaginationAdmin />*/}
       </div>
 
       <SizeModal />

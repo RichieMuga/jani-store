@@ -1,6 +1,6 @@
 import { ProductAdminCard } from "@/app/common/cards/adminProductCard";
 import FilterProductModal from "@/app/common/modals/filterProductModal";
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 import SearchFilterComponent from "@/app/common/search/searchFilter";
 
 export default function ProductsAdminPage() {
@@ -30,7 +30,7 @@ export default function ProductsAdminPage() {
         />
       </div>
       <ProductAdminCard product={product} />
-      <PaginationAdmin />
+      { /*<PaginationAdmin /> */}
     </section>
   );
 }

@@ -10,8 +10,7 @@ import { DeletePromoModal } from "@/app/common/modals/adminDeletePromoModal"
 import { Gift, TrendingUp } from "lucide-react"
 import { useAppDispatch } from "@/lib/frontend/hooks/hook"
 import { openCreateModal } from "@/lib/frontend/features/modals/promoModalSlice"
-import { Pagination } from "swiper/modules"
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 
 const MOCK_PROMOS = [
   {
@@ -90,7 +89,7 @@ export default function PromosPage() {
         </div>
 
         {/* Pagination */}
-        <PaginationAdmin/>
+        {/*<PaginationAdmin/>*/}
       </div>
 
       {/* Modals */}

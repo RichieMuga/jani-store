@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Provider, useDispatch } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { Plus, Palette, Menu, User } from "lucide-react";
@@ -11,7 +10,7 @@ import colorModalReducer, {
   openAddModal,
   type Color,
 } from "@/lib/frontend/features/modals/colorModalSlice";
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 // Create store
 const store = configureStore({
@@ -111,9 +110,7 @@ function ColorsPageContent() {
             <ColorCard key={color.id} color={color} />
           ))}
         </div>
-
-        {/* Pagination */}
-        <PaginationAdmin />
+        {/* <PaginationAdmin /> */}
       </div>
 
       <ColorModal />
