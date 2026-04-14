@@ -1,37 +1,33 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface PaginationProps {
-  initialPage?: number;
-  totalPages?: number;
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
 }
 
 export default function PaginationAdmin({
-  initialPage = 1,
-  totalPages = 10,
+  currentPage,
+  totalPages,
+  onPageChange,
 }: PaginationProps) {
-  const [currentPage, setCurrentPage] = useState(initialPage);
-
   const handlePageChange = (page: number) => {
     if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
+      onPageChange(page);
     }
   };
 
   const renderPageNumbers = () => {
-    const pages = [];
+    const pages: (number | "...")[] = [];
 
-    // Always show first page
     pages.push(1);
 
-    // Add ellipsis and current page area
     if (currentPage > 3) {
       pages.push("...");
     }
 
-    // Show pages around current page
     for (
       let i = Math.max(2, currentPage - 1);
       i <= Math.min(totalPages - 1, currentPage + 1);
@@ -42,14 +38,12 @@ export default function PaginationAdmin({
       }
     }
 
-    // Add ellipsis before last page if needed
     if (currentPage < totalPages - 2) {
       if (!pages.includes("...")) {
         pages.push("...");
       }
     }
 
-    // Always show last page if more than 1 page
     if (totalPages > 1 && !pages.includes(totalPages)) {
       pages.push(totalPages);
     }
@@ -76,7 +70,7 @@ export default function PaginationAdmin({
             <span className="px-2 py-1 text-sm text-gray-500">...</span>
           ) : (
             <button
-              onClick={() => handlePageChange(page as number)}
+              onClick={() => handlePageChange(page)}
               className={`h-8 w-8 rounded text-sm transition-colors ${currentPage === page
                   ? "bg-teal-600 text-white hover:bg-teal-700"
                   : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
