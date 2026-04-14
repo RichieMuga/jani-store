@@ -192,7 +192,7 @@ export default function ProductsAdminPage() {
           <Package className="h-16 w-16 mb-4 opacity-30" />
           <p className="text-lg font-medium text-gray-600">No products yet</p>
           <p className="text-sm mt-1 text-gray-400">
-            Your store doesn't have any products listed. Add your first one to
+            Your store doesn&apos;t have any products listed. Add your first one to
             get started.
           </p>
           <button
