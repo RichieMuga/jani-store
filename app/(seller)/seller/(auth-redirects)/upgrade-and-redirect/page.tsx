@@ -16,10 +16,14 @@ export default function UpgradeAndRedirect() {
       // 2️⃣ Check stores and redirect
       try {
         const res = await fetch("/api/stores?page=1&limit=1");
+        if (!res.ok) throw new Error("Failed to fetch stores");
+
         const data = await res.json();
-        const hasStore = data?.data?.length > 0;
+        const hasStore = Array.isArray(data?.stores) && data.stores.length > 0;
+
         router.push(hasStore ? "/seller/dashboard" : "/seller/onboarding");
-      } catch {
+      } catch (error) {
+        console.error("Store check failed:", error);
         router.push("/seller/onboarding");
       }
     };
