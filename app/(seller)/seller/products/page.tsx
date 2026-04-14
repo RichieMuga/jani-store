@@ -68,15 +68,17 @@ export default function ProductsAdminPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loadingStore, setLoadingStore] = useState(true);
   const [loadingProducts, setLoadingProducts] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [productsFetchTrigger, setProductsFetchTrigger] = useState(0);
 
   // Step 1: Fetch the seller's store once on mount
   useEffect(() => {
     const fetchStore = async () => {
       setLoadingStore(true);
-      setError(null);
+      setStoreError(null);
       try {
-        const res = await fetch("/api/stores");
+        const res = await fetch("/api/stores/seller");
         if (!res.ok) throw new Error("Failed to fetch store");
         const json = await res.json();
         const store = json.stores?.[0];
@@ -84,7 +86,7 @@ export default function ProductsAdminPage() {
         setStoreId(store.id);
         setStoreName(store.storeName);
       } catch {
-        setError("Could not load your store. Please try again.");
+        setStoreError("Could not load your store. Please try again.");
       } finally {
         setLoadingStore(false);
       }
@@ -93,38 +95,40 @@ export default function ProductsAdminPage() {
     fetchStore();
   }, []);
 
-  // Step 2: Fetch products whenever storeId or page changes
+  // Step 2: Fetch products whenever storeId, page, or retry trigger changes
   useEffect(() => {
     if (!storeId) return;
 
     const fetchProducts = async () => {
       setLoadingProducts(true);
-      setError(null);
+      setProductsError(null);
       try {
         const res = await fetch(
-          `/api/products?storeId=${storeId}&page=${currentPage}&limit=${LIMIT}`,
+          `/api/products/seller?storeId=${storeId}&page=${currentPage}&limit=${LIMIT}`,
         );
         if (!res.ok) throw new Error("Failed to fetch products");
         const json = await res.json();
-        setProducts(json.data);
+        setProducts(json.data ?? []);
         setPagination(json.pagination);
-      } catch {
-        setError("Could not load products. Please try again.");
+      } catch (err) {
+        console.log(err)
+        setProductsError("Could not load products. Please try again.");
       } finally {
         setLoadingProducts(false);
       }
     };
 
     fetchProducts();
-  }, [storeId, currentPage]);
+  }, [storeId, currentPage, productsFetchTrigger]);
 
   const isLoading = loadingStore || loadingProducts;
+  const error = storeError || productsError;
 
   const handleRetry = () => {
-    if (!storeId) {
+    if (storeError) {
       window.location.reload();
     } else {
-      setCurrentPage((p) => p);
+      setProductsFetchTrigger((n) => n + 1); // force re-fetch
     }
   };
 
@@ -144,7 +148,6 @@ export default function ProductsAdminPage() {
           )}
         </div>
 
-        {/* Add Product Button */}
         <button
           onClick={() => router.push("/seller/products/create")}
           className="flex items-center gap-2 px-4 py-2 bg-primaryGreen text-white rounded-sm text-sm font-medium hover:bg-teal-700 transition-colors"
@@ -187,10 +190,18 @@ export default function ProductsAdminPage() {
       {!isLoading && !error && products.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-center text-gray-400">
           <Package className="h-16 w-16 mb-4 opacity-30" />
-          <p className="text-lg font-medium">No products yet</p>
-          <p className="text-sm mt-1">
-            Start by adding your first product to your store.
+          <p className="text-lg font-medium text-gray-600">No products yet</p>
+          <p className="text-sm mt-1 text-gray-400">
+            Your store doesn't have any products listed. Add your first one to
+            get started.
           </p>
+          <button
+            onClick={() => router.push("/seller/products/create")}
+            className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-primaryGreen text-white rounded-sm text-sm font-medium hover:bg-teal-700 transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            Create your first product
+          </button>
         </div>
       )}
 
@@ -241,7 +252,6 @@ export default function ProductsAdminPage() {
             })}
           </div>
 
-          {/* Pagination */}
           <div className="mt-8">
             <PaginationAdmin
               currentPage={currentPage}
