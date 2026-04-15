@@ -9,7 +9,7 @@ import {
 import InventoryCard, {
   type InventoryCardProps,
 } from "@/app/common/cards/inventoryAdminCard";
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 export default function InventoryPage() {
   const products: InventoryCardProps[] = [
@@ -217,7 +217,7 @@ export default function InventoryPage() {
             ))}
           </div>
         </section>
-        <PaginationAdmin />
+        {/*<PaginationAdmin />*/}
         {/* Pagination */}
       </main>
     </div>

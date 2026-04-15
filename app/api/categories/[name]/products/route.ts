@@ -10,9 +10,6 @@ export async function GET(
     const resolvedParams = await Promise.resolve(params);
     const { name: encodedName } = resolvedParams;
     const name = decodeURIComponent(encodedName);
-
-    console.log("API received name parameter:", name);
-
     const { searchParams } = new URL(req.url);
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
@@ -36,8 +33,6 @@ export async function GET(
         },
       },
     });
-
-    console.log("Database query result:", category);
 
     if (!category) {
       return NextResponse.json(
@@ -70,7 +65,7 @@ export async function GET(
       categoryIds = [...categoryIds, ...subcategoryIds];
     }
 
-    // Build where clause
+    // Build base where clause
     const where: any = {
       categoryId: { in: categoryIds },
     };
@@ -107,6 +102,16 @@ export async function GET(
         },
       ];
     }
+
+    // FIXED: Get all valid store IDs first, then filter products
+    const validStoreIds = await prisma.store.findMany({
+      where: { deletedAt: null },
+      select: { id: true },
+    });
+    const storeIdList = validStoreIds.map((s) => s.id);
+
+    // Add store filter to where clause
+    where.storeId = { in: storeIdList };
 
     const [products, total] = await Promise.all([
       prisma.product.findMany({

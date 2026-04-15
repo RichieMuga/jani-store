@@ -1,41 +1,45 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { useDispatch } from "react-redux"
-import { openAddCustomerModal } from "@/lib/frontend/features/modals/customerModalSlice"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { AdminCustomerStatCard } from "@/app/common/cards/adminCustomerStatsCard"
-import { CustomerCard } from "@/app/common/cards/adminCustomerDetailsCard"
-import { AddCustomerModal } from "@/app/common/modals/adminCreateCustomerModal"
-import { EditCustomerModal } from "@/app/common/modals/adminEditCustomerModal"
-import { mockCustomers } from "@/lib/frontend/mockData/customer-dummy-data"
-import { Users, UserPlus, ShoppingCart, TrendingUp } from "lucide-react"
-import AdminStatsCard from "@/app/common/cards/adminStatisticsCard"
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { openAddCustomerModal } from "@/lib/frontend/features/modals/customerModalSlice";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { AdminCustomerStatCard } from "@/app/common/cards/adminCustomerStatsCard";
+import { CustomerCard } from "@/app/common/cards/adminCustomerDetailsCard";
+import { AddCustomerModal } from "@/app/common/modals/adminCreateCustomerModal";
+import { EditCustomerModal } from "@/app/common/modals/adminEditCustomerModal";
+import { mockCustomers } from "@/lib/frontend/mockData/customer-dummy-data";
+import { Users, UserPlus, ShoppingCart, TrendingUp } from "lucide-react";
+// import AdminStatsCard from "@/app/common/cards/adminStatisticsCard";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
 export default function CustomersPage() {
-  const dispatch = useDispatch()
-  const [searchTerm, setSearchTerm] = useState("")
-  const [filterStatus, setFilterStatus] = useState("All customers")
-  const [currentPage, setCurrentPage] = useState(1)
-  const itemsPerPage = 5
+  const dispatch = useDispatch();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState("All customers");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const filteredCustomers = mockCustomers.filter((customer) => {
     const matchesSearch =
       customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      customer.email.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesStatus = filterStatus === "All customers" || customer.status === filterStatus
-    return matchesSearch && matchesStatus
-  })
+      customer.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      filterStatus === "All customers" || customer.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
 
-  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage)
-  const paginatedCustomers = filteredCustomers.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage)
+  const totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+  const paginatedCustomers = filteredCustomers.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage,
+  );
 
-  const totalCustomers = mockCustomers.length
-  const newThisMonth = 0
-  const averageOrderValue = 123.8
-  const activeShoppers = 1
+  const totalCustomers = mockCustomers.length;
+  const newThisMonth = 0;
+  const averageOrderValue = 123.8;
+  const activeShoppers = 1;
 
   return (
     <main className="min-h-screen bg-background p-6">
@@ -90,12 +94,14 @@ export default function CustomersPage() {
             placeholder="Search customers ..."
             value={searchTerm}
             onChange={(e) => {
-              setSearchTerm(e.target.value)
-              setCurrentPage(1)
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
             }}
             className="flex-1"
           />
-          <Button className="bg-primaryGreen hover:bg-secondaryDarkGreen text-white px-6">Search</Button>
+          <Button className="bg-primaryGreen hover:bg-secondaryDarkGreen text-white px-6">
+            Search
+          </Button>
         </div>
 
         {/* Filter Tabs */}
@@ -105,10 +111,14 @@ export default function CustomersPage() {
               key={status}
               variant={filterStatus === status ? "default" : "outline"}
               onClick={() => {
-                setFilterStatus(status)
-                setCurrentPage(1)
+                setFilterStatus(status);
+                setCurrentPage(1);
               }}
-              className={filterStatus === status ? "bg-primaryGreen hover:bg-secondaryDarkGreen text-white" : ""}
+              className={
+                filterStatus === status
+                  ? "bg-primaryGreen hover:bg-secondaryDarkGreen text-white"
+                  : ""
+              }
             >
               {status}
             </Button>
@@ -121,12 +131,11 @@ export default function CustomersPage() {
             <CustomerCard key={customer.id} customer={customer} />
           ))}
         </div>
-        
-        <PaginationAdmin/>
+        {/* <PaginationAdmin /> */}
       </div>
 
       <AddCustomerModal />
       <EditCustomerModal />
     </main>
-  )
+  );
 }

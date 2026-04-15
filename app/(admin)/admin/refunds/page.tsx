@@ -1,10 +1,13 @@
-import { StatCard } from "@/app/common/cards/statsCard"
-import { RefundCard } from "@/app/common/cards/adminRefundsDetailsCards"
-import { EditRefundModal } from "@/app/common/modals/adminEditRefundModal"
-import { DeleteRefundModal } from "@/app/common/modals/adminRefundDeleteModal"
-import { mockRefunds, refundStats } from "@/lib/frontend/mockData/refund-dummy-data"
-import { Package, Clock, CheckCircle } from "lucide-react"
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
+import { StatCard } from "@/app/common/cards/statsCard";
+import { RefundCard } from "@/app/common/cards/adminRefundsDetailsCards";
+import { EditRefundModal } from "@/app/common/modals/adminEditRefundModal";
+import { DeleteRefundModal } from "@/app/common/modals/adminRefundDeleteModal";
+import {
+  mockRefunds,
+  refundStats,
+} from "@/lib/frontend/mockData/refund-dummy-data";
+import { Package, Clock, CheckCircle } from "lucide-react";
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 
 export default function RefundsPage() {
   return (
@@ -12,7 +15,9 @@ export default function RefundsPage() {
       {/* Stats Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <StatCard
-          title={refundStats.totalReturns > 0 ? "Total Returns" : "Total Returns"}
+          title={
+            refundStats.totalReturns > 0 ? "Total Returns" : "Total Returns"
+          }
           value={refundStats.totalReturns}
           description={refundStats.totalReturnsDescription}
           icon={<Package className="w-6 h-6" />}
@@ -42,11 +47,11 @@ export default function RefundsPage() {
       </div>
 
       {/* Pagination */}
-      <PaginationAdmin />
+      {/*<PaginationAdmin />*/}
 
       {/* Modals */}
       <EditRefundModal />
       <DeleteRefundModal />
     </div>
-  )
+  );
 }

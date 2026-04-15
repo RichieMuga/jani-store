@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { requireAuth, requireRole } from "@/lib/backend/auth-middleware";
-import { uploadToR2, deleteFromR2, generateFileKey } from "@/lib/backend/r2-client";
+import {
+  uploadToR2,
+  deleteFromR2,
+  generateFileKey,
+} from "@/lib/backend/r2-client";
 import { z } from "zod";
 
 // Validation schema for creating products
@@ -10,9 +14,9 @@ const createProductSchema = z.object({
   productName: z.string().min(1, "Product name is required"),
   price: z.number().positive("Price must be positive"),
   categoryId: z.string().min(1, "Category ID is required"),
-  description: z.string().optional(),
+  description: z.string().optional().nullable(),
   isDigital: z.boolean().default(false),
-  SKU: z.string().optional(),
+  SKU: z.string().optional().nullable(),
   stockQuantity: z.number().int().min(0).default(0),
   lowStockThreshold: z.number().int().min(0).default(10),
   brandId: z.string().optional(),
@@ -21,7 +25,7 @@ const createProductSchema = z.object({
 /**
  * GET /api/products
  * Get all products with filtering and pagination
- * 
+ *
  * Query Parameters:
  * - page: number (default: 1)
  * - limit: number (default: 10)
@@ -35,7 +39,7 @@ const createProductSchema = z.object({
  * - maxPrice: number (filter by maximum price)
  * - sortBy: string (createdAt|price|productName|stockQuantity)
  * - sortOrder: string (asc|desc, default: desc)
- * 
+ *
  * @returns Paginated list of products with store, category, brand, and images
  */
 export async function GET(req: NextRequest) {
@@ -58,7 +62,8 @@ export async function GET(req: NextRequest) {
 
     // Soft auth check - never block unauthenticated users on GET
     const authCheck = await requireAuth(req);
-    const userId = authCheck instanceof NextResponse ? null : authCheck.user?.id ?? null;
+    const userId =
+      authCheck instanceof NextResponse ? null : (authCheck.user?.id ?? null);
 
     // Build where clause
     const where: any = {};
@@ -161,7 +166,7 @@ export async function GET(req: NextRequest) {
     console.error("Error fetching products:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch products" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -169,21 +174,21 @@ export async function GET(req: NextRequest) {
 /**
  * POST /api/products
  * Create a new product with images
- * 
+ *
  * Content-Type: multipart/form-data
- * 
+ *
  * Form Data:
  * - data: JSON string containing product data (see createProductSchema)
  * - coverImageIndex: number (index of the cover image, default: 0)
  * - image_0, image_1, ... image_N: File objects (product images)
  * - caption_0, caption_1, ... caption_N: string (optional captions for images)
- * 
+ *
  * Required role: ADMIN
- * 
+ *
  * @returns Created product with images
  */
 export async function POST(req: NextRequest) {
-  const authCheck = await requireRole(req, ["ADMIN"]);
+  const authCheck = await requireRole(req, ["ADMIN", "SELLER"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   try {
@@ -195,7 +200,7 @@ export async function POST(req: NextRequest) {
     if (!productDataStr) {
       return NextResponse.json(
         { success: false, error: "Product data is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -205,7 +210,9 @@ export async function POST(req: NextRequest) {
     // Extract image files
     const imageFiles: File[] = [];
     const imageCaptions: string[] = [];
-    const coverImageIndex = parseInt(formData.get("coverImageIndex") as string || "0");
+    const coverImageIndex = parseInt(
+      (formData.get("coverImageIndex") as string) || "0",
+    );
 
     // Collect all image files
     let imageIndex = 0;
@@ -228,7 +235,7 @@ export async function POST(req: NextRequest) {
     if (!store) {
       return NextResponse.json(
         { success: false, error: "Store not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -243,7 +250,10 @@ export async function POST(req: NextRequest) {
     for (let i = 0; i < imageFiles.length; i++) {
       const file = imageFiles[i];
       const buffer = Buffer.from(await file.arrayBuffer());
-      const fileKey = generateFileKey(file.name, `products/${validated.storeId}`);
+      const fileKey = generateFileKey(
+        file.name,
+        `products/${validated.storeId}`,
+      );
 
       const imageUrl = await uploadToR2(buffer, fileKey, file.type);
 
@@ -292,20 +302,34 @@ export async function POST(req: NextRequest) {
         message: "Product created successfully",
         data: product,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     if (error instanceof z.ZodError) {
+      console.error(
+        "Zod validation errors:",
+        JSON.stringify(error.message, null, 2),
+      );
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Validation error",
+          details: error.message, // Send full error details
+        },
+        { status: 400 },
+      );
+    }
+    if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, error: "Validation error", details: error.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     console.error("Error creating product:", error);
     return NextResponse.json(
       { success: false, error: "Failed to create product" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

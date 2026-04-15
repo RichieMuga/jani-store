@@ -4,7 +4,7 @@ import { EditRefundModal } from "@/app/common/modals/adminEditRefundModal"
 import { DeleteRefundModal } from "@/app/common/modals/adminRefundDeleteModal"
 import { mockRefunds, refundStats } from "@/lib/frontend/mockData/refund-dummy-data"
 import { Package, Clock, CheckCircle } from "lucide-react"
-import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
+// import PaginationAdmin from "@/app/common/pagination/paginationAdmin"
 
 export default function RefundsPage() {
   return (
@@ -42,7 +42,7 @@ export default function RefundsPage() {
       </div>
 
       {/* Pagination */}
-      <PaginationAdmin />
+      {/*<PaginationAdmin />*/}
 
       {/* Modals */}
       <EditRefundModal />
