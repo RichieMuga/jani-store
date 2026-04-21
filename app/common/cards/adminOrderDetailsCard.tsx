@@ -7,7 +7,7 @@ import { MdDiscount } from "react-icons/md";
 import SmallTag from "@/app/common/tags/smallTags";
 
 type AdminOrderDetailsCardProps = {
-  orderId: number;
+  orderId: string;
   tag: string;
   delivery_mode: string;
   ETA: string;
