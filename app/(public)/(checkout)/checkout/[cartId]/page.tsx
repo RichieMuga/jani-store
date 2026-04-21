@@ -64,6 +64,8 @@ type PaymentStatus =
   | "initiating"
   | "pending"
   | "checking"
+  | "confirming"
+  | "confirmation_failed"
   | "success"
   | "failed"
   | "cancelled"
@@ -92,21 +94,17 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
   const [paymentMethod, setPaymentMethod] = useState<"mpesa" | "card">("mpesa");
   const [mpesaPhone, setMpesaPhone] = useState("");
 
-  // Payment processing states
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("idle");
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [paymentData, setPaymentData] = useState<PaymentResponse | null>(null);
-  const [checkStatusInterval, setCheckStatusInterval] =
-    useState<NodeJS.Timeout | null>(null);
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
-  const [maxStatusChecks] = useState(8); // 8 checks * 15 seconds = 2 minutes
+  const [maxStatusChecks] = useState(8);
 
-  // FIX: Use a ref for the check count to avoid stale closure bug
+  const checkStatusIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const statusCheckCountRef = useRef(0);
-  // Keep a state copy only for UI display
   const [statusCheckCountDisplay, setStatusCheckCountDisplay] = useState(0);
+  const createdOrderIdRef = useRef<string | null>(null);
 
-  // Fetch cart data
   useEffect(() => {
     const fetchCart = async () => {
       try {
@@ -133,14 +131,13 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     fetchCart();
   }, [cartId]);
 
-  // Cleanup interval on unmount
   useEffect(() => {
     return () => {
-      if (checkStatusInterval) {
-        clearInterval(checkStatusInterval);
+      if (checkStatusIntervalRef.current) {
+        clearInterval(checkStatusIntervalRef.current);
       }
     };
-  }, [checkStatusInterval]);
+  }, []);
 
   const handleShippingMethodSelect = (
     method: "home-delivery" | "pickup-station",
@@ -199,29 +196,54 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     return `254${cleaned}`;
   };
 
+  const confirmOrder = async (
+    orderId: string,
+    checkoutRequestId: string,
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch(`/api/orders/${orderId}/confirm-payment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checkoutRequestId }),
+      });
+      if (!res.ok) {
+        throw new Error(`Confirmation returned ${res.status}`);
+      }
+      console.log("[Checkout] Order confirmed successfully");
+      return true;
+    } catch (err) {
+      console.error("[Checkout] Failed to confirm order:", err);
+      return false;
+    }
+  };
+
+  const clearPollingInterval = () => {
+    if (checkStatusIntervalRef.current) {
+      clearInterval(checkStatusIntervalRef.current);
+      checkStatusIntervalRef.current = null;
+    }
+  };
+
   const checkPaymentStatus = async (
     checkoutRequestId: string,
     orderId: string,
   ) => {
     try {
-      // FIX: Increment ref directly — no stale closure
       statusCheckCountRef.current += 1;
       const currentCount = statusCheckCountRef.current;
       setStatusCheckCountDisplay(currentCount);
 
-      // Stop if max checks reached
       if (currentCount > maxStatusChecks) {
         console.log("[Checkout] Max status checks reached");
         setPaymentStatus("failed");
         setPaymentError(
           "Payment timeout - please check your M-Pesa messages and contact support if payment was deducted.",
         );
-        if (checkStatusInterval) {
-          clearInterval(checkStatusInterval);
-          setCheckStatusInterval(null);
-        }
+        clearPollingInterval();
         return;
       }
+
+      setPaymentStatus("checking");
 
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
       console.log(
@@ -235,13 +257,13 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
 
       if (!response.ok) {
         console.error("[Checkout] Status check failed:", response.status);
+        setPaymentStatus("pending");
         return;
       }
 
       const data = await response.json();
       console.log("[Checkout] Payment status response:", data);
 
-      // Check M-Pesa status if available
       if (data.mpesaStatus && data.mpesaStatus.ResultCode !== undefined) {
         const resultCode = data.mpesaStatus.ResultCode.toString();
         const resultDesc = data.mpesaStatus.ResultDesc;
@@ -249,37 +271,29 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         console.log("[Checkout] M-Pesa Result:", { resultCode, resultDesc });
 
         if (resultCode === "0") {
-          // FIX: Clear interval first
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
-          setPaymentStatus("success");
+          clearPollingInterval();
+          setPaymentStatus("confirming");
 
-          // FIX: Confirm order THEN redirect once (no double setTimeout)
-          try {
-            await fetch(`/api/orders/${orderId}/confirm-payment`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ checkoutRequestId }),
-            });
-            console.log("[Checkout] Order confirmed successfully");
-          } catch (err) {
-            console.error("[Checkout] Failed to confirm order:", err);
-            // Don't block redirect — payment succeeded, order can be reconciled manually
-          }
+          const confirmed = await confirmOrder(orderId, checkoutRequestId);
 
-          console.log("[Checkout] Redirecting in 3 seconds to:", orderId);
-          setTimeout(() => {
-            window.location.href = `/orders/${orderId}`;
-          }, 3000);
+          if (confirmed) {
+            setPaymentStatus("success");
+            console.log("[Checkout] Redirecting in 3 seconds to:", orderId);
+            setTimeout(() => {
+              window.location.href = `/orders/${orderId}`;
+            }, 3000);
+          } else {
+            setPaymentStatus("confirmation_failed");
+            setPaymentError(
+              "Your M-Pesa payment was received, but we encountered an error " +
+              "updating your order. Please contact support with your Order ID — " +
+              "do not pay again.",
+            );
+          }
         } else if (resultCode === "1032") {
           setPaymentStatus("cancelled");
           setPaymentError("You cancelled the payment request on your phone.");
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
+          clearPollingInterval();
         } else if (
           resultCode === "1" ||
           resultCode === "1001" ||
@@ -289,59 +303,51 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
           setPaymentError(
             "Insufficient funds. Please ensure you have enough balance in your M-Pesa account.",
           );
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
+          clearPollingInterval();
         } else {
           setPaymentStatus("failed");
           setPaymentError(resultDesc || "Payment failed. Please try again.");
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
+          clearPollingInterval();
         }
       } else if (data.payment) {
         const status = data.payment.paymentStatus;
 
         if (status === "COMPLETED") {
-          // FIX: Clear interval first
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
-          setPaymentStatus("success");
+          clearPollingInterval();
+          setPaymentStatus("confirming");
 
-          // FIX: Confirm order THEN redirect once
-          try {
-            await fetch(`/api/orders/${orderId}/confirm-payment`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ checkoutRequestId }),
-            });
-            console.log("[Checkout] Order confirmed successfully");
-          } catch (err) {
-            console.error("[Checkout] Failed to confirm order:", err);
-          }
+          const confirmed = await confirmOrder(orderId, checkoutRequestId);
 
-          console.log(
-            "[Checkout] Payment completed, redirecting in 3 seconds to:",
-            orderId,
-          );
-          setTimeout(() => {
-            window.location.href = `/orders/${orderId}`;
-          }, 3000);
+          if (confirmed) {
+            setPaymentStatus("success");
+            console.log(
+              "[Checkout] Payment completed, redirecting in 3 seconds to:",
+              orderId,
+            );
+            setTimeout(() => {
+              window.location.href = `/orders/${orderId}`;
+            }, 3000);
+          } else {
+            setPaymentStatus("confirmation_failed");
+            setPaymentError(
+              "Your M-Pesa payment was received, but we encountered an error " +
+              "updating your order. Please contact support with your Order ID — " +
+              "do not pay again.",
+            );
+          }
         } else if (status === "FAILED") {
           setPaymentStatus("failed");
           setPaymentError("Payment was declined or failed");
-          if (checkStatusInterval) {
-            clearInterval(checkStatusInterval);
-            setCheckStatusInterval(null);
-          }
+          clearPollingInterval();
+        } else {
+          setPaymentStatus("pending");
         }
+      } else {
+        setPaymentStatus("pending");
       }
     } catch (err) {
       console.error("[Checkout] Error checking payment status:", err);
+      setPaymentStatus("pending");
     }
   };
 
@@ -357,7 +363,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
       quantity: item.quantity,
     }));
 
-    const orderPayload: any = {
+    const orderPayload: Record<string, unknown> = {
       items: orderItems,
       shippingMethod: selectedShippingMethod,
       shippingCost: shippingCost || 0,
@@ -402,7 +408,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     return orderId;
   };
 
-  const initiateMpesaPayment = async () => {
+  const initiateMpesaPayment = async (existingOrderId?: string | null) => {
     const formattedPhone = formatPhoneNumber(mpesaPhone);
 
     if (!formattedPhone || formattedPhone.length !== 12) {
@@ -412,18 +418,28 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
 
     setPaymentStatus("initiating");
     setPaymentError(null);
-    // FIX: Reset ref and display state together
     statusCheckCountRef.current = 0;
     setStatusCheckCountDisplay(0);
 
     try {
       const baseUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
 
-      // Step 1: Create order from cart (PENDING status)
-      console.log("[Checkout] Step 1: Creating order...");
-      const orderId = await createOrder();
-      setCreatedOrderId(orderId);
-      console.log("[Checkout] Order created with ID:", orderId);
+      let orderId: string = existingOrderId ?? createdOrderIdRef.current ?? "";
+
+      if (!orderId) {
+        console.log("[Checkout] Step 1: Creating order...");
+        orderId = await createOrder();
+        createdOrderIdRef.current = orderId;
+        setCreatedOrderId(orderId);
+        console.log("[Checkout] Order created with ID:", orderId);
+      } else {
+        console.log("[Checkout] Step 1: Reusing existing order:", orderId);
+      }
+
+      // Guard: should never be empty after the block above, but satisfies TS
+      if (!orderId) {
+        throw new Error("Failed to resolve order ID");
+      }
 
       // Step 2: Initiate M-Pesa payment
       console.log("[Checkout] Step 2: Initiating M-Pesa payment...");
@@ -455,14 +471,14 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
         throw new Error("No checkout request ID received from M-Pesa");
       }
 
-      // Step 3: Poll for payment status every 15 seconds
-      const interval = setInterval(() => {
+      // Step 3: Poll for payment status every 15 seconds.
+      // Capture orderId in a const so the closure holds a guaranteed string.
+      const resolvedOrderId = orderId;
+      checkStatusIntervalRef.current = setInterval(() => {
         if (paymentResult.checkoutRequestId) {
-          checkPaymentStatus(paymentResult.checkoutRequestId, orderId);
+          checkPaymentStatus(paymentResult.checkoutRequestId, resolvedOrderId);
         }
       }, 15000);
-
-      setCheckStatusInterval(interval);
     } catch (err) {
       console.error("[Checkout] Payment initiation error:", err);
       setPaymentStatus("failed");
@@ -487,31 +503,30 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
     setPaymentData(null);
     statusCheckCountRef.current = 0;
     setStatusCheckCountDisplay(0);
-    if (checkStatusInterval) {
-      clearInterval(checkStatusInterval);
-      setCheckStatusInterval(null);
-    }
+    clearPollingInterval();
   };
 
   const retryPayment = () => {
-    resetPayment();
+    setPaymentStatus("idle");
+    setPaymentError(null);
+    setPaymentData(null);
+    statusCheckCountRef.current = 0;
+    setStatusCheckCountDisplay(0);
+    clearPollingInterval();
+
     setTimeout(() => {
-      initiateMpesaPayment();
+      initiateMpesaPayment(createdOrderIdRef.current);
     }, 500);
   };
 
   const closeModal = () => {
-    if (checkStatusInterval) {
-      clearInterval(checkStatusInterval);
-      setCheckStatusInterval(null);
-    }
+    clearPollingInterval();
     setPaymentStatus("idle");
     setPaymentError(null);
     statusCheckCountRef.current = 0;
     setStatusCheckCountDisplay(0);
   };
 
-  // Calculate totals
   const subtotal = cartData ? parseFloat(cartData.summary.subtotal) : 0;
   const shipping = shippingCost || 0;
   const total = subtotal + shipping;
@@ -577,21 +592,23 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50">
-      {/* M-Pesa Payment Modal - Pending/Checking */}
+      {/* M-Pesa Payment Modal - Pending/Checking/Confirming */}
       {(paymentStatus === "initiating" ||
         paymentStatus === "pending" ||
-        paymentStatus === "checking") && (
+        paymentStatus === "checking" ||
+        paymentStatus === "confirming") && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
             <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
-              {paymentStatus !== "initiating" && (
-                <button
-                  onClick={closeModal}
-                  className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
-                  aria-label="Close"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              )}
+              {paymentStatus !== "initiating" &&
+                paymentStatus !== "confirming" && (
+                  <button
+                    onClick={closeModal}
+                    className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+                    aria-label="Close"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                )}
 
               <div className="text-center space-y-4">
                 <div className="relative w-24 h-24 mx-auto">
@@ -607,6 +624,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                     {paymentStatus === "initiating" && "Processing Order..."}
                     {paymentStatus === "pending" && "Check Your Phone"}
                     {paymentStatus === "checking" && "Verifying Payment..."}
+                    {paymentStatus === "confirming" && "Confirming Your Order..."}
                   </h2>
                   <p className="text-gray-600">
                     {paymentStatus === "initiating" &&
@@ -620,7 +638,10 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                         </span>
                       </>
                     )}
-                    {paymentStatus === "checking" && "Confirming your payment"}
+                    {paymentStatus === "checking" &&
+                      "Confirming your payment with M-Pesa"}
+                    {paymentStatus === "confirming" &&
+                      "Payment received — finalising your order"}
                   </p>
                 </div>
 
@@ -666,9 +687,15 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </div>
                 )}
 
-                <Button onClick={closeModal} variant="outline" className="w-full">
-                  Cancel
-                </Button>
+                {paymentStatus !== "confirming" && (
+                  <Button
+                    onClick={closeModal}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Cancel
+                  </Button>
+                )}
               </div>
             </Card>
           </div>
@@ -690,7 +717,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 <h2 className="text-2xl font-bold text-gray-900">
                   Payment Successful!
                 </h2>
-                <p className="text-gray-600">Your payment has been confirmed</p>
+                <p className="text-gray-600">Your order has been confirmed</p>
                 <p className="text-sm text-gray-500">
                   Redirecting to your order...
                 </p>
@@ -707,6 +734,54 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                   </p>
                 )}
               </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Confirmation Failed Modal */}
+      {paymentStatus === "confirmation_failed" && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <Card className="max-w-md w-full p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in duration-300 relative">
+            <div className="text-center space-y-4">
+              <div className="relative w-24 h-24 mx-auto">
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full" />
+                <div className="absolute inset-2 bg-white rounded-full flex items-center justify-center">
+                  <AlertCircle className="w-12 h-12 text-yellow-600" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Payment Received
+                </h2>
+                <p className="text-gray-600 text-sm">{paymentError}</p>
+              </div>
+
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 space-y-2 text-left">
+                <p className="text-sm font-semibold text-yellow-900">
+                  What to do next:
+                </p>
+                <ul className="text-sm text-yellow-800 list-disc list-inside space-y-1">
+                  <li>
+                    Do <strong>not</strong> pay again
+                  </li>
+                  <li>Save your Order ID below</li>
+                  <li>Contact our support team</li>
+                </ul>
+                {createdOrderId && (
+                  <p className="text-xs font-mono bg-yellow-100 rounded px-2 py-1 mt-2 border border-yellow-300 select-all">
+                    Order ID: {createdOrderId}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                onClick={() => (window.location.href = "/support")}
+                className="w-full bg-yellow-500 hover:bg-yellow-600 text-white"
+              >
+                Contact Support
+              </Button>
             </div>
           </Card>
         </div>
@@ -746,7 +821,8 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                     <>
                       <br />
                       <span className="text-xs font-mono mt-2 block">
-                        Order ID: {createdOrderId}
+                        Order ID: {createdOrderId} (saved — retry will reuse
+                        this order)
                       </span>
                     </>
                   )}
@@ -812,7 +888,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 </ul>
                 {createdOrderId && (
                   <p className="text-xs text-yellow-700 font-mono pt-2 border-t border-yellow-200">
-                    Order ID: {createdOrderId}
+                    Order ID: {createdOrderId} (retry will reuse this order)
                   </p>
                 )}
               </div>
