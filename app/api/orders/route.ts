@@ -240,23 +240,26 @@ export async function POST(req: NextRequest) {
       if (shouldDecrementStock) {
         await Messages.orderConfirmed(
           session.user.id,
-          order.id,
-          `#${order.id.slice(-8).toUpperCase()}`,
+          newOrder.id,
+          `#${newOrder.id.slice(-8).toUpperCase()}`,
+          tx, // Pass transaction client
         );
 
         if (validated.promoId && promo) {
           await Messages.promoApplied(
             session.user.id,
-            order.id,
+            newOrder.id,
             promo.promoCode,
             discountAmount.toString(),
+            tx, // Pass transaction client
           );
         }
       } else {
         await Messages.orderPending(
           session.user.id,
-          order.id,
-          `#${order.id.slice(-8).toUpperCase()}`,
+          newOrder.id,
+          `#${newOrder.id.slice(-8).toUpperCase()}`,
+          tx, // Pass transaction client
         );
       }
 
