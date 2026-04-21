@@ -20,7 +20,7 @@ export default function OrderPage() {
         <AdminOrderDetailsCard
           tag="pending"
           delivery_mode="Motorbike KCW 123X"
-          orderId={1}
+          orderId={"1"}
           ETA="20-1-2025"
           price="290"
           discount={false}
