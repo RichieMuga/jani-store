@@ -179,9 +179,9 @@ export default function ShippingMethodSelector({
   // Using dummy values for now
   const getShippingPrice = () => {
     if (shippingMethod === "home-delivery" && selectedAddressId) {
-      return { amount: 500, currency: "KES", estimatedDays: 2 }
+      return { amount: 1, currency: "KES", estimatedDays: 2 }
     } else if (shippingMethod === "pickup-station" && selectedStationId) {
-      return { amount: 300, currency: "KES", estimatedDays: 1 }
+      return { amount: 1, currency: "KES", estimatedDays: 1 }
     }
     return null
   }
