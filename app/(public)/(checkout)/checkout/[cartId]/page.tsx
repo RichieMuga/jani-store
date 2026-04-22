@@ -79,14 +79,14 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
   >("shipping");
   const [selectedShippingMethod, setSelectedShippingMethod] = useState<
     "home-delivery" | "pickup-station" | null
-  >(null);
+  >("pickup-station");
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
   const [selectedStationId, setSelectedStationId] = useState<string | null>(
     null,
   );
-  const [shippingCost, setShippingCost] = useState<number | null>(null);
+  const [shippingCost, setShippingCost] = useState<number | null>(300);
 
   const [cartData, setCartData] = useState<CartData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -157,7 +157,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
 
   const handleStationSelect = (stationId: string) => {
     setSelectedStationId(stationId);
-    setShippingCost(300);
+    setShippingCost(1);
     console.log("[Checkout] Station selected:", stationId);
   };
 
@@ -1210,7 +1210,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                 {currentStep === "shipping" && (
                   <Button
                     onClick={handleProceedToPayment}
-                    className="w-full bg-gradient-to-r from-green-600 to-emerald-600"
+                    className="w-full bg-primaryGreen"
                     size="lg"
                     disabled={!selectedShippingMethod || !shippingCost}
                   >
