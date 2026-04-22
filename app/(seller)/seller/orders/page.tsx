@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SearchFilterComponent from "@/app/common/search/searchFilter";
-import OrderTab from "@/app/common/tabs/orderTab";
+// import OrderTab from "@/app/common/tabs/orderTab";
 import AdminOrderDetailsCard from "@/app/common/cards/adminOrderDetailsCard";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 import FilterOrderModal from "@/app/common/modals/filterOrderModal";
@@ -109,60 +109,74 @@ export default function OrderPage() {
   };
 
   return (
-    <section className="px-4 py-6 md:px-8 max-w-screen-xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Orders</h1>
+    <section className="px-4 py-8 md:px-8 max-w-screen-xl mx-auto">
+      {/* Page Header */}
+      <div className="mb-7">
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+          Orders
+        </h1>
         {!loading && !error && (
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm text-gray-400 mt-1">
             {pagination.total} order{pagination.total !== 1 ? "s" : ""} found
           </p>
         )}
       </div>
 
+      {/* Search + Filter */}
       <div className="mb-4">
         <SearchFilterComponent
-          placeholder="Enter order number"
+          placeholder="Search by order number..."
           filterModal={<FilterOrderModal />}
         />
       </div>
 
-      <div className="mb-6">
+      {/* Tabs */}
+      {/* <div className="mb-6">
         <OrderTab onStatusChange={handleStatusChange} />
-      </div>
+      </div>*/}
 
+      {/* Loading */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-500">
+        <div className="flex flex-col items-center justify-center py-28 gap-3 text-gray-400">
           <Loader2 className="h-8 w-8 animate-spin text-primaryGreen" />
-          <p className="text-sm">Loading orders...</p>
+          <p className="text-sm">Loading orders…</p>
         </div>
       )}
 
+      {/* Error */}
       {!loading && error && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <p className="text-red-500 font-medium">{error}</p>
+        <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center mb-4">
+            <ShoppingBag className="h-5 w-5 text-red-400" />
+          </div>
+          <p className="text-red-500 font-medium text-sm">{error}</p>
           <button
             onClick={handleRetry}
-            className="mt-4 px-4 py-2 bg-primaryGreen text-white rounded-sm text-sm hover:bg-teal-700"
+            className="mt-4 px-5 py-2 bg-primaryGreen text-white rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors"
           >
-            Retry
+            Try Again
           </button>
         </div>
       )}
 
+      {/* Empty state */}
       {!loading && !error && orders.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-20 text-center text-gray-400">
-          <ShoppingBag className="h-16 w-16 mb-4 opacity-30" />
-          <p className="text-lg font-medium text-gray-600">No orders yet</p>
-          <p className="text-sm mt-1 text-gray-400">
+        <div className="flex flex-col items-center justify-center py-24 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+            <ShoppingBag className="h-7 w-7 text-gray-300" />
+          </div>
+          <p className="text-base font-semibold text-gray-600">No orders yet</p>
+          <p className="text-sm text-gray-400 mt-1 max-w-xs">
             Orders containing your products will appear here once customers
             place them.
           </p>
         </div>
       )}
 
+      {/* Orders Grid */}
       {!loading && !error && orders.length > 0 && (
         <>
-          <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {orders.map((order) => {
               const totalItems = order.orderItems.reduce(
                 (sum, item) => sum + item.quantity,
@@ -189,7 +203,7 @@ export default function OrderPage() {
             })}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-10">
             <PaginationAdmin
               currentPage={currentPage}
               totalPages={pagination.totalPages}
