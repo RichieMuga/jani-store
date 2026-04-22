@@ -21,6 +21,45 @@ import { clearUser, setUser } from "@/lib/frontend/features/user/userSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/lib/frontend/store";
 
+// ── Cache helpers ──────────────────────────────────────────────
+const USER_CACHE_KEY = "jani_cached_user";
+const USER_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+function getCachedUser() {
+  try {
+    const raw = localStorage.getItem(USER_CACHE_KEY);
+    if (!raw) return null;
+    const { data, cachedAt } = JSON.parse(raw);
+    if (Date.now() - cachedAt > USER_CACHE_TTL_MS) {
+      localStorage.removeItem(USER_CACHE_KEY);
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function setCachedUser(data: unknown) {
+  try {
+    localStorage.setItem(
+      USER_CACHE_KEY,
+      JSON.stringify({ data, cachedAt: Date.now() }),
+    );
+  } catch {
+    // localStorage unavailable (SSR, private mode, etc.) — silently skip
+  }
+}
+
+export function clearCachedUser() {
+  try {
+    localStorage.removeItem(USER_CACHE_KEY);
+  } catch {
+    // ignore
+  }
+}
+// ──────────────────────────────────────────────────────────────
+
 interface NavbarProps {
   name?: string;
 }
@@ -45,22 +84,36 @@ export default function Navbar({ name }: NavbarProps) {
     (user.email ? user.email.split("@")[0] : null);
 
   useEffect(() => {
+    // 1. Hydrate from Redux first — already authenticated, nothing to do.
+    if (user.isAuthenticated) return;
+
+    // 2. Try the localStorage cache before hitting the network.
+    const cached = getCachedUser();
+    if (cached) {
+      dispatch(setUser(cached));
+      return;
+    }
+
+    // 3. Cache miss — fetch once and store the result.
     const fetchUser = async () => {
       try {
         const response = await fetch("/api/user/me");
         if (response.ok) {
           const { data } = await response.json();
           dispatch(setUser(data));
+          setCachedUser(data);
         } else {
           dispatch(clearUser());
+          clearCachedUser();
         }
       } catch (error) {
         console.error("Error fetching user:", error);
         dispatch(clearUser());
       }
     };
+
     fetchUser();
-  }, [dispatch]);
+  }, [dispatch, user.isAuthenticated]);
 
   const menuItems: MenuItem[] = [
     {
