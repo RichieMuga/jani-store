@@ -135,7 +135,7 @@ export default function Navbar({ name }: NavbarProps) {
       subItems: [
         { label: "Orders", href: "/seller/orders" },
         { label: "Returns / Refunds", href: "/seller/orders/returns" },
-        { label: "Shipments", href: "/seller/orders/shipments" },
+        { label: "Shipments", href: "/seller/shipments" },
       ],
     },
     {
