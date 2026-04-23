@@ -149,7 +149,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { shipmentId: string } },
 ) {
-  const authCheck = await requireRole(req, ["SELLER"]);
+  const authCheck = await requireRole(req, ["SELLER", "ADMIN"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   const store = await prisma.store.findUnique({

@@ -4,7 +4,7 @@ import { requireRole } from "@/lib/backend/auth-middleware";
 import { Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
-  const authCheck = await requireRole(req, ["SELLER"]);
+  const authCheck = await requireRole(req, ["SELLER", "ADMIN"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   const store = await prisma.store.findUnique({
