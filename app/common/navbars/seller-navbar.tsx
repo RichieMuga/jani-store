@@ -134,16 +134,15 @@ export default function Navbar({ name }: NavbarProps) {
       icon: <FaBoxOpen size={20} />,
       subItems: [
         { label: "Orders", href: "/seller/orders" },
-        { label: "Returns / Refunds", href: "/seller/orders/returns" },
         { label: "Shipments", href: "/seller/shipments" },
+        { label: "Returns / Refunds", href: "/seller/orders/returns" },
       ],
     },
     {
       label: "Sales & Marketing",
       icon: <FaTag size={20} />,
       subItems: [
-        { label: "Discounts / Coupons", href: "/seller/marketing/discounts" },
-        { label: "Promotions", href: "/seller/marketing/promotions" },
+        { label: "Promos & Discounts", href: "/seller/promos-and-discounts" },
       ],
     },
     {
