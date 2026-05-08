@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Trash2, X, Loader2 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/frontend/hooks/hook";
 import { closeDeleteModal } from "@/lib/frontend/features/modals/promoModalSlice";
-import type { Promo } from "@/app/(seller)/seller/promos-and-discounts/page";
+import type { Promo } from "@/app/types/promo-seller";
 
 export function DeletePromoModal() {
   const dispatch = useAppDispatch();

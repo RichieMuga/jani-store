@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Shipment } from "@/app/(seller)/seller/shipments/page";
+import type { Shipment } from "@/app/types/shipments";
 import { Card } from "@/components/ui/card";
 import {
   FiMapPin,

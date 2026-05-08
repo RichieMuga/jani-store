@@ -10,7 +10,7 @@ import {
   openEditModal,
   openDeleteModal,
 } from "@/lib/frontend/features/modals/promoModalSlice";
-import type { Promo } from "@/app/(seller)/seller/promos-and-discounts/page";
+import type { Promo } from "@/app/types/promo-seller";
 
 // ── Display helpers ───────────────────────────────────────────────────────────
 

@@ -7,6 +7,7 @@ import ShipmentList from "@/app/common/cards/AdminShipmentCardDetails";
 import EditShipmentModal from "@/app/common/modals/adminEditShipmentsModal";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 import { FiSearch, FiRefreshCw, FiPlus } from "react-icons/fi";
+import type { Shipment } from "@/app/types/shipments";
 
 // ─── Types (aligned to real API response) ────────────────────────────────────
 
@@ -104,53 +105,6 @@ export interface TrackingEvent {
   timestamp: string;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface Shipment {
-  id: string;
-  shipmentId: string;
-  orderId: string;
-  trackingNumber: string | null;
-  carrier: ShipmentCarrier;
-  carrierName: string | null;
-  status: ShipmentStatus;
-  estimatedDelivery: string | null;
-  actualDelivery: string | null;
-  shippedAt: string | null;
-  pickupAddress: string | null; // ← location for pickup shipments
-  pickupDate: string | null;
-  deliveryAddress: string | null; // ← location for home delivery shipments
-  deliveryNotes: string | null;
-  signature: string | null;
-  receivedBy: string | null;
-  shippingCost: string; // decimal string e.g. "1" — parse before use
-  insuranceCost: string;
-  weight: string | null;
-  dimensions: string | null;
-  packageCount: number;
-  notes: string | null;
-  metadata: unknown | null;
-  pickupStationId: string | null;
-  isPickup: boolean;
-  pickupCode: string | null;
-  pickupBy: string | null;
-  pickedUpAt: string | null;
-  returnRequested: boolean;
-  returnReason: string | null;
-  returnRequestedAt: string | null;
-  returnApproved: boolean;
-  returnApprovedAt: string | null;
-  returnTrackingNumber: string | null;
-  rescheduleCount: number;
-  lastRescheduledAt: string | null;
-  rescheduleReason: string | null;
-  createdAt: string;
-  updatedAt: string;
-  order: ShipmentOrder;
-  trackingEvents: TrackingEvent[];
-  _count: {
-    trackingEvents: number;
-  };
 }
 
 interface Pagination {
