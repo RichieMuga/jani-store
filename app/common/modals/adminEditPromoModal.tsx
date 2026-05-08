@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { X, Loader2, ChevronDown } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/frontend/hooks/hook";
 import { closeEditModal } from "@/lib/frontend/features/modals/promoModalSlice";
-import type { Promo } from "@/app/(seller)/seller/promos-and-discounts/page";
+import type { Promo } from "@/app/types/promo-seller";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
