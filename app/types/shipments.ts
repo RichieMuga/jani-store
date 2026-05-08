@@ -22,7 +22,7 @@ export interface Shipment {
       phoneNumber?: string;
     } | null;
     user: {
-      name?: string;
+      name?: string | null;
       email?: string;
       phone_number?: string;
     };
