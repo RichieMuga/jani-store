@@ -14,12 +14,24 @@ const createBannerSchema = z.object({
   endDate: z.string().optional(),
 });
 
+const VALID_MIME_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/apng",
+  "image/webp",
+  "video/mp4",
+  "video/webm",
+];
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
 /**
  * GET /api/banners
  * Get all banners (public) or filter by status
- * 
+ *
  * Query params:
- * - status: "ACTIVE" | "INACTIVE" | "SCHEDULED" (optional)
  * - includeInactive: "true" | "false" (admin only)
  */
 export async function GET(req: NextRequest) {
@@ -40,16 +52,13 @@ export async function GET(req: NextRequest) {
           ],
         },
         {
-          AND: [
-            { startDate: null },
-            { endDate: null },
-          ],
+          AND: [{ startDate: null }, { endDate: null }],
         },
         {
-          AND: [
-            { startDate: { lte: new Date() } },
-            { endDate: null },
-          ],
+          AND: [{ startDate: { lte: new Date() } }, { endDate: null }],
+        },
+        {
+          AND: [{ startDate: null }, { endDate: { gte: new Date() } }],
         },
       ];
     }
@@ -59,15 +68,12 @@ export async function GET(req: NextRequest) {
       orderBy: { orderIndex: "asc" },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: banners,
-    });
+    return NextResponse.json({ success: true, data: banners });
   } catch (error) {
     console.error("Error fetching banners:", error);
     return NextResponse.json(
       { success: false, error: "Failed to fetch banners" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -75,11 +81,11 @@ export async function GET(req: NextRequest) {
 /**
  * POST /api/banners
  * Create a new banner (Admin only)
- * 
+ *
  * Content-Type: multipart/form-data
- * 
+ *
  * Form Data:
- * - image: File (GIF, APNG, WebP, or MP4)
+ * - image: File (JPEG, PNG, GIF, APNG, WebP, MP4, or WebM)
  * - title: string
  * - description: string (optional)
  * - linkUrl: string (optional)
@@ -94,71 +100,58 @@ export async function POST(req: NextRequest) {
 
   try {
     const formData = await req.formData();
-    const imageFile = formData.get("image") as File;
+
+    // Helper: convert null (missing field) to undefined so Zod .optional() works correctly
+    const get = (key: string) => formData.get(key) ?? undefined;
+
+    const imageFile = formData.get("image") as File | null;
 
     if (!imageFile) {
       return NextResponse.json(
         { success: false, error: "Image file is required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Validate file type (JPEG, JPG, PNG, GIF, APNG, WebP, or video)
-    const validTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "image/gif",
-      "image/apng",
-      "image/webp",
-      "video/mp4",
-      "video/webm",
-    ];
-
-    if (!validTypes.includes(imageFile.type)) {
+    if (!VALID_MIME_TYPES.includes(imageFile.type)) {
       return NextResponse.json(
         {
           success: false,
-          error: "Invalid file type. Only GIF, APNG, WebP, MP4, or WebM are allowed",
+          error:
+            "Invalid file type. Only JPEG, PNG, GIF, APNG, WebP, MP4, or WebM are allowed",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Validate file size (max 10MB)
-    const maxSize = 10 * 1024 * 1024; // 10MB
-    if (imageFile.size > maxSize) {
+    if (imageFile.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { success: false, error: "File size must be less than 10MB" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Parse and validate banner data
-    const bannerData = {
-      title: formData.get("title") as string,
-      description: formData.get("description") as string,
-      linkUrl: formData.get("linkUrl") as string,
-      status: formData.get("status") as string,
+    const validated = createBannerSchema.parse({
+      title: get("title"),
+      description: get("description"),
+      linkUrl: get("linkUrl"),
+      status: get("status"),
       orderIndex: parseInt(formData.get("orderIndex") as string) || 0,
-      startDate: formData.get("startDate") as string,
-      endDate: formData.get("endDate") as string,
-    };
-
-    const validated = createBannerSchema.parse(bannerData);
+      startDate: get("startDate"),
+      endDate: get("endDate"),
+    });
 
     // Upload image to R2
     const buffer = Buffer.from(await imageFile.arrayBuffer());
     const fileKey = generateFileKey(imageFile.name, "banners");
     const imageUrl = await uploadToR2(buffer, fileKey, imageFile.type);
 
-    // Create banner in database
     const banner = await prisma.banner.create({
       data: {
         title: validated.title,
         description: validated.description,
         imageUrl,
-        linkUrl: validated.linkUrl || null,
+        linkUrl: validated.linkUrl ?? null,
         status: validated.status,
         orderIndex: validated.orderIndex,
         startDate: validated.startDate ? new Date(validated.startDate) : null,
@@ -174,19 +167,15 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Validation error",
-          details: error.message,
-        },
-        { status: 400 }
+        { success: false, error: "Validation error", details: error.message },
+        { status: 400 },
       );
     }
 
     console.error("Error creating banner:", error);
     return NextResponse.json(
       { success: false, error: "Failed to create banner" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -17,6 +17,7 @@ import promoModalSlice from "@/lib/frontend/features/modals/promoModalSlice"
 import refundModalSlice from "@/lib/frontend/features/modals/rerfundsModalSlice"
 import loginModalSlice  from "@/lib/frontend/features/modals/loginModalSlice"
 import sellerLoginModalSlice  from "@/lib/frontend/features/modals/sellerLoginModalSlice"
+import adminLoginModalSlice from "./features/modals/adminLoginModalSlice";
 import cartSliceCustom from "@/lib/frontend/features/custom/cartSlice";
 import userSlice from "@/lib/frontend/features/user/userSlice";
 
@@ -35,6 +36,7 @@ export const makeStore = () => {
       refundModals: refundModalSlice,
       loginModal: loginModalSlice,
       sellerLoginModal: sellerLoginModalSlice,
+      adminLoginModal: adminLoginModalSlice,
       // dropdwons
       account: accountSlice,
       review: reviewSlice,
