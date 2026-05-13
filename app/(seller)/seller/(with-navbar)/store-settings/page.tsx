@@ -118,7 +118,7 @@ export default function StoreSettingsPage() {
             Store Information
           </CardTitle>
           <CardDescription className="text-sm text-gray-500">
-            Update your store's public details
+            Update your store&apos;s public details
           </CardDescription>
         </CardHeader>
 
