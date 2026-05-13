@@ -8,8 +8,8 @@ export const menuLinks = [
     icon: <FaHeart color="#00575D" size={20} />,
   },
   {
-    href: "/coupons",
-    label: "coupons",
+    href: "/promos",
+    label: "promos",
     icon: <RiCouponLine size={20} />,
   },
   {
