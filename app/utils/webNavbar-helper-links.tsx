@@ -4,12 +4,12 @@ import { RiCouponLine } from "react-icons/ri";
 export const menuLinks = [
   {
     href: "/wishlist",
-    label: "wishlist",
+    label: "Wishlist",
     icon: <FaHeart color="#00575D" size={20} />,
   },
   {
     href: "/promos",
-    label: "promos",
+    label: "Promos",
     icon: <RiCouponLine size={20} />,
   },
   {
