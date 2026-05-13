@@ -1,5 +1,5 @@
 import Navbar from "@/app/common/navbars/seller-navbar";
-import { SellerLoginModal } from "@/app/common/modals/loginModalSellerPrompt";
+import { AdminLoginModal } from "@/app/common/modals/loginModalAdminPrompt";
 
 export default function WithNavbarLayout({
   children,
@@ -9,7 +9,7 @@ export default function WithNavbarLayout({
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <SellerLoginModal />
+      <AdminLoginModal />
       <main className="flex-grow px-4">{children}</main>
     </div>
   );
