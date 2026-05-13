@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
-import Footer from "@/app/common/footers/footer-admin";
+import Navbar from "@/app/common/navbars/admin-navbar";
+import { AdminLoginModal } from "@/app/common/modals/loginModalAdminPrompt";
 
-export const metadata: Metadata = {
-  title: "Admin | Jani Store",
-  description: "Admin dashboard for Jani Store",
-};
-
-export default function AdminLayout({
+export default function WithNavbarLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <div className="min-h-screen flex flex-col mt-4">
-      <main className="flex-grow">{children}</main>
-      <Footer />
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <AdminLoginModal />
+      <main className="flex-grow px-4">{children}</main>
     </div>
   );
 }
