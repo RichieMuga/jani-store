@@ -3,8 +3,8 @@ import { RiCouponLine } from "react-icons/ri";
 
 export const menuLinks = [
   {
-    href: "/saved",
-    label: "saved",
+    href: "/wishlist",
+    label: "wishlist",
     icon: <FaHeart color="#00575D" size={20} />,
   },
   {
@@ -13,7 +13,7 @@ export const menuLinks = [
     icon: <RiCouponLine size={20} />,
   },
   {
-    href: "/sell",
+    href: "/seller/dashboard",
     label: "Sell",
   },
   {
@@ -21,11 +21,11 @@ export const menuLinks = [
     label: "Customer Care",
   },
   {
-    href: "/todays-deals",
+    href: "/products/todays-deals",
     label: "Today's deals",
   },
   {
-    href: "/popular",
+    href: "/products/popular",
     label: "Popular this week",
   },
 ];
