@@ -1,42 +1,95 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/backend/prisma";
 import { requireRole } from "@/lib/backend/auth-middleware";
-import { uploadToR2, generateFileKey, deleteFromR2 } from "@/lib/backend/r2-client";
+import {
+  uploadToR2,
+  generateFileKey,
+  deleteFromR2,
+} from "@/lib/backend/r2-client";
 import { z } from "zod";
 
 const updateBannerSchema = z.object({
   title: z.string().min(1).optional(),
-  description: z.string().optional(),
-  linkUrl: z.string().optional(),
+  description: z.string().nullable().optional(),
+  linkUrl: z.string().nullable().optional(),
   status: z.enum(["ACTIVE", "INACTIVE", "SCHEDULED"]).optional(),
   orderIndex: z.number().int().min(0).optional(),
-  startDate: z.string().optional(),
-  endDate: z.string().optional(),
+  startDate: z.string().nullable().optional(),
+  endDate: z.string().nullable().optional(),
 });
 
+const VALID_MIME_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/apng",
+  "image/webp",
+  "video/mp4",
+  "video/webm",
+];
+
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
 /**
- * PATCH /api/banners/[id]
- * Update a banner's order or other details (Admin only)
- * 
- * Body: {
- *   title?: string
- *   description?: string
- *   linkUrl?: string
- *   status?: "ACTIVE" | "INACTIVE" | "SCHEDULED"
- *   orderIndex?: number
- *   startDate?: ISO string
- *   endDate?: ISO string
- * }
+ * GET /api/banners/[id]
+ * Get a single banner by ID (Admin only)
  */
-export async function PATCH(
+export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const authCheck = await requireRole(req, ["ADMIN"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   try {
-    // Check if banner exists
+    const banner = await prisma.banner.findUnique({
+      where: { id: params.id },
+    });
+
+    if (!banner) {
+      return NextResponse.json(
+        { success: false, error: "Banner not found" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: banner,
+    });
+  } catch (error) {
+    console.error("Error fetching banner:", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to fetch banner" },
+      { status: 500 },
+    );
+  }
+}
+
+/**
+ * PATCH /api/banners/[id]
+ * Partially update a banner (Admin only)
+ *
+ * Content-Type: application/json
+ *
+ * Body:
+ * - title?: string
+ * - description?: string
+ * - linkUrl?: string
+ * - status?: "ACTIVE" | "INACTIVE" | "SCHEDULED"
+ * - orderIndex?: number
+ * - startDate?: ISO string
+ * - endDate?: ISO string
+ */
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } },
+) {
+  const authCheck = await requireRole(req, ["ADMIN"]);
+  if (authCheck instanceof NextResponse) return authCheck;
+
+  try {
     const existingBanner = await prisma.banner.findUnique({
       where: { id: params.id },
     });
@@ -44,29 +97,44 @@ export async function PATCH(
     if (!existingBanner) {
       return NextResponse.json(
         { success: false, error: "Banner not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    const body = await req.json();
+    // Guard against empty or malformed JSON body
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Request body must be valid JSON" },
+        { status: 400 },
+      );
+    }
+
     const validated = updateBannerSchema.parse(body);
 
-    // Prepare update data
     const updateData: any = {};
 
     if (validated.title !== undefined) updateData.title = validated.title;
-    if (validated.description !== undefined) updateData.description = validated.description;
-    if (validated.linkUrl !== undefined) updateData.linkUrl = validated.linkUrl || null;
+    if (validated.description !== undefined)
+      updateData.description = validated.description ?? null;
+    if (validated.linkUrl !== undefined)
+      updateData.linkUrl = validated.linkUrl ?? null;
     if (validated.status !== undefined) updateData.status = validated.status;
-    if (validated.orderIndex !== undefined) updateData.orderIndex = validated.orderIndex;
+    if (validated.orderIndex !== undefined)
+      updateData.orderIndex = validated.orderIndex;
     if (validated.startDate !== undefined) {
-      updateData.startDate = validated.startDate ? new Date(validated.startDate) : null;
+      updateData.startDate = validated.startDate
+        ? new Date(validated.startDate)
+        : null;
     }
     if (validated.endDate !== undefined) {
-      updateData.endDate = validated.endDate ? new Date(validated.endDate) : null;
+      updateData.endDate = validated.endDate
+        ? new Date(validated.endDate)
+        : null;
     }
 
-    // Update banner
     const updatedBanner = await prisma.banner.update({
       where: { id: params.id },
       data: updateData,
@@ -81,43 +149,42 @@ export async function PATCH(
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { success: false, error: "Validation error", details: error.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     console.error("Error updating banner:", error);
     return NextResponse.json(
       { success: false, error: "Failed to update banner" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 /**
  * PUT /api/banners/[id]
- * Update a banner (Admin only)
- * 
+ * Replace a banner including optional image (Admin only)
+ *
  * Content-Type: multipart/form-data
- * 
+ *
  * Form Data:
- * - image: File (optional - only if replacing image)
- * - title: string (optional)
- * - description: string (optional)
- * - linkUrl: string (optional)
- * - status: "ACTIVE" | "INACTIVE" | "SCHEDULED" (optional)
- * - orderIndex: number (optional)
- * - startDate: ISO string (optional)
- * - endDate: ISO string (optional)
+ * - image?: File (JPEG, PNG, GIF, APNG, WebP, MP4, or WebM)
+ * - title?: string
+ * - description?: string
+ * - linkUrl?: string
+ * - status?: "ACTIVE" | "INACTIVE" | "SCHEDULED"
+ * - orderIndex?: number
+ * - startDate?: ISO string
+ * - endDate?: ISO string
  */
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const authCheck = await requireRole(req, ["ADMIN"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   try {
-    // Check if banner exists
     const existingBanner = await prisma.banner.findUnique({
       where: { id: params.id },
     });
@@ -125,40 +192,34 @@ export async function PUT(
     if (!existingBanner) {
       return NextResponse.json(
         { success: false, error: "Banner not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const formData = await req.formData();
-    const imageFile = formData.get("image") as File | null;
 
+    // Helper: convert null (missing field) to undefined
+    const get = (key: string) => formData.get(key) ?? undefined;
+
+    const imageFile = formData.get("image") as File | null;
     let imageUrl = existingBanner.imageUrl;
 
-    // If new image is provided, upload it and delete old one
     if (imageFile) {
-      const validTypes = [
-        "image/gif",
-        "image/apng",
-        "image/webp",
-        "video/mp4",
-        "video/webm",
-      ];
-
-      if (!validTypes.includes(imageFile.type)) {
+      if (!VALID_MIME_TYPES.includes(imageFile.type)) {
         return NextResponse.json(
           {
             success: false,
-            error: "Invalid file type. Only GIF, APNG, WebP, MP4, or WebM are allowed",
+            error:
+              "Invalid file type. Only JPEG, PNG, GIF, APNG, WebP, MP4, or WebM are allowed",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
-      const maxSize = 10 * 1024 * 1024;
-      if (imageFile.size > maxSize) {
+      if (imageFile.size > MAX_FILE_SIZE) {
         return NextResponse.json(
           { success: false, error: "File size must be less than 10MB" },
-          { status: 400 }
+          { status: 400 },
         );
       }
 
@@ -167,47 +228,35 @@ export async function PUT(
       const fileKey = generateFileKey(imageFile.name, "banners");
       imageUrl = await uploadToR2(buffer, fileKey, imageFile.type);
 
-      // Delete old image
+      // Delete old image — best effort, don't fail the request if this errors
       try {
         const oldFileKey = existingBanner.imageUrl.split("/").pop();
-        if (oldFileKey) {
-          await deleteFromR2(`banners/${oldFileKey}`);
-        }
-      } catch (error) {
-        console.error("Error deleting old banner image:", error);
+        if (oldFileKey) await deleteFromR2(`banners/${oldFileKey}`);
+      } catch (err) {
+        console.error("Error deleting old banner image:", err);
       }
     }
 
-    // Parse and validate update data
-    const updateData: any = {
-      imageUrl,
-    };
+    const updateData: any = { imageUrl };
 
-    if (formData.has("title")) {
-      updateData.title = formData.get("title") as string;
-    }
-    if (formData.has("description")) {
-      updateData.description = formData.get("description") as string;
-    }
-    if (formData.has("linkUrl")) {
-      updateData.linkUrl = formData.get("linkUrl") as string || null;
-    }
-    if (formData.has("status")) {
-      updateData.status = formData.get("status") as string;
-    }
+    if (formData.has("title")) updateData.title = get("title");
+    if (formData.has("description"))
+      updateData.description = get("description");
+    if (formData.has("linkUrl")) updateData.linkUrl = get("linkUrl") ?? null;
+    if (formData.has("status")) updateData.status = get("status");
     if (formData.has("orderIndex")) {
-      updateData.orderIndex = parseInt(formData.get("orderIndex") as string);
+      updateData.orderIndex =
+        parseInt(formData.get("orderIndex") as string) || 0;
     }
     if (formData.has("startDate")) {
-      const startDate = formData.get("startDate") as string;
+      const startDate = get("startDate") as string | undefined; // Fix: cast to string
       updateData.startDate = startDate ? new Date(startDate) : null;
     }
     if (formData.has("endDate")) {
-      const endDate = formData.get("endDate") as string;
+      const endDate = get("endDate") as string | undefined; // Fix: typo + cast to string
       updateData.endDate = endDate ? new Date(endDate) : null;
     }
 
-    // Update banner
     const updatedBanner = await prisma.banner.update({
       where: { id: params.id },
       data: updateData,
@@ -222,24 +271,23 @@ export async function PUT(
     console.error("Error updating banner:", error);
     return NextResponse.json(
       { success: false, error: "Failed to update banner" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 /**
  * DELETE /api/banners/[id]
- * Delete a banner (Admin only)
+ * Delete a banner and its image from R2 (Admin only)
  */
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const authCheck = await requireRole(req, ["ADMIN"]);
   if (authCheck instanceof NextResponse) return authCheck;
 
   try {
-    // Check if banner exists
     const banner = await prisma.banner.findUnique({
       where: { id: params.id },
     });
@@ -247,21 +295,18 @@ export async function DELETE(
     if (!banner) {
       return NextResponse.json(
         { success: false, error: "Banner not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    // Delete image from R2
+    // Delete image from R2 — best effort, don't fail the request if this errors
     try {
       const fileKey = banner.imageUrl.split("/").pop();
-      if (fileKey) {
-        await deleteFromR2(`banners/${fileKey}`);
-      }
-    } catch (error) {
-      console.error("Error deleting banner image from R2:", error);
+      if (fileKey) await deleteFromR2(`banners/${fileKey}`);
+    } catch (err) {
+      console.error("Error deleting banner image from R2:", err);
     }
 
-    // Delete banner from database
     await prisma.banner.delete({
       where: { id: params.id },
     });
@@ -274,7 +319,7 @@ export async function DELETE(
     console.error("Error deleting banner:", error);
     return NextResponse.json(
       { success: false, error: "Failed to delete banner" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
