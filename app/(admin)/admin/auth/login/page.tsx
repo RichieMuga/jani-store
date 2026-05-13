@@ -92,15 +92,15 @@ export default function Login() {
 
       if (storeCount > 0) {
         // Has store(s) → Go to dashboard
-        router.push("/seller/dashboard");
+        router.push("/admin/dashboard");
       } else {
         // No store → Go to onboarding
-        router.push("/seller/onboarding");
+        router.push("/");
       }
     } catch (err) {
       console.error("Failed to check stores:", err);
       // Fallback: go to onboarding
-      router.push("/seller/onboarding");
+      router.push("/");
     }
   };
 
@@ -109,9 +109,9 @@ export default function Login() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/seller/upgrade-and-redirect",
+        callbackURL: "/admin/upgrade-and-redirect",
       });
-      // TODO: handle redirect on the /seller/check-stores page (see below)
+      // TODO: handle redirect on the /admin/check-stores page (see below)
     } catch (err: any) {
       toast({
         title: "Google Login Failed",
@@ -128,7 +128,7 @@ export default function Login() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "facebook",
-        callbackURL: "/seller/upgrade-and-redirect",
+        callbackURL: "/admin/upgrade-and-redirect",
       });
     } catch (err: any) {
       toast({
@@ -148,7 +148,7 @@ export default function Login() {
         <Image width={150} height={100} src="/jani_logo.svg" alt="Jani Store" />
       </div>
       <div className="flex justify-center mt-4">
-        <p className="px-4">Please input your details below to log in to your seller account</p>
+        <p className="px-4">Please input your details below to log in to your admin account</p>
       </div>
 
       {step === "email" && (
@@ -254,7 +254,7 @@ export default function Login() {
           </div>
 
           <div className="flex justify-center mt-6 mb-4">
-            <Link href="/seller/auth/login">
+            <Link href="/admin/auth/login">
               <button className="px-8 py-2 text-sm font-medium text-primaryGreen border-2 border-primaryGreen rounded-md hover:bg-primaryGreen hover:text-white transition-colors">
                 Create Account
               </button>

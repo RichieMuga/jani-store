@@ -95,15 +95,13 @@ export default function SignUp() {
         }
         return;
       }
-      // upgrade role from USER to SELLER
-      await fetch("/api/seller/upgrade-role", { method: "POST" });
 
       toast({
         title: "Success!",
         description: "Your account has been created",
         variant: "default",
       });
-      setTimeout(() => router.push("/seller/onboarding"), 1500);
+      setTimeout(() => router.push("/admin/dashboard"), 1500);
     } catch (err: any) {
       if (err?.status === 422 || err?.message?.includes("already exists")) {
         toast({
@@ -121,6 +119,7 @@ export default function SignUp() {
               : "An error occurred during signup",
           variant: "destructive",
         });
+        router.push("/")
       }
       console.error("Email signup error:", err);
     } finally {
@@ -133,7 +132,7 @@ export default function SignUp() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/seller/upgrade-and-redirect",
+        callbackURL: "/admin/upgrade-and-redirect",
       });
     } catch (err: any) {
       toast({
@@ -142,6 +141,7 @@ export default function SignUp() {
         variant: "destructive",
       });
       console.error("Google signup error:", err);
+      router.push("/")
     } finally {
       setLoading(false);
     }
@@ -152,7 +152,7 @@ export default function SignUp() {
       setLoading(true);
       await authClient.signIn.social({
         provider: "facebook",
-        callbackURL: "/seller/upgrade-and-redirect",
+        callbackURL: "/admin/upgrade-and-redirect",
       });
     } catch (err: any) {
       toast({
@@ -161,6 +161,7 @@ export default function SignUp() {
         variant: "destructive",
       });
       console.error("Facebook signup error:", err);
+      router.push("/")
     } finally {
       setLoading(false);
     }
@@ -173,7 +174,7 @@ export default function SignUp() {
       </div>
       <div className="flex justify-center mt-4">
         <p className="px-4">
-          Please input your details below to sign up for a seller account
+          Please input your details below to sign up for a admin account
         </p>
       </div>
 
@@ -292,7 +293,7 @@ export default function SignUp() {
           </div>
 
           <div className="flex justify-center mt-6 mb-4">
-            <Link href="/seller/auth/login">
+            <Link href="/admin/auth/login">
               <button className="px-8 py-2 text-sm font-medium text-primaryGreen border-2 border-primaryGreen rounded-md hover:bg-primaryGreen hover:text-white transition-colors">
                 Sign In
               </button>
