@@ -5,9 +5,13 @@ import { useRouter } from "next/navigation";
 import { ProductAdminCard } from "@/app/common/cards/adminProductCard";
 import FilterProductModal from "@/app/common/modals/filterProductModal";
 import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
-import SearchFilterComponent from "@/app/common/search/searchFilter";
 import { Loader2, Package, Plus } from "lucide-react";
+import ReusableSearchFilterComponent from "@/app/common/search/reusableSearchFilter";
+import { useAdminSearch } from "@/hooks/use-search-hook";
 
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 interface Product {
   id: string;
   productName: string;
@@ -22,12 +26,7 @@ interface Product {
   store: { id: string; storeName: string; location: string };
   category: { id: string; name: string; slug: string };
   brand: { id: string; name: string; logo: string | null } | null;
-  images: {
-    id: string;
-    imageUrl: string;
-    caption: string;
-    isCover: boolean;
-  }[];
+  images: { id: string; imageUrl: string; caption: string; isCover: boolean }[];
   productColorMapping: {
     id: string;
     unitsAvailable: number;
@@ -52,27 +51,74 @@ interface PaginationMeta {
   totalPages: number;
 }
 
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
 const LIMIT = 12;
 
+/** Shape expected by ProductAdminCard */
+interface CardProduct {
+  id: string;
+  name: string;
+  category: string;
+  size: string;
+  color: string;
+  capacity: string;
+  price: number;
+  unitsAvailable: number;
+  digital: boolean;
+  whatsInBox: string;
+  sku: string;
+  imageUrl: string;
+}
+
+function toCardProduct(product: Product): CardProduct {
+  const coverImage =
+    product.images.find((img) => img.isCover)?.imageUrl ||
+    product.images[0]?.imageUrl ||
+    "/placeholder.svg?height=200&width=200";
+
+  return {
+    id: product.id,
+    name: product.productName,
+    category: product.category.name,
+    size: product.productSizeMapping.map((s) => s.size.sizeName).join(", ") || "—",
+    color: product.productColorMapping.map((c) => c.color.colorName).join(", ") || "—",
+    capacity:
+      product.productFeatureMapping.find(
+        (f) => f.featureName.toLowerCase() === "capacity",
+      )?.featureValue || "—",
+    price: parseFloat(product.price),
+    unitsAvailable: product.stockQuantity,
+    digital: product.isDigital,
+    whatsInBox:
+      product.productFeatureMapping.find(
+        (f) =>
+          f.featureName.toLowerCase() === "whats in box" ||
+          f.featureName.toLowerCase() === "what's in box",
+      )?.featureValue || "—",
+    sku: product.SKU || "—",
+    imageUrl: coverImage,
+  };
+}
+
+/** Maps a raw API item to the Product shape used by this page */
+function mapProductResult(item: unknown): Product {
+  return item as Product;
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 export default function ProductsAdminPage() {
   const router = useRouter();
+
+  // ── Store (loaded once on mount) ───────────────────────────────────────────
   const [storeId, setStoreId] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string>("");
-  const [products, setProducts] = useState<Product[]>([]);
-  const [pagination, setPagination] = useState<PaginationMeta>({
-    page: 1,
-    limit: LIMIT,
-    total: 0,
-    totalPages: 1,
-  });
-  const [currentPage, setCurrentPage] = useState(1);
   const [loadingStore, setLoadingStore] = useState(true);
-  const [loadingProducts, setLoadingProducts] = useState(false);
   const [storeError, setStoreError] = useState<string | null>(null);
-  const [productsError, setProductsError] = useState<string | null>(null);
-  const [productsFetchTrigger, setProductsFetchTrigger] = useState(0);
 
-  // Step 1: Fetch the seller's store once on mount
   useEffect(() => {
     const fetchStore = async () => {
       setLoadingStore(true);
@@ -91,11 +137,22 @@ export default function ProductsAdminPage() {
         setLoadingStore(false);
       }
     };
-
     fetchStore();
   }, []);
 
-  // Step 2: Fetch products whenever storeId, page, or retry trigger changes
+  // ── Full product list (no search) ───────────────────────────────────────────
+  const [products, setProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    page: 1,
+    limit: LIMIT,
+    total: 0,
+    totalPages: 1,
+  });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loadingProducts, setLoadingProducts] = useState(false);
+  const [productsError, setProductsError] = useState<string | null>(null);
+  const [productsFetchTrigger, setProductsFetchTrigger] = useState(0);
+
   useEffect(() => {
     if (!storeId) return;
 
@@ -111,7 +168,7 @@ export default function ProductsAdminPage() {
         setProducts(json.data ?? []);
         setPagination(json.pagination);
       } catch (err) {
-        console.log(err)
+        console.log(err);
         setProductsError("Could not load products. Please try again.");
       } finally {
         setLoadingProducts(false);
@@ -121,17 +178,42 @@ export default function ProductsAdminPage() {
     fetchProducts();
   }, [storeId, currentPage, productsFetchTrigger]);
 
-  const isLoading = loadingStore || loadingProducts;
-  const error = storeError || productsError;
+  // ── Search ──────────────────────────────────────────────────────────────────
+  // Disabled until storeId is available so we never fire a request without it.
+  const search = useAdminSearch<Product>({
+    endpoint: "/api/products/seller",
+    mapResult: mapProductResult,
+    extraParams: storeId ? { storeId, limit: String(LIMIT) } : {},
+    enabled: !!storeId,
+    pageSize: LIMIT,
+  });
+
+  // ── Unified view state ──────────────────────────────────────────────────────
+  const { isSearchMode } = search;
+
+  const isLoading = loadingStore || (isSearchMode ? search.isSearching : loadingProducts);
+  const error = storeError || (isSearchMode ? search.error : productsError);
+
+  const activeProducts = isSearchMode ? search.results : products;
+  const activeTotalPages = isSearchMode ? search.totalPages : pagination.totalPages;
+  const activePage = isSearchMode ? search.page : currentPage;
+  const handlePageChange = isSearchMode ? search.setPage : setCurrentPage;
+
+  const displayTotal = isSearchMode ? search.total : pagination.total;
 
   const handleRetry = () => {
     if (storeError) {
       window.location.reload();
+    } else if (isSearchMode) {
+      search.retry();
     } else {
-      setProductsFetchTrigger((n) => n + 1); // force re-fetch
+      setProductsFetchTrigger((n) => n + 1);
     }
   };
 
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
   return (
     <section className="px-4 py-6 md:px-8 max-w-screen-xl mx-auto">
       {/* Header */}
@@ -142,8 +224,9 @@ export default function ProductsAdminPage() {
           </h1>
           {!isLoading && !error && (
             <p className="text-sm text-gray-500 mt-0.5">
-              {pagination.total} product{pagination.total !== 1 ? "s" : ""}{" "}
-              listed
+              {isSearchMode
+                ? `${displayTotal} result${displayTotal !== 1 ? "s" : ""} for "${search.query}"`
+                : `${displayTotal} product${displayTotal !== 1 ? "s" : ""} listed`}
             </p>
           )}
         </div>
@@ -159,21 +242,27 @@ export default function ProductsAdminPage() {
 
       {/* Search & Filter */}
       <div className="mb-6">
-        <SearchFilterComponent
+        <ReusableSearchFilterComponent
           placeholder="Enter product to search..."
           filterModal={<FilterProductModal />}
+          value={search.query}
+          onChange={search.setQuery}
+          onSubmit={search.setQuery}
+          showFilter={true}
         />
       </div>
 
-      {/* Loading State */}
+      {/* Loading */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-24 gap-3 text-gray-500">
           <Loader2 className="h-8 w-8 animate-spin text-primaryGreen" />
-          <p className="text-sm">Loading products...</p>
+          <p className="text-sm">
+            {isSearchMode ? "Searching products..." : "Loading products..."}
+          </p>
         </div>
       )}
 
-      {/* Error State */}
+      {/* Error */}
       {!isLoading && error && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-red-500 font-medium">{error}</p>
@@ -186,77 +275,55 @@ export default function ProductsAdminPage() {
         </div>
       )}
 
-      {/* Empty State */}
-      {!isLoading && !error && products.length === 0 && (
+      {/* Empty */}
+      {!isLoading && !error && activeProducts.length === 0 && (
         <div className="flex flex-col items-center justify-center py-20 text-center text-gray-400">
           <Package className="h-16 w-16 mb-4 opacity-30" />
-          <p className="text-lg font-medium text-gray-600">No products yet</p>
-          <p className="text-sm mt-1 text-gray-400">
-            Your store doesn&apos;t have any products listed. Add your first one to
-            get started.
-          </p>
-          <button
-            onClick={() => router.push("/seller/products/create")}
-            className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-primaryGreen text-white rounded-sm text-sm font-medium hover:bg-teal-700 transition-colors"
-          >
-            <Plus className="h-4 w-4" />
-            Create your first product
-          </button>
+          {isSearchMode ? (
+            <>
+              <p className="text-lg font-medium text-gray-600">No results found</p>
+              <p className="text-sm mt-1 text-gray-400">
+                No products matched &ldquo;{search.query}&rdquo;. Try a different search.
+              </p>
+              <button
+                onClick={search.clear}
+                className="mt-4 text-sm text-primaryGreen underline hover:opacity-80"
+              >
+                Clear search
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-lg font-medium text-gray-600">No products yet</p>
+              <p className="text-sm mt-1 text-gray-400">
+                Your store doesn&apos;t have any products listed. Add your first one to get started.
+              </p>
+              <button
+                onClick={() => router.push("/seller/products/create")}
+                className="mt-5 flex items-center gap-2 px-5 py-2.5 bg-primaryGreen text-white rounded-sm text-sm font-medium hover:bg-teal-700 transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                Create your first product
+              </button>
+            </>
+          )}
         </div>
       )}
 
       {/* Product Grid */}
-      {!isLoading && !error && products.length > 0 && (
+      {!isLoading && !error && activeProducts.length > 0 && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {products.map((product) => {
-              const coverImage =
-                product.images.find((img) => img.isCover)?.imageUrl ||
-                product.images[0]?.imageUrl ||
-                "/placeholder.svg?height=200&width=200";
-
-              const colors = product.productColorMapping
-                .map((c) => c.color.colorName)
-                .join(", ");
-
-              const sizes = product.productSizeMapping
-                .map((s) => s.size.sizeName)
-                .join(", ");
-
-              const cardProduct = {
-                id: product.id,
-                name: product.productName,
-                category: product.category.name,
-                size: sizes || "—",
-                color: colors || "—",
-                capacity:
-                  product.productFeatureMapping.find(
-                    (f) => f.featureName.toLowerCase() === "capacity",
-                  )?.featureValue || "—",
-                price: parseFloat(product.price),
-                unitsAvailable: product.stockQuantity,
-                digital: product.isDigital,
-                whatsInBox:
-                  product.productFeatureMapping.find(
-                    (f) =>
-                      f.featureName.toLowerCase() === "whats in box" ||
-                      f.featureName.toLowerCase() === "what's in box",
-                  )?.featureValue || "—",
-                sku: product.SKU || "—",
-                imageUrl: coverImage,
-              };
-
-              return (
-                <ProductAdminCard key={product.id} product={cardProduct} />
-              );
-            })}
+            {activeProducts.map((product) => (
+              <ProductAdminCard key={product.id} product={toCardProduct(product)} />
+            ))}
           </div>
 
           <div className="mt-8">
             <PaginationAdmin
-              currentPage={currentPage}
-              totalPages={pagination.totalPages}
-              onPageChange={setCurrentPage}
+              currentPage={activePage}
+              totalPages={activeTotalPages}
+              onPageChange={handlePageChange}
             />
           </div>
         </>
