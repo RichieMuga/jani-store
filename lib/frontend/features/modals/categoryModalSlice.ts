@@ -6,6 +6,14 @@ export interface Category {
   description: string;
   itemCount: number;
   status: string;
+  /** Present on nested categories; null / undefined = root */
+  parentCategoryId?: string | null;
+  /** How many levels deep (0 = root). Populated when using the tree API. */
+  depth?: number;
+  /** Number of direct + indirect children. Populated when using the tree API. */
+  childCount?: number;
+  /** Ancestor names root-first, excluding self. Used for breadcrumb display. */
+  breadcrumb?: string[];
 }
 
 interface CategoryModalState {
