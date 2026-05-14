@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -133,7 +134,7 @@ export default function MyAccountPage() {
         <Card className="p-8 text-center mb-6 border border-border">
           <div className="w-24 h-24 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center overflow-hidden">
             {user.profileImage || user.image ? (
-              <img
+              <Image
                 src={user.profileImage || user.image || ""}
                 alt={user.fullName}
                 className="w-full h-full object-cover"

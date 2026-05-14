@@ -74,7 +74,6 @@ export default function OrderPage() {
     totalPages: 1,
   });
   const [currentPage, setCurrentPage] = useState(1);
-  const [activeStatus, setActiveStatus] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fetchTrigger, setFetchTrigger] = useState(0);
@@ -88,7 +87,6 @@ export default function OrderPage() {
           page: String(currentPage),
           limit: String(LIMIT),
         });
-        if (activeStatus) params.set("status", activeStatus);
 
         const res = await fetch(`/api/orders/seller?${params.toString()}`);
         if (!res.ok) throw new Error("Failed to fetch orders");
@@ -104,13 +102,12 @@ export default function OrderPage() {
     };
 
     fetchOrders();
-  }, [currentPage, activeStatus, fetchTrigger]);
+  }, [currentPage, fetchTrigger]);
 
   // ── Search ──────────────────────────────────────────────────────────────────
   const search = useAdminSearch<Order>({
     endpoint: "/api/orders/seller",
     mapResult: mapOrderResult,
-    extraParams: activeStatus ? { status: activeStatus } : {},
     pageSize: LIMIT,
   });
 
@@ -120,7 +117,9 @@ export default function OrderPage() {
   const isLoading = isSearchMode ? search.isSearching : loading;
   const activeError = isSearchMode ? search.error : error;
   const activeOrders = isSearchMode ? search.results : orders;
-  const activeTotalPages = isSearchMode ? search.totalPages : pagination.totalPages;
+  const activeTotalPages = isSearchMode
+    ? search.totalPages
+    : pagination.totalPages;
   const activePage = isSearchMode ? search.page : currentPage;
   const handlePageChange = isSearchMode ? search.setPage : setCurrentPage;
   const displayTotal = isSearchMode ? search.total : pagination.total;
@@ -128,14 +127,6 @@ export default function OrderPage() {
   const handleRetry = () => {
     if (isSearchMode) search.retry();
     else setFetchTrigger((n) => n + 1);
-  };
-
-  // Kept for the commented-out tab — wires status filter into both fetch paths
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleStatusChange = (status?: string) => {
-    setActiveStatus(status);
-    setCurrentPage(1);
-    // search automatically picks up the new extraParams on next query change
   };
 
   // ---------------------------------------------------------------------------
@@ -208,9 +199,12 @@ export default function OrderPage() {
           </div>
           {isSearchMode ? (
             <>
-              <p className="text-base font-semibold text-gray-600">No results found</p>
+              <p className="text-base font-semibold text-gray-600">
+                No results found
+              </p>
               <p className="text-sm text-gray-400 mt-1 max-w-xs">
-                No orders matched &ldquo;{search.query}&rdquo;. Try a different search.
+                No orders matched &ldquo;{search.query}&rdquo;. Try a different
+                search.
               </p>
               <button
                 onClick={search.clear}
@@ -221,9 +215,12 @@ export default function OrderPage() {
             </>
           ) : (
             <>
-              <p className="text-base font-semibold text-gray-600">No orders yet</p>
+              <p className="text-base font-semibold text-gray-600">
+                No orders yet
+              </p>
               <p className="text-sm text-gray-400 mt-1 max-w-xs">
-                Orders containing your products will appear here once customers place them.
+                Orders containing your products will appear here once customers
+                place them.
               </p>
             </>
           )}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -307,7 +308,7 @@ function OrderCard({
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           {coverImage ? (
-            <img
+            <Image
               src={coverImage}
               alt=""
               className="w-11 h-11 rounded-lg object-cover border border-border"

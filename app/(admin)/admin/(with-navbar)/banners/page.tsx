@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
   Card,
@@ -178,7 +179,7 @@ function BannerForm({
         >
           {preview ? (
             <div className="relative group">
-              <img
+              <Image
                 src={preview}
                 alt="Preview"
                 className="w-full h-40 object-cover"
@@ -486,7 +487,7 @@ function BannerCard({
       <div className="flex items-center gap-4 px-5 py-4">
         {/* Thumbnail */}
         <div className="w-20 h-14 rounded-md overflow-hidden bg-gray-100 shrink-0">
-          <img
+          <Image
             src={banner.imageUrl}
             alt={banner.title}
             className="w-full h-full object-cover"
@@ -606,7 +607,7 @@ function BannerCard({
           ) : (
             <div className="space-y-3 text-sm text-gray-700">
               {/* Full image */}
-              <img
+              <Image
                 src={banner.imageUrl}
                 alt={banner.title}
                 className="w-full max-h-56 object-cover rounded-lg"

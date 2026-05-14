@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -57,7 +58,7 @@ export default function OrderSummarySidebar({
               key={item.id}
               className="flex gap-3 hover:bg-gray-50 p-2 rounded-lg"
             >
-              <img
+              <Image
                 src={
                   item.product.images.find((img) => img.isCover)?.imageUrl ||
                   item.product.images[0]?.imageUrl
