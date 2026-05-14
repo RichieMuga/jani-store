@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import {
   FiArrowLeft,
@@ -695,7 +696,7 @@ export default function ShipmentDetailPage() {
                   className="flex items-center gap-4 rounded-lg border border-border bg-muted/40 px-4 py-3"
                 >
                   {cover ? (
-                    <img
+                    <Image
                       src={cover.imageUrl}
                       alt={item.product.productName}
                       className="w-14 h-14 rounded-md object-cover shrink-0 border border-border"
