@@ -99,13 +99,7 @@ function StatusBadge({ status }: { status: BannerStatus }) {
 
 // ─── Feedback banner ──────────────────────────────────────────────────────────
 
-function Feedback({
-  status,
-  error,
-}: {
-  status: SaveStatus;
-  error: string;
-}) {
+function Feedback({ status, error }: { status: SaveStatus; error: string }) {
   if (status === "error") {
     return (
       <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
@@ -182,10 +176,10 @@ function BannerForm({
           className="mt-2 border-2 border-dashed border-gray-200 rounded-lg overflow-hidden cursor-pointer hover:border-primaryGreen/50 transition-colors"
           onClick={() => fileRef.current?.click()}
         >
-          {preview || (!isNew && initial.image === null && /* show hint */ false) ? (
+          {preview ? (
             <div className="relative group">
               <img
-                src={preview!}
+                src={preview}
                 alt="Preview"
                 className="w-full h-40 object-cover"
               />
@@ -259,8 +253,7 @@ function BannerForm({
       {/* Link URL */}
       <div>
         <Label className="text-sm font-medium text-gray-900">
-          Link URL{" "}
-          <span className="text-gray-400 font-normal">(optional)</span>
+          Link URL <span className="text-gray-400 font-normal">(optional)</span>
         </Label>
         <Input
           value={form.linkUrl}
@@ -351,7 +344,11 @@ function BannerForm({
           ) : (
             <Save className="w-4 h-4" />
           )}
-          {saveStatus === "saving" ? "Saving…" : isNew ? "Create banner" : "Save changes"}
+          {saveStatus === "saving"
+            ? "Saving…"
+            : isNew
+              ? "Create banner"
+              : "Save changes"}
         </Button>
       </div>
     </div>
@@ -386,7 +383,6 @@ function BannerCard({
     setSaveError("");
 
     try {
-      // Use PUT (multipart) when there's a new image, PATCH (JSON) otherwise
       let res: Response;
 
       if (fields.image) {
@@ -397,8 +393,10 @@ function BannerCard({
         fd.append("linkUrl", fields.linkUrl.trim());
         fd.append("status", fields.status);
         fd.append("orderIndex", fields.orderIndex);
-        if (fields.startDate) fd.append("startDate", new Date(fields.startDate).toISOString());
-        if (fields.endDate) fd.append("endDate", new Date(fields.endDate).toISOString());
+        if (fields.startDate)
+          fd.append("startDate", new Date(fields.startDate).toISOString());
+        if (fields.endDate)
+          fd.append("endDate", new Date(fields.endDate).toISOString());
 
         res = await fetch(`/api/banners/${banner.id}`, {
           method: "PUT",
@@ -447,6 +445,8 @@ function BannerCard({
       setDeleteStatus("confirm");
       return;
     }
+    // Only proceed from "confirm" state
+    if (deleteStatus !== "confirm") return;
 
     setDeleteStatus("deleting");
     try {
@@ -458,8 +458,8 @@ function BannerCard({
         throw new Error(data.error || "Failed to delete banner");
       }
       onDeleted(banner.id);
+      window.location.reload();
     } catch (err: any) {
-      // Reset and surface error via a simple alert for brevity
       setDeleteStatus("idle");
       alert(err.message ?? "Could not delete banner.");
     }
@@ -522,21 +522,14 @@ function BannerCard({
         <div className="flex items-center gap-2 shrink-0">
           {deleteStatus === "confirm" ? (
             <>
-              <span className="text-xs text-red-600 font-medium">
-                Delete?
-              </span>
+              <span className="text-xs text-red-600 font-medium">Delete?</span>
               <Button
                 size="sm"
                 variant="destructive"
                 onClick={handleDelete}
-                disabled={deleteStatus === "confirm"} 
                 className="h-8 text-xs"
               >
-                {deleteStatus === "confirm" || deleteStatus === "deleting" ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  "Yes, delete"
-                )}
+                Yes, delete
               </Button>
               <Button
                 size="sm"
@@ -629,9 +622,7 @@ function BannerCard({
                     <span className="font-medium text-gray-700">
                       Start date
                     </span>
-                    <span>
-                      {new Date(banner.startDate).toLocaleString()}
-                    </span>
+                    <span>{new Date(banner.startDate).toLocaleString()}</span>
                   </>
                 )}
                 {banner.endDate && (
@@ -788,7 +779,6 @@ export default function BannersPage() {
   const handleDeleted = (id: string) =>
     setBanners((prev) => prev.filter((b) => b.id !== id));
 
-  // ── Loading ────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[300px]">
@@ -797,7 +787,6 @@ export default function BannersPage() {
     );
   }
 
-  // ── Fetch error ────────────────────────────────────────────────
   if (fetchError) {
     return (
       <div className="flex items-center gap-3 p-6 text-sm text-red-600 bg-red-50 rounded-lg border border-red-200">
@@ -807,7 +796,6 @@ export default function BannersPage() {
     );
   }
 
-  // ── Main ───────────────────────────────────────────────────────
   return (
     <div className="space-y-6 p-6 max-w-3xl mx-auto w-full">
       {/* Page header */}
