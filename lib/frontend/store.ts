@@ -11,15 +11,16 @@ import filterModalSlice from "@/lib/frontend/features/modals/filterModalSlice";
 import inventoryModal from "@/lib/frontend/features/modals/inventoryModal";
 import categoryModalSlice from "@/lib/frontend/features/modals/categoryModalSlice";
 import sizeModalSlice from "@/lib/frontend/features/modals/sizeModalSlice";
-import shipmentModalSlice from "@/lib/frontend/features/modals/shipmentModalSlice"
-import customerModalSlice from "@/lib/frontend/features/modals/customerModalSlice"
-import promoModalSlice from "@/lib/frontend/features/modals/promoModalSlice"
-import refundModalSlice from "@/lib/frontend/features/modals/rerfundsModalSlice"
-import loginModalSlice  from "@/lib/frontend/features/modals/loginModalSlice"
-import sellerLoginModalSlice  from "@/lib/frontend/features/modals/sellerLoginModalSlice"
+import shipmentModalSlice from "@/lib/frontend/features/modals/shipmentModalSlice";
+import customerModalSlice from "@/lib/frontend/features/modals/customerModalSlice";
+import promoModalSlice from "@/lib/frontend/features/modals/promoModalSlice";
+import refundModalSlice from "@/lib/frontend/features/modals/rerfundsModalSlice";
+import loginModalSlice from "@/lib/frontend/features/modals/loginModalSlice";
+import sellerLoginModalSlice from "@/lib/frontend/features/modals/sellerLoginModalSlice";
 import adminLoginModalSlice from "./features/modals/adminLoginModalSlice";
 import cartSliceCustom from "@/lib/frontend/features/custom/cartSlice";
 import userSlice from "@/lib/frontend/features/user/userSlice";
+import colorModalSlice from "@/lib/frontend/features/modals/colorModalSlice";
 
 export const makeStore = () => {
   return configureStore({
@@ -30,6 +31,7 @@ export const makeStore = () => {
       inventoryModal: inventoryModal,
       categoryModal: categoryModalSlice,
       sizeModal: sizeModalSlice,
+      colorModal: colorModalSlice,
       shipments: shipmentModalSlice,
       customerModal: customerModalSlice,
       promoModals: promoModalSlice,
@@ -48,7 +50,7 @@ export const makeStore = () => {
       // user
       user: userSlice,
       // custom
-      cartCustom: cartSliceCustom
+      cartCustom: cartSliceCustom,
     },
   });
 };

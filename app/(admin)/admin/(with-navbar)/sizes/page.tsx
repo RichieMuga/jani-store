@@ -1,69 +1,99 @@
 "use client";
 
-import { useState } from "react";
-import { Provider, useDispatch } from "react-redux";
-import { configureStore } from "@reduxjs/toolkit";
-import { Plus, Tag, Menu, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
+import { Plus, Tag, Loader2, AlertCircle } from "lucide-react";
 import SizeCard from "@/app/common/cards/sizeAdminCard";
 import SizeModal from "@/app/common/modals/sizeModal";
-import sizeModalReducer, {
-  openAddModal,
-  type Size,
-} from "@/lib/frontend/features/modals/sizeModalSlice";
-// import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
+import { type Size } from "@/lib/frontend/features/modals/sizeModalSlice";
+import { openAddModal } from "@/lib/frontend/features/modals/sizeModalSlice";
+import PaginationAdmin from "@/app/common/pagination/paginationAdmin";
 
-// Create store
-const store = configureStore({
-  reducer: {
-    sizeModal: sizeModalReducer,
-  },
-});
+interface ApiSize {
+  id: string;
+  sizeName: string;
+  productType: string;
+  createdAt: string;
+  updatedAt: string;
+  _count: {
+    products: number;
+    productSizeMapping: number;
+  };
+}
 
-const DUMMY_SIZES: Size[] = [
-  {
-    id: "1",
-    name: "250 ml",
-    abbreviation: "250 ml",
-    description: "Drinks and Refreshments",
-    category: "Drinks and Refreshments",
-    status: "Active",
-  },
-  {
-    id: "2",
-    name: "Small",
-    abbreviation: "S",
-    description: "Shirts and T-shirts",
-    category: "Shirts and T-shirts",
-    status: "Active",
-  },
-  {
-    id: "3",
-    name: "Medium",
-    abbreviation: "M",
-    description: "Shirts and T-shirts",
-    category: "Shirts and T-shirts",
-    status: "Active",
-  },
-  {
-    id: "4",
-    name: "Large",
-    abbreviation: "L",
-    description: "Shirts",
-    category: "Shirts",
-    status: "Active",
-  },
-  {
-    id: "5",
-    name: "Large",
-    abbreviation: "L",
-    description: "Shirts",
-    category: "Shirts",
-    status: "Active",
-  },
-];
+interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
 
-function SizesPageContent() {
+const ITEMS_PER_PAGE = 10;
+
+/** Map the API shape → the Size shape expected by SizeCard / sizeModalSlice */
+function mapApiSizeToSize(apiSize: ApiSize): Size {
+  return {
+    id: apiSize.id,
+    name: apiSize.sizeName,
+    abbreviation: apiSize.sizeName, // no abbreviation in API; fall back to name
+    description: apiSize.productType,
+    category: apiSize.productType,
+    status: "Active", // API has no status field; default to Active
+  };
+}
+
+export default function AdminSizePage() {
   const dispatch = useDispatch();
+
+  const [sizes, setSizes] = useState<Size[]>([]);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    page: 1,
+    limit: ITEMS_PER_PAGE,
+    total: 0,
+    totalPages: 1,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  async function fetchSizes(page: number) {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(ITEMS_PER_PAGE),
+      });
+
+      const res = await fetch(`/api/sizes?${params.toString()}`);
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(
+          body?.error ?? `Request failed with status ${res.status}`,
+        );
+      }
+
+      const json: { data: ApiSize[]; pagination: PaginationMeta } =
+        await res.json();
+
+      setSizes(json.data.map(mapApiSizeToSize));
+      setPagination(json.pagination);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch sizes");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Initial load
+  useEffect(() => {
+    fetchSizes(1);
+  }, []);
+
+  function handlePageChange(page: number) {
+    fetchSizes(page);
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -75,7 +105,9 @@ function SizesPageContent() {
               <h2 className="text-lg font-semibold text-gray-700 mb-1">
                 Total Sizes
               </h2>
-              <p className="text-3xl font-bold">{DUMMY_SIZES.length}</p>
+              <p className="text-3xl font-bold">
+                {loading ? "—" : pagination.total}
+              </p>
             </div>
             <div className="bg-teal-100 p-3 rounded-lg">
               <Tag className="h-8 w-8 text-teal-600" />
@@ -92,26 +124,53 @@ function SizesPageContent() {
           Add new Size
         </button>
 
-        {/* Sizes List */}
-        <div className="space-y-4 mb-6">
-          {DUMMY_SIZES.map((size) => (
-            <SizeCard key={size.id} size={size} />
-          ))}
-        </div>
+        {/* Loading State */}
+        {loading && (
+          <div className="flex items-center justify-center py-16 text-gray-400">
+            <Loader2 className="h-8 w-8 animate-spin mr-2" />
+            <span className="text-sm">Loading sizes…</span>
+          </div>
+        )}
 
-        {/* Pagination */}
-        {/*<PaginationAdmin />*/}
+        {/* Error State */}
+        {!loading && error && (
+          <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 mb-6">
+            <AlertCircle className="h-5 w-5 flex-shrink-0" />
+            <p className="text-sm">{error}</p>
+            <button
+              onClick={() => fetchSizes(pagination.page)}
+              className="ml-auto text-sm font-medium underline hover:no-underline"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {/* Sizes List */}
+        {!loading && !error && (
+          <>
+            {sizes.length === 0 ? (
+              <p className="text-center text-gray-400 py-12 text-sm">
+                No sizes found.
+              </p>
+            ) : (
+              <div className="space-y-4 mb-6">
+                {sizes.map((size) => (
+                  <SizeCard key={size.id} size={size} />
+                ))}
+              </div>
+            )}
+
+            <PaginationAdmin
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={handlePageChange}
+            />
+          </>
+        )}
       </div>
 
       <SizeModal />
     </div>
-  );
-}
-
-export default function SizesPage() {
-  return (
-    <Provider store={store}>
-      <SizesPageContent />
-    </Provider>
   );
 }
