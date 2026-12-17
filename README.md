@@ -501,11 +501,11 @@ npx prisma db push
 
 ### M-Pesa Integration Status
 The M-Pesa payment integration is currently **in progress**. The following needs to be completed:
-- [ ] STK Push implementation
-- [ ] Callback handling
-- [ ] Payment verification
-- [ ] Transaction reconciliation
-- [ ] Error handling and retries
+- [x] STK Push implementation
+- [x] Callback handling
+- [x] Payment verification
+- [x] Transaction reconciliation
+- [x] Error handling and retries
 
 ### Contributing
 This is a personal project, but suggestions and feedback are welcome!
